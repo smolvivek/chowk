@@ -1,6 +1,6 @@
 # chowk
 
-[![tests](https://github.com/smolvivek/chowk/actions/workflows/tests.yml/badge.svg)](https://github.com/smolvivek/chowk/actions/workflows/tests.yml)
+[![tests](https://github.com/smolvivek/chowk/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/smolvivek/chowk/actions/workflows/tests.yml)
 [![licence](https://img.shields.io/badge/licence-Apache--2.0-0b4a7f)](LICENSE)
 ![python](https://img.shields.io/badge/python-3.11-0b4a7f)
 
