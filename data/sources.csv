@@ -1,0 +1,8 @@
+dataset,period,url,licence_or_access,in_this_pack
+Nvidia Nemotron-Personas-India,Census 2011 base,https://huggingface.co/datasets/nvidia/Nemotron-Personas-India,Hugging Face card says cc-by-4.0; Nvidia NGC page also names an Nvidia licence,no - run scripts/fetch_personas.py
+NFHS-6 fact sheets,2023-24,https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf,redistribution terms not checked,selected figures only
+HCES fact sheet,2023-24,https://mospi.gov.in/sites/default/files/publication_reports/HCES%20FactSheet%202023-24.pdf,redistribution terms not checked; unit data needs a free login,selected figures only
+TRAI subscription release,2026-10,https://trai.gov.in/sites/default/files/2026-12/PR_No166of2026.pdf,redistribution terms not checked,selected figures only
+India Human Development Survey II,2011-12,https://ihds.umd.edu/data/data-download,via ICPSR; check study terms,no
+Lokniti-CSDS Media in India,2022,https://ruralindiaonline.org/en/library/resource/media-in-india-access-practices-concerns-and-effects/,report; terms not checked,no
+Census 2011 urban share (via openindiadata.org citing ORGI),2011,https://openindiadata.org/india/urban-population-share,secondary site; redistribution terms not checked,selected figures only
