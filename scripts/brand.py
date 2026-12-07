@@ -1,6 +1,6 @@
 """Build the Mentat Research mark and every icon the site uses, from one drawing.
 
-An M: two white stems (two voices) with a mint V between them.
+The icon is the wordmark's m on a teal tile; the wordmark is plain Sora with the same mint/teal touch on its m.
 Writes site/favicon.svg, favicon-32.png, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png
 docs/brand/ lockups (outlined, for the README), and prints the inline SVG used for the logo in site/index.html (kept in sync by hand).
 
@@ -21,14 +21,21 @@ FOLLOWERS = [(11.5, 15.2), (20.5, 15.2), (7, 22.4), (16, 22.4), (25, 22.4)]
 
 
 def mark(rx=8, tile=True, left="#fff", right=MINT, bg=TEAL):
-    """A lower-case m whose second arch stands taller than the first: the reaction that rises.
-    Two arches are two voices. Drawn from strokes on a 32 unit grid."""
-    w, r, x0, bot = 4.2, 4.7, 6.4, 25.5
-    xm = x0 + 2 * r
-    arch = lambda x, top: f"M{x} {bot}V{top + r}a{r} {r} 0 0 1 {2 * r} 0V{bot}"
+    """The icon is the first letter of the wordmark: a lower-case m in Sora SemiBold on a teal tile,
+    with the right half in mint, the same touch the wordmark carries. No drawing, only the typeface."""
+    from fontTools.pens.boundsPen import BoundsPen
+    f = TTFont(pathlib.Path(__file__).resolve().parent / "fonts" / "sora-600.woff2")
+    gs, name = f.getGlyphSet(), f.getBestCmap()[ord("m")]
+    bp = BoundsPen(gs); gs[name].draw(bp)
+    x0, y0, x1, y1 = bp.bounds
+    k = 19.0 / (x1 - x0)                                  # the m is 19 of the 32 units wide
+    ox, oy = 16 - (x0 + x1) / 2 * k, 16 + (y0 + y1) / 2 * k
+    pen = SVGPathPen(gs); gs[name].draw(TransformPen(pen, (k, 0, 0, -k, ox, oy)))
+    d = pen.getCommands()
+    mid = 16
     tile_bg = f'<rect width="32" height="32" rx="{rx}" fill="{bg}"/>' if tile else ""
-    return (f'{tile_bg}<path d="{arch(x0, 14)}" fill="none" stroke="{left}" stroke-width="{w}"/>'
-            f'<path d="{arch(xm, 8.5)}" fill="none" stroke="{right}" stroke-width="{w}"/>')
+    return (f'{tile_bg}<defs><clipPath id="mr"><rect x="{mid}" y="0" width="16" height="32"/></clipPath></defs>'
+            f'<path fill="{left}" d="{d}"/><path fill="{right}" d="{d}" clip-path="url(#mr)"/>')
 
 
 def svg(rx=8):

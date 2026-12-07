@@ -26,10 +26,13 @@ orb or network graphic, so it can be recognised on its own.
 
 ## 3. Concept
 
-The name is set plain, in one weight, the same way "research" is. The only touch is on the first letter: the
-second arch of the **m** is in the accent colour. The symbol is the same idea drawn large: two arches, two
-voices, the second one taller and in colour, the reaction that rises. So the wordmark carries one small piece of
-the symbol, and nothing else in it is decorated.
+The logo is a plain wordmark and a separate icon, the way a text logo like Sony's works with its own mark.
+
+- **Wordmark:** "mentat research" in Sora Regular, one weight, no drawing. The only touch is the right half of the
+  m in the accent colour.
+- **Icon:** the same m, in Sora SemiBold, white with its right half in mint, on a teal tile. It is the favicon,
+  app icon and avatar. It is a letter from the typeface, not a drawn symbol, so the icon and the wordmark
+  always match.
 
 Earlier directions that were tried and dropped: a crowd of dots (it copied the website), a ram with a bell,
 a flock of birds, a capital M with a mint V, an equalizer of bars, and two arches that overlap (it read as "rn" at
@@ -41,7 +44,7 @@ Paul Rand's seven questions, scored by the author. Passing needs at most one mis
 
 | Question | Result |
 |---|---|
-| Distinctive | Pass. The two-arch m, with its second arch in colour, is specific to this name |
+| Distinctive | Pass. The m with a coloured right half, on a teal tile, is the one thing to recognise; the rest is plain type |
 | Visible | Pass. High contrast, one idea |
 | Adaptable | Pass. Works at 16 px and on a large wall, in colour, black or white |
 | Memorable | Pass. One shape, described in one sentence |
@@ -70,9 +73,9 @@ Other checks: reads at 16 px; works in black and white (`mentat-black.svg`, `men
 
 | Name | Hex | RGB | Use |
 |---|---|---|---|
-| Teal | `#2b6767` | 43, 103, 103 | The tile, the right arch on light backgrounds, links |
-| Mint | `#a8e6df` | 168, 230, 223 | The right arch on dark backgrounds, the second arch of the icon |
-| Ink | `#0f2227` | 15, 34, 39 | The name and the left arch on light backgrounds; dark backgrounds |
+| Teal | `#2b6767` | 43, 103, 103 | The icon tile, the right half of the m on light backgrounds, links |
+| Mint | `#a8e6df` | 168, 230, 223 | The right half of the m on dark backgrounds and in the icon |
+| Ink | `#0f2227` | 15, 34, 39 | The name and the left half of the m on light backgrounds; dark backgrounds |
 | Slate | `#6b7c80` | 107, 124, 128 | "research" on light backgrounds |
 | Mist | `#9fb4bb` | 159, 180, 187 | "research" on dark backgrounds |
 
@@ -83,7 +86,7 @@ No CMYK or Pantone values are defined; match by eye from the hex values if you p
 ## 7. Type
 
 The wordmark is set in **Sora Regular**, lower case, for both words ("mentat" in ink, "research" in slate).
-Only the second arch of the m takes the accent colour. Sora is under the SIL Open Font Licence (`scripts/fonts/SORA-OFL.txt`). The website uses Roboto for text
+Only the right half of the m takes the accent colour; the icon m is SemiBold for small sizes. Sora is under the SIL Open Font Licence (`scripts/fonts/SORA-OFL.txt`). The website uses Roboto for text
 and Libre Baskerville for key figures; those are separate from the logo.
 
 ## 8. Rules
