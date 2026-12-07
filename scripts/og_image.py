@@ -1,4 +1,4 @@
-"""Build site/og.png, the 1200x630 preview shown when the Awam page is shared.
+"""Build site/og.png, the 1200x630 preview shown when the Bellwether page is shared.
 
 It draws one real chart from site/data/facts.json: women with a mobile phone they use themselves
 (NFHS-6, 2023-24), town against village, for the three states a new run starts with and the state
@@ -76,7 +76,7 @@ h1{{position:absolute;left:72px;top:176px;width:500px;font-weight:300;font-size:
 .key i{{display:inline-block;vertical-align:-3px;margin-right:8px}}
 .key .a{{width:16px;height:16px;border-radius:50%;background:#0a9a94}} .key .b{{width:15px;height:15px;border-radius:3px;background:#8a4fa8}}
 </style>
-<div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#2b6767"/><circle cx="16" cy="6" r="2.4" fill="#fff"/><circle cx="24.66" cy="11" r="2.4" fill="#a8e6df"/><circle cx="24.66" cy="21" r="2.4" fill="#fff"/><circle cx="16" cy="26" r="2.4" fill="#fff"/><circle cx="7.34" cy="21" r="2.4" fill="#fff"/><circle cx="7.34" cy="11" r="2.4" fill="#fff"/><circle cx="16" cy="16" r="4" fill="#fff"/></svg>awam</div>
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2b6767"/><circle cx="11.5" cy="15.2" r="2.2" fill="#fff"/><circle cx="20.5" cy="15.2" r="2.2" fill="#fff"/><circle cx="7" cy="22.4" r="2.2" fill="#fff"/><circle cx="16" cy="22.4" r="2.2" fill="#fff"/><circle cx="25" cy="22.4" r="2.2" fill="#fff"/><circle cx="16" cy="8" r="3" fill="#a8e6df"/><circle cx="16" cy="8" r="5.3" fill="none" stroke="#a8e6df" stroke-width="1.1" opacity=".6"/></svg>bellwether</div>
 <h1>Rehearse India's response before you book the media</h1>
 <div class="sub">Simulated audiences for 34 states and union territories, built from public survey data.</div>
 <div class="panel">

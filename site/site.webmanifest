@@ -1,0 +1,21 @@
+{
+  "name": "Bellwether",
+  "short_name": "Bellwether",
+  "description": "Simulated audiences for 34 Indian states and union territories, built on public survey data.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#2b6767",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

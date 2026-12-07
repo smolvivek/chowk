@@ -1,4 +1,4 @@
-/* Awam scroll motion. Four jobs, none decorative: show where you are on the page, bring each block in as it
+/* Bellwether scroll motion. Four jobs, none decorative: show where you are on the page, bring each block in as it
    is reached, build the how-to timeline as you read it, and count the headline numbers up once.
    Everything is skipped when the visitor asks for reduced motion. */
 (function () {

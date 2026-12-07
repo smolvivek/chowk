@@ -183,7 +183,7 @@ sources in [`data/sources.csv`](data/sources.csv).
 
 ### Adding a state
 
-The states Awam can simulate are listed once, in [`data/states.csv`](data/states.csv) (name,
+The states Bellwether can simulate are listed once, in [`data/states.csv`](data/states.csv) (name,
 two-letter code, main language, and whether a new run starts with it). The engine, the persona builder, the persona download script and the
 tests all read that file. To add a state, add its row there and its published figures to
 `data/state_facts.csv`; a test fails if a listed state is missing any of the figures it needs. The
@@ -269,10 +269,11 @@ python -m unittest discover -s tests
 ## The website
 
 `site/` is a static website (no build step) that presents the product to brands and agencies
-(under the working name Awam), with the sourced figures and the cost estimate. Its numbers are read from
+(under the working name Bellwether), with the sourced figures and the cost estimate. Its numbers are read from
 `site/data/`, which `python scripts/site_data.py` rebuilds from `data/state_facts.csv` and the
 engine; a test fails if they drift. The social preview image `site/og.png` is drawn from the same data by
-`python scripts/og_image.py` (needs Playwright). The state outlines in the scrolling map come from
+`python scripts/og_image.py` (needs Playwright). The logo and every icon are drawn from one definition by
+`python scripts/brand.py`. The state outlines in the scrolling map come from
 `python scripts/site_map.py <india-maps-data>` (Census 2011 districts, with later state changes; the page labels the map
 as for orientation only). To preview it: `python -m http.server -d site 8800`. To
 host it on Vercel, import the repository and set the root directory to `site`. The two fonts

@@ -1,4 +1,4 @@
-/* Awam story. A map of India stays fixed behind the page and a camera moves over it as you scroll:
+/* Bellwether story. A map of India stays fixed behind the page and a camera moves over it as you scroll:
    all of India, then into Uttar Pradesh, Maharashtra and Tamil Nadu, then back out. Outlines draw on in
    dashes. Each stop is one screen tall with a card beside the map, and a tracker runs along the bottom.
    Outlines come from data/india-map.json (scripts/site_map.py). The figures come from data/facts.json
