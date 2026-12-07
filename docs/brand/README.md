@@ -1,38 +1,94 @@
 # Mentat Research brand
 
-Everything here is drawn by `python scripts/brand.py` from one definition, so the mark, the lockups and
-every icon stay identical. Do not redraw them by hand.
+![The logo in use](brand-in-use.png)
+
+Everything in this folder is drawn by `python scripts/brand.py` from one definition, so the mark, the
+wordmarks and every icon stay identical. Do not redraw them by hand. This guide follows the process in the
+[Professional Logo Design Guide](https://mcpmarket.com/tools/skills/professional-logo-design-guide): brief,
+research, concept, black-and-white test, colour and type, context testing, delivery.
+
+## 1. Brief
+
+| | |
+|---|---|
+| **Brand** | Mentat Research (short form: Mentat) |
+| **What it is** | A free, open-source tool that rehearses how audiences in 34 Indian states and union territories might react to a campaign |
+| **Personality** | Clear, calm, exact, a little playful |
+| **Audience** | Brand, agency and communications teams in India |
+| **Must work on** | Browser tab, app icon, README and website header, social preview, avatars, print |
+| **Avoid** | Maps and flags, crowds of dots (the website already uses those), gradients, mascots, anything that looks like a forecast or a score |
+
+## 2. Research
+
+The products it sits next to are Artificial Societies, Electric Twin and Aaru (simulated audiences) and
+Brandwatch, Talkwalker and Pulsar (social listening). The aim was a mark that is a letter, not a generic
+orb or network graphic, so it can be recognised on its own.
+
+## 3. Concept
+
+The first letter of the name is drawn by hand. It is a lower-case **m** made of two arches, two voices, and the
+second arch stands taller than the first: the reaction that rises. The wordmark and the app icon use the same
+two arches, so the name and the symbol are one shape.
+
+Earlier directions that were tried and dropped: a crowd of dots (it copied the website), a ram with a bell,
+a flock of birds, a capital M with a mint V, an equalizer of bars, and two arches that overlap (it read as "rn" at
+small sizes).
+
+## 4. The tests
+
+Paul Rand's seven questions, scored by the author. Passing needs at most one miss.
+
+| Question | Result |
+|---|---|
+| Distinctive | Pass. The rising second arch and the hand-drawn m are specific to this name |
+| Visible | Pass. High contrast, one idea |
+| Adaptable | Pass. Works at 16 px and on a large wall, in colour, black or white |
+| Memorable | Pass. One shape, described in one sentence |
+| Universal | Pass. A letter, with no cultural reading to get wrong |
+| Timeless | Probably. Geometric and unfashionable, but only time will say |
+| Simple | Pass. Two strokes |
+
+Other checks: reads at 16 px; works in black and white (`mentat-black.svg`, `mentat-white.svg`,
+`mentat-icon-mono.svg`); readable on light and dark; holds in a circle crop; no unintended shapes.
+
+## 5. Files
 
 | File | Use |
 |---|---|
-| `mentat-research.svg` | Mark and name on a light background |
-| `mentat-research-dark.svg` | Mark and name on a dark background |
-| `mentat-mark.svg` | The mark alone, for app icons and avatars |
-| `social-preview.png` | 1280 x 640 image for the GitHub social preview |
+| `mentat-research.svg` / `.png` | Full logo on light backgrounds |
+| `mentat-research-dark.svg` / `.png` | Full logo on dark backgrounds |
+| `mentat.svg`, `mentat-dark.svg` | Short logo, for narrow spaces |
+| `mentat-black.svg`, `mentat-white.svg` and the `-research` pairs | One-colour versions, for print and engraving |
+| `mentat-icon.svg` / `.png` | Rounded tile, for app icons and favicons |
+| `mentat-icon-mono.svg` | The tile in black and white |
+| `mentat-avatar.png` | Circle crop, 800 px, for profile pictures |
+| `social-preview.png` | 1280 x 640, the GitHub social preview |
+| `brand-in-use.png` | The logo on light, dark, black, a business card, a browser tab and an avatar |
 
-## The mark
+## 6. Colour
 
-An M. The two white stems are two voices. The mint V between them is what the rehearsal finds in the gap.
-It sits on a rounded teal tile. It stays legible down to 16 px, which is the favicon size.
+| Name | Hex | RGB | Use |
+|---|---|---|---|
+| Teal | `#2b6767` | 43, 103, 103 | The tile, the right arch on light backgrounds, links |
+| Mint | `#a8e6df` | 168, 230, 223 | The right arch on dark backgrounds, the second arch of the icon |
+| Ink | `#0f2227` | 15, 34, 39 | The name and the left arch on light backgrounds; dark backgrounds |
+| Slate | `#6b7c80` | 107, 124, 128 | "research" on light backgrounds |
+| Mist | `#9fb4bb` | 159, 180, 187 | "research" on dark backgrounds |
 
-## Colour
+Contrast: white on teal 6.5:1, mint on teal 4.7:1, ink on white 16.4:1, mint on ink 11.8:1, mist on ink 7.6:1.
+Slate on white is 4.4:1, so use it only for large lettering such as the logo, not for body text.
+No CMYK or Pantone values are defined; match by eye from the hex values if you print.
 
-| Name | Hex | Use |
-|---|---|---|
-| Teal | `#2b6767` | The tile, links, the main brand colour |
-| Mint | `#a8e6df` | The V in the mark, highlights on dark teal |
-| Ink | `#14262e` | The name on light backgrounds |
-| Slate | `#5c6b70` | "Research" on light backgrounds |
-| Mist | `#a4b8c2` | "Research" on dark backgrounds |
+## 7. Type
 
-## Type
+The wordmark is set in **Sora** (SemiBold for "mentat", Regular for "research"), lower case, with the first m
+redrawn. Sora is under the SIL Open Font Licence (`scripts/fonts/SORA-OFL.txt`). The website uses Roboto for text
+and Libre Baskerville for key figures; those are separate from the logo.
 
-The name is set in Roboto: "Mentat" in Regular (400) and "Research" in Light (300). The website uses Roboto
-for text and Libre Baskerville for the key figures. Both are in `site/fonts` under the SIL Open Font Licence.
+## 8. Rules
 
-## Rules
-
-- Leave a gap around the lockup of at least a quarter of the mark's height.
-- In running text write **Mentat Research** the first time and **Mentat** after that.
-- Do not stretch, tilt or recolour the mark, and do not add shadows or gradients.
-- On the website the header shows "Research" in light grey. On narrow phones it is hidden and only "Mentat" shows.
+- Leave clear space around the logo equal to the height of its x-height (the "e").
+- Smallest sizes: full logo 120 px wide, short logo 60 px wide, icon 16 px.
+- Write **Mentat Research** the first time and **Mentat** after that.
+- Do not stretch, tilt, outline or recolour it, add shadows or gradients, or put it on a busy picture.
+- On dark backgrounds use the dark version. Never put the light version on teal or ink.

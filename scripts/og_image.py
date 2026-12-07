@@ -48,13 +48,14 @@ def build_html():
         </div>""")
     axis = "".join(f'<span style="left:{px(v):.1f}px">{v}%</span>' for v in range(lo, hi + 1, 10))
     fonts = (SITE / "fonts").as_uri()
+    LOCKUP = (SITE / "img" / "mentat-research-dark.svg").read_text(encoding="utf-8")
     return f"""<!doctype html><meta charset="utf-8"><style>
 @font-face{{font-family:R;font-weight:300;src:url({fonts}/roboto-300.woff2) format('woff2')}}
 @font-face{{font-family:R;font-weight:400;src:url({fonts}/roboto-400.woff2) format('woff2')}}
 *{{box-sizing:border-box;margin:0}}
 body{{width:1200px;height:630px;background:#0e2029;color:#fff;font-family:R,sans-serif;font-weight:300;position:relative;overflow:hidden}}
-.brand{{position:absolute;left:72px;top:64px;display:flex;align-items:center;gap:16px;font-size:36px}}
-.brand svg{{width:58px;height:58px}} .brand i{{font-style:normal;font-weight:300;color:#a4b8c2;margin-left:-6px}}
+.brand{{position:absolute;left:72px;top:72px}}
+.brand svg{{height:44px;width:auto;display:block}}
 h1{{position:absolute;left:72px;top:176px;width:500px;font-weight:300;font-size:56px;line-height:1.1;letter-spacing:-.5px}}
 .sub{{position:absolute;left:72px;bottom:64px;width:480px;font-size:25px;line-height:1.35;color:#a4b8c2}}
 .panel{{position:absolute;left:620px;top:52px;width:540px;height:526px;background:#f5f3f4;border-radius:10px;color:#202020;padding:30px 0 0 0}}
@@ -76,7 +77,7 @@ h1{{position:absolute;left:72px;top:176px;width:500px;font-weight:300;font-size:
 .key i{{display:inline-block;vertical-align:-3px;margin-right:8px}}
 .key .a{{width:16px;height:16px;border-radius:50%;background:#0a9a94}} .key .b{{width:15px;height:15px;border-radius:3px;background:#8a4fa8}}
 </style>
-<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2b6767"/><rect x="7.4" y="8" width="3.6" height="16.5" fill="#fff"/><rect x="21" y="8" width="3.6" height="16.5" fill="#fff"/><path d="M11 8L16 15.2L21 8V13.2L16 20.4L11 13.2Z" fill="#a8e6df"/></svg>Mentat <i>Research</i></div>
+<div class="brand">{LOCKUP}</div>
 <h1>Rehearse India's response before you book the media</h1>
 <div class="sub">Simulated audiences for 34 states and union territories, built from public survey data.</div>
 <div class="panel">

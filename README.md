@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/mentat-research-dark.svg">
-    <img src="docs/brand/mentat-research.svg" alt="Mentat Research" height="56">
+    <img src="docs/brand/mentat-research.svg" alt="Mentat Research" height="46">
   </picture>
 </p>
 
@@ -70,15 +70,17 @@ cd mentat-research
 python3.11 -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m chowk
+python -m mentat
 ```
 
 Open http://127.0.0.1:8765.
 
 **Or with Docker:** `docker compose up --build`, then open http://localhost:8765. Your `.env`
 is read if it exists, and runs are saved in `./runs`. The port is published to your own computer
-only, because there is no sign-in. The Docker files have **not been built or run by the author**
-(no Docker daemon was available); the compose file passes `docker compose config`.
+only, because there is no sign-in. The compose file passes `docker compose config`, and the command the
+image runs (`python -m mentat --host 0.0.0.0 --port 8765`) starts the app and serves it. The image itself has
+**not been built end to end**: the author's environment could not reach Docker Hub to pull the Python base image.
+If the build fails for you, please open an issue.
 
 Without settings it starts in **demo mode**: actions are dice rolls and the text is obvious
 placeholder. It shows how the screens work. It tells you nothing about your ad.
@@ -89,13 +91,13 @@ Copy `.env.example` to `.env`, fill it in and restart.
 
 | Voices | Settings |
 |---|---|
-| Sarvam (Indian languages) | `CHOWK_PROVIDER=sarvam`, `CHOWK_API_KEY=...` |
-| Claude | `CHOWK_PROVIDER=anthropic`, `CHOWK_API_KEY=...`, optional `CHOWK_MODEL` |
-| OpenAI or a compatible service | `CHOWK_PROVIDER=openai`, `CHOWK_API_KEY=...`, `CHOWK_MODEL=...` |
-| A model on your computer (Ollama) | `CHOWK_PROVIDER=openai`, `CHOWK_MODEL=...`, `CHOWK_BASE_URL=http://localhost:11434/v1` |
+| Sarvam (Indian languages) | `MENTAT_PROVIDER=sarvam`, `MENTAT_API_KEY=...` |
+| Claude | `MENTAT_PROVIDER=anthropic`, `MENTAT_API_KEY=...`, optional `MENTAT_MODEL` |
+| OpenAI or a compatible service | `MENTAT_PROVIDER=openai`, `MENTAT_API_KEY=...`, `MENTAT_MODEL=...` |
+| A model on your computer (Ollama) | `MENTAT_PROVIDER=openai`, `MENTAT_MODEL=...`, `MENTAT_BASE_URL=http://localhost:11434/v1` |
 
 Your campaign text goes to the provider you choose. Do not paste confidential client work
-unless you are allowed to send it there. The `CHOWK_` prefix is the old project name and is kept so that
+unless you are allowed to send it there. The `MENTAT_` prefix is the old project name and is kept so that
 existing `.env` files keep working.
 
 ## How to use it
@@ -253,8 +255,8 @@ persona dataset there are only so many combinations of facts:
 | 10,000 | 5,717 |
 | 100,000 | 14,336 |
 
-The app shows this number for every run. For other plans, set `CHOWK_CALLS_PER_MINUTE` and
-`CHOWK_PARALLEL_CALLS`. A run can be stopped part way; answers already in are kept.
+The app shows this number for every run. For other plans, set `MENTAT_CALLS_PER_MINUTE` and
+`MENTAT_PARALLEL_CALLS`. A run can be stopped part way; answers already in are kept.
 
 ## How it works
 
@@ -369,7 +371,7 @@ python -m unittest discover -s tests
   been measured.
 - The [OASIS authors report](https://arxiv.org/abs/2411.11581) that their agents pile on to
   negative comments more than people do.
-- OASIS 0.2.6 has a bug when a feed starts with a quote post; `chowk/stage.py` works around it.
+- OASIS 0.2.6 has a bug when a feed starts with a quote post; `mentat/stage.py` works around it.
 
 ## Roadmap
 
@@ -407,5 +409,4 @@ was shown by [MiroFish](https://github.com/666ghj/MiroFish); no MiroFish code is
 **Name.** The name comes from the *mentats* in Frank Herbert's *Dune*, people trained to work out what is
 likely to happen from the information in front of them. This project has no connection to that work or its
 rights holders. "Mentat Research" is the name of this open-source project; it is not a registered company, and the
-name has not been checked for trademarks. The Python package and the command are still called `chowk`
-(a town square), which is why `python -m chowk` appears above.
+name has not been checked for trademarks. The Python package and the command are both called `mentat`.

@@ -10,7 +10,7 @@ import pathlib
 import re
 import subprocess
 
-from chowk import engine
+from mentat import engine
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "site" / "data"
@@ -39,7 +39,7 @@ def estimates():
 
 
 def test_count():
-    text = (ROOT / "tests" / "test_chowk.py").read_text(encoding="utf-8")
+    text = (ROOT / "tests" / "test_mentat.py").read_text(encoding="utf-8")
     return len(re.findall(r"^\s+def test_", text, flags=re.M))
 
 
@@ -48,7 +48,7 @@ def main():
     rows = facts()
     (OUT / "facts.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
     (OUT / "estimates.json").write_text(json.dumps(estimates(), indent=1), encoding="utf-8")
-    lines = sum(len(p.read_text(encoding="utf-8").splitlines()) for p in (ROOT / "chowk").glob("*.py"))
+    lines = sum(len(p.read_text(encoding="utf-8").splitlines()) for p in (ROOT / "mentat").glob("*.py"))
     commits = subprocess.run(["git", "rev-list", "--count", "HEAD"], cwd=ROOT, capture_output=True,
                              text=True).stdout.strip()
     stats = {

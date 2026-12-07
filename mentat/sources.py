@@ -178,7 +178,7 @@ def from_url(url, opener=None):
     opener = opener or urllib.request.build_opener(_Hop)
     for _ in range(4):
         _check(url)
-        req = urllib.request.Request(url, headers={"User-Agent": "chowk (educational rehearsal tool)",
+        req = urllib.request.Request(url, headers={"User-Agent": "mentat (educational rehearsal tool)",
                                                    "Accept": "text/html,text/plain,application/pdf"})
         try:
             res = opener.open(req, timeout=15)

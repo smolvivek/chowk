@@ -404,7 +404,7 @@ def make_handler(app):
              "/api/graph": app.read_graph, "/api/ontology": app.read_world, "/api/source": app.source_url, "/api/question": app.ask_report}
 
     class Handler(BaseHTTPRequestHandler):
-        server_version = "chowk"
+        server_version = "mentat"
 
         def log_message(self, *args):
             pass

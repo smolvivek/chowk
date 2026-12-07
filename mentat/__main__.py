@@ -1,4 +1,4 @@
-"""python -m chowk"""
+"""python -m mentat"""
 import argparse
 import os
 import sys
@@ -8,7 +8,7 @@ from .data import ROOT
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="chowk", description="Simulated Indian audience chatter")
+    parser = argparse.ArgumentParser(prog="mentat", description="Simulated Indian audience chatter")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--host", default="127.0.0.1",
                         help="only change this inside a container, and publish the port to 127.0.0.1 only")
@@ -31,7 +31,7 @@ def main(argv=None):
     server = make_server(app, args.port, args.host)
     mode = "DEMO mode (no model, placeholder text)" if backend.is_demo \
         else f"{backend.provider} / {backend.model}"
-    print(f"chowk is running at http://localhost:{args.port}  [{mode}]", flush=True)
+    print(f"mentat is running at http://localhost:{args.port}  [{mode}]", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

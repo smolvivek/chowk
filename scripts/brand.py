@@ -20,13 +20,15 @@ TEAL, MINT = "#2b6767", "#a8e6df"
 FOLLOWERS = [(11.5, 15.2), (20.5, 15.2), (7, 22.4), (16, 22.4), (25, 22.4)]
 
 
-def mark(rx=8, tile=True):
-    """An M. The two white stems are two voices, the mint V between them is what the
-    simulation finds in the gap."""
-    bg = f'<rect width="32" height="32" rx="{rx}" fill="{TEAL}"/>' if tile else ""
-    return (f'{bg}<rect x="7.4" y="8" width="3.6" height="16.5" fill="#fff"/>'
-            f'<rect x="21" y="8" width="3.6" height="16.5" fill="#fff"/>'
-            f'<path d="M11 8L16 15.2L21 8V13.2L16 20.4L11 13.2Z" fill="{MINT}"/>')
+def mark(rx=8, tile=True, left="#fff", right=MINT, bg=TEAL):
+    """A lower-case m whose second arch stands taller than the first: the reaction that rises.
+    Two arches are two voices. Drawn from strokes on a 32 unit grid."""
+    w, r, x0, bot = 4.2, 4.7, 6.4, 25.5
+    xm = x0 + 2 * r
+    arch = lambda x, top: f"M{x} {bot}V{top + r}a{r} {r} 0 0 1 {2 * r} 0V{bot}"
+    tile_bg = f'<rect width="32" height="32" rx="{rx}" fill="{bg}"/>' if tile else ""
+    return (f'{tile_bg}<path d="{arch(x0, 14)}" fill="none" stroke="{left}" stroke-width="{w}"/>'
+            f'<path d="{arch(xm, 8.5)}" fill="none" stroke="{right}" stroke-width="{w}"/>')
 
 
 def svg(rx=8):
@@ -46,51 +48,101 @@ def outlined(text, font_path, size, x=0.0, y=0.0, tracking=0.0):
     return pen.getCommands(), cx
 
 
-def lockup(ink, muted):
-    """Mark, 'Mentat' in Roboto regular and 'Research' in Roboto light."""
-    fonts = SITE / "fonts"
-    r4, r3 = TTFont(fonts / "roboto-400.woff2"), TTFont(fonts / "roboto-300.woff2")
-    r4.flavor = r3.flavor = None
+def wordmark(ink, left, right, muted, with_research=True):
+    """'mentat research' in Sora. The first m is drawn by hand: the same two arches as the mark,
+    the second one taller, so the name and the symbol are the same shape."""
+    fonts = pathlib.Path(__file__).resolve().parent / "fonts"
     tmp = SITE.parent / "scripts" / "__r"
     tmp.mkdir(exist_ok=True)
-    r4.save(tmp / "r4.ttf"); r3.save(tmp / "r3.ttf")
-    p1, x1 = outlined("Mentat", tmp / "r4.ttf", 27, 43, 25.4, -0.3)
-    p2, x2 = outlined("Research", tmp / "r3.ttf", 27, x1 + 7, 25.4, -0.3)
+    for name in ("sora-600", "sora-400"):
+        t = TTFont(fonts / f"{name}.woff2"); t.flavor = None; t.save(tmp / f"{name}.ttf")
+    size, base = 100.0, 78.0                    # font size and baseline inside a 100 high box
+    k = size / 1000
+    stem, r = 130 * k, 174.75 * k                # stem width, arch radius
+    x0 = 79 * k + stem / 2                       # centre line of the first leg
+    xm = x0 + 2 * r
+    top_l, top_r = 495 * k, 696 * k              # outer tops above the baseline
+    arch = lambda x, top: f"M{x:.2f} {base}V{base - top + stem / 2 + r:.2f}a{r:.2f} {r:.2f} 0 0 1 {2 * r:.2f} 0V{base}"
+    p1, x1 = outlined("entat", tmp / "sora-600.ttf", size, 978 * k + 3.2, base, 0)
+    parts = (f'<path d="{arch(x0, top_l)}" fill="none" stroke="{left}" stroke-width="{stem:.2f}"/>'
+             f'<path d="{arch(xm, top_r)}" fill="none" stroke="{right}" stroke-width="{stem:.2f}"/>'
+             f'<path fill="{ink}" d="{p1}"/>')
+    end = x1 - 6 * k * 5
+    if with_research:
+        p2, x2 = outlined("research", tmp / "sora-400.ttf", size, x1 + 0.3 * size, base, 0)
+        parts += f'<path fill="{muted}" d="{p2}"/>'
+        end = x2
     for f in tmp.iterdir():
         f.unlink()
     tmp.rmdir()
-    w = x2 + 2
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} 32" width="{w * 2:.0f}" height="64" role="img" aria-label="Mentat Research">'
-            f'<g>{mark()}</g><path fill="{ink}" d="{p1}"/><path fill="{muted}" d="{p2}"/></svg>')
+    return end, parts
+
+
+def lockup(ink, left, right, muted, with_research=True):
+    end, parts = wordmark(ink, left, right, muted, with_research)
+    x_min, y_min, h = 7.9, 7.0, 74.0
+    w = end + 0.5 - x_min
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x_min} {y_min} {w:.1f} {h}" width="{w * 0.9:.0f}" height="{h * 0.9:.0f}" role="img" aria-label="Mentat Research">'
+            f'{parts}</svg>')
+
+
+INK, SLATE, MIST = "#0f2227", "#6b7c80", "#9fb4bb"
+VARIANTS = {   # name: (ink, left arch, right arch, muted)
+    "": (INK, INK, TEAL, SLATE),
+    "-dark": ("#ffffff", "#ffffff", MINT, MIST),
+    "-black": ("#000000", "#000000", "#000000", "#000000"),
+    "-white": ("#ffffff", "#ffffff", "#ffffff", "#ffffff"),
+}
+
+
+def shoot(browser, html, path, w, h, scale=2, transparent=True):
+    pg = browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale)
+    pg.set_content(f'<body style="margin:0;background:transparent">{html}</body>')
+    pg.screenshot(path=str(path), omit_background=transparent, clip={"x": 0, "y": 0, "width": w, "height": h})
+    pg.close()
 
 
 def main():
     (SITE / "favicon.svg").write_text(svg(), encoding="utf-8")
     sizes = {"favicon-32.png": (32, 8), "icon-192.png": (192, 8), "icon-512.png": (512, 8), "apple-touch-icon.png": (180, 0)}
-    pngs = {}
+    out = SITE.parent / "docs" / "brand"
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.svg"):
+        old.unlink()
+    img = SITE / "img"
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, (px, rx) in sizes.items():
             pg = b.new_page(viewport={"width": px, "height": px}, device_scale_factor=1)
             pg.set_content(f'<body style="margin:0;background:transparent">{svg(rx).replace("<svg ", f"<svg width=\"{px}\" height=\"{px}\" ")}</body>')
-            data = pg.screenshot(omit_background=True, clip={"x": 0, "y": 0, "width": px, "height": px})
-            (SITE / name).write_bytes(data); pngs[name] = data; pg.close()
-        # the .ico carries 16, 32 and 48 px renders
+            (SITE / name).write_bytes(pg.screenshot(omit_background=True, clip={"x": 0, "y": 0, "width": px, "height": px})); pg.close()
         ico = []
         for px in (16, 32, 48):
             pg = b.new_page(viewport={"width": px, "height": px})
             pg.set_content(f'<body style="margin:0;background:transparent">{svg(8).replace("<svg ", f"<svg width=\"{px}\" height=\"{px}\" ")}</body>')
             ico.append(Image.open(io.BytesIO(pg.screenshot(omit_background=True, clip={"x": 0, "y": 0, "width": px, "height": px}))).convert("RGBA")); pg.close()
+        ico[2].save(SITE / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[:2])
+        for suffix, (ink, l, r, mu) in VARIANTS.items():
+            full = lockup(ink, l, r, mu)
+            short = lockup(ink, l, r, mu, with_research=False)
+            (out / f"mentat-research{suffix}.svg").write_text(full, encoding="utf-8")
+            (out / f"mentat{suffix}.svg").write_text(short, encoding="utf-8")
+            if suffix in ("", "-dark"):
+                shoot(b, full, out / f"mentat-research{suffix}.png", 520, 60)
+        # the tile mark: colour, black on white, and a circle crop for avatars
+        (out / "mentat-icon.svg").write_text(svg(), encoding="utf-8")
+        (out / "mentat-icon-mono.svg").write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#000"/>{mark(tile=False, left="#fff", right="#fff")}</svg>', encoding="utf-8")
+        shoot(b, svg(8).replace("<svg ", '<svg width="1024" height="1024" '), out / "mentat-icon.png", 1024, 1024, scale=1)
+        avatar = (f'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 32 32"><defs><clipPath id="c"><circle cx="16" cy="16" r="16"/></clipPath></defs>'
+                  f'<g clip-path="url(#c)">{mark(rx=0)}</g></svg>')
+        shoot(b, avatar, out / "mentat-avatar.png", 800, 800, scale=1)
         b.close()
-    ico[2].save(SITE / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[:2])
-    out = SITE.parent / "docs" / "brand"
-    out.mkdir(parents=True, exist_ok=True)
-    for old in ("bellwether.svg", "bellwether-dark.svg", "bellwether-mark.svg", "bellwether-research.svg", "bellwether-research-dark.svg"):
-        (out / old).unlink(missing_ok=True)
-    (out / "mentat-research.svg").write_text(lockup("#14262e", "#5c6b70"), encoding="utf-8")
-    (out / "mentat-research-dark.svg").write_text(lockup("#ffffff", "#a4b8c2"), encoding="utf-8")
-    (out / "mentat-mark.svg").write_text(svg(), encoding="utf-8")
-    print("inline logo:", f'<svg class="mark" viewBox="0 0 32 32" aria-hidden="true">{mark()}</svg>')
+    # the same wordmarks, served by the website
+    img.mkdir(exist_ok=True)
+    for name in ("mentat-research", "mentat"):
+        (img / f"{name}.svg").write_text((out / f"{name}.svg").read_text(encoding="utf-8"), encoding="utf-8")
+        (img / f"{name}-dark.svg").write_text((out / f"{name}-dark.svg").read_text(encoding="utf-8"), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -11,16 +11,16 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from chowk import brief, data, engine, graph, llm, ontology, personas, report, sources
-from chowk.engine import Config, Pace, Run, build_members, estimate
+from mentat import brief, data, engine, graph, llm, ontology, personas, report, sources
+from mentat.engine import Config, Pace, Run, build_members, estimate
 
-_tmp = tempfile.mkdtemp(prefix="chowk-test-")
+_tmp = tempfile.mkdtemp(prefix="mentat-test-")
 _before = os.getcwd()
 os.chdir(_tmp)                 # OASIS writes ./log where it is first imported
 import oasis                   # noqa: E402,F401
 os.chdir(_before)
 
-from chowk.server import App, make_server  # noqa: E402
+from mentat.server import App, make_server  # noqa: E402
 
 
 def db():
@@ -190,10 +190,10 @@ class ModelTests(unittest.TestCase):
     def test_settings(self):
         self.assertTrue(llm.from_settings({}).is_demo)
         with self.assertRaises(llm.LLMError):
-            llm.from_settings({"CHOWK_PROVIDER": "sarvam"})
+            llm.from_settings({"MENTAT_PROVIDER": "sarvam"})
         with self.assertRaises(llm.LLMError):
-            llm.from_settings({"CHOWK_PROVIDER": "openai", "CHOWK_MODEL": "m",
-                               "CHOWK_API_KEY": "k", "CHOWK_BASE_URL": "http://example.com/v1"})
+            llm.from_settings({"MENTAT_PROVIDER": "openai", "MENTAT_MODEL": "m",
+                               "MENTAT_API_KEY": "k", "MENTAT_BASE_URL": "http://example.com/v1"})
 
     def test_both_wire_formats_against_a_fake_server(self):
         seen = []
@@ -1421,7 +1421,7 @@ class CrowdTests(unittest.TestCase):
                 llm.parse_decisions(bad, handles)
 
     def test_sarvam_pace_and_token_count(self):
-        backend = llm.from_settings({"CHOWK_PROVIDER": "sarvam", "CHOWK_API_KEY": "k"})
+        backend = llm.from_settings({"MENTAT_PROVIDER": "sarvam", "MENTAT_API_KEY": "k"})
         self.assertEqual((backend.per_minute, backend.parallel, backend.usage), (60, 8, {"in": 0, "out": 0}))
         backend._count({"prompt_tokens": 10, "completion_tokens": 4}, "prompt_tokens", "completion_tokens")
         self.assertEqual(backend.usage, {"in": 10, "out": 4})
@@ -1554,7 +1554,7 @@ class SiteTests(unittest.TestCase):
                              (e["calls"], e["tokens_in"], e["tokens_out"]))
 
     def test_test_count_is_current(self):
-        text = open(data.ROOT / "tests" / "test_chowk.py", encoding="utf-8").read()
+        text = open(data.ROOT / "tests" / "test_mentat.py", encoding="utf-8").read()
         self.assertEqual(self.load("stats.json")["tests"], len(re.findall(r"^\s+def test_", text, flags=re.M)))
 
 

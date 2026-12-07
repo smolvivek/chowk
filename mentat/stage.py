@@ -34,7 +34,7 @@ class Stage:
         self.platform = Platform(db_path, recsys_type="random", refresh_rec_post_count=3,
                                  max_rec_post_len=10, following_post_count=4)
         for n, columns in enumerate(INDEXES):
-            self.platform.db.execute(f"CREATE INDEX chowk_{n} ON {columns}")
+            self.platform.db.execute(f"CREATE INDEX mentat_{n} ON {columns}")
         # OASIS 0.2.6 crashes in refresh() when a quote post is formatted first
         # (num_reports is never set). We only need the post ids it selects and read
         # the content ourselves, so the formatter is replaced on this instance.

@@ -14,7 +14,7 @@ def _load_states(path=DATA / "states.csv"):
     """The states Mentat can simulate: data/states.csv is the one list every part reads.
 
     To add a state, add its row there and its published figures to data/state_facts.csv;
-    tests/test_chowk.py fails if the two disagree.
+    tests/test_mentat.py fails if the two disagree.
     """
     with open(path, newline="", encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))

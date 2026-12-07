@@ -1,4 +1,4 @@
-# Python 3.11 recommended (camel-oasis says 3.10 to 3.14; chowk was tested only on 3.11).
+# Python 3.11 recommended (camel-oasis says 3.10 to 3.14; mentat was tested only on 3.11).
 # This pulls in PyTorch and many other packages: allow several GB of disk.
 camel-oasis==0.2.6
 pypdf==7.2.0

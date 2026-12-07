@@ -149,35 +149,35 @@ def read_env_file(path):
 
 
 def from_settings(settings=None):
-    """Settings come from CHOWK_* environment variables or the .env file only."""
+    """Settings come from MENTAT_* environment variables or the .env file only."""
     if settings is None:
         settings = read_env_file(Path(__file__).resolve().parent.parent / ".env")
-        settings.update({k: v for k, v in os.environ.items() if k.startswith("CHOWK_")})
-    provider = (settings.get("CHOWK_PROVIDER") or "demo").lower()
+        settings.update({k: v for k, v in os.environ.items() if k.startswith("MENTAT_")})
+    provider = (settings.get("MENTAT_PROVIDER") or "demo").lower()
     if provider not in PRESETS:
-        raise LLMError(f"CHOWK_PROVIDER must be one of {', '.join(PRESETS)}")
+        raise LLMError(f"MENTAT_PROVIDER must be one of {', '.join(PRESETS)}")
     if provider == "demo":
         return Demo()
     base, model = PRESETS[provider]
-    base = settings.get("CHOWK_BASE_URL") or base
-    model = settings.get("CHOWK_MODEL") or model
-    key = settings.get("CHOWK_API_KEY", "")
+    base = settings.get("MENTAT_BASE_URL") or base
+    model = settings.get("MENTAT_MODEL") or model
+    key = settings.get("MENTAT_API_KEY", "")
     if not model:
-        raise LLMError("Set CHOWK_MODEL to the model you want to use")
+        raise LLMError("Set MENTAT_MODEL to the model you want to use")
     local = urllib.parse.urlsplit(base).hostname in ("127.0.0.1", "localhost", "::1")
     if not key and not local:
-        raise LLMError("Set CHOWK_API_KEY in your .env file")
+        raise LLMError("Set MENTAT_API_KEY in your .env file")
     if not local and not base.startswith("https://"):
-        raise LLMError("CHOWK_BASE_URL must use https unless it is on this computer")
+        raise LLMError("MENTAT_BASE_URL must use https unless it is on this computer")
     backend = Anthropic(base, model, key) if provider == "anthropic" \
         else OpenAICompatible(provider, base, model, key)
     try:
         # Sarvam's pay-as-you-go plan allows 60 chat calls a minute (their docs, Dec 2026).
-        backend.per_minute = int(settings.get("CHOWK_CALLS_PER_MINUTE") or
+        backend.per_minute = int(settings.get("MENTAT_CALLS_PER_MINUTE") or
                                  (60 if provider == "sarvam" else 0))
-        backend.parallel = max(1, min(64, int(settings.get("CHOWK_PARALLEL_CALLS") or 8)))
+        backend.parallel = max(1, min(64, int(settings.get("MENTAT_PARALLEL_CALLS") or 8)))
     except ValueError:
-        raise LLMError("CHOWK_CALLS_PER_MINUTE and CHOWK_PARALLEL_CALLS must be numbers") from None
+        raise LLMError("MENTAT_CALLS_PER_MINUTE and MENTAT_PARALLEL_CALLS must be numbers") from None
     return backend
 
 
