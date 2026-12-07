@@ -23,6 +23,14 @@ argues. You answer as the brand, run another round and read a plain-English repo
   state to another.
 - **Answer as the brand.** Reply, post a statement, apologise, joke back, pull the ad or stay
   quiet, then see the next round.
+- **Start from your brief.** Paste or load a brief (any format of writing; there is no template).
+  The model lists the category, audience, rival brands, claims and likely sore points, each
+  with the exact words it relied on. Anything whose words are not in the brief is dropped, you
+  edit the list, and the rival, fact-checker and outrage accounts use it.
+- **Interview anyone.** Open any simulated account and ask why it reacted. The answer is built
+  only from that account's facts, what it did and the posts it saw, and is labelled simulated.
+- **Read the turning points.** The report calls out rounds where reactions or the negative
+  share moved a lot. It reads these off the counts and infers nothing.
 - **Check every persona fact.** Each one is tagged as a published figure, a synthetic dataset
   value, an assumption, a community note or a scripted role, with a link where there is one.
 - **Use the model you want.** Sarvam, Claude, OpenAI or any compatible server, including one on
@@ -168,7 +176,7 @@ python -m unittest discover -s tests
 
 | Tested | Not tested yet |
 |---|---|
-| The automated tests, on Linux with Python 3.11 | Any real model (Sarvam, Claude, OpenAI, Ollama) |
+| The automated tests, on Linux with Python 3.11 | Any real model (Sarvam, Claude, OpenAI, Ollama), so brief reading and interviews were only tried against a stand-in server |
 | Screens in a headless Chromium browser, at desktop and phone width | The real persona dataset download |
 | Both model request formats, against a stand-in server | macOS and Windows |
 | Engine runs of up to 100,000 accounts, in demo mode | Whether any result matches real reactions |
@@ -176,7 +184,8 @@ python -m unittest discover -s tests
 ## Known limits
 
 - One feed shaped like X. Nothing about WhatsApp, YouTube, Instagram or TV.
-- Text only. For a film, describe it.
+- Text only. For a film, describe it. Briefs are read as text (.txt or .md, or pasted); PDF and
+  Word files are not read yet.
 - Language quality depends entirely on the model.
 - People voiced in the same call may sound more alike than separate people would. This has not
   been measured.

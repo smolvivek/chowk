@@ -218,8 +218,20 @@ def _state_personas(state, count, facts, rng, notes, nemotron):
     return people
 
 
+def _role_text(key, text, brief):
+    """Scripted accounts pick up names and claims the user confirmed from the brief."""
+    if not brief:
+        return text
+    extra = {"rival_fan": ("competitors", "Rival brands named in the brief"),
+             "nitpicker": ("claims", "Claims in the brief to check"),
+             "outrage": ("risks", "Possible sore points from the brief")}.get(key)
+    if extra and brief.get(extra[0]):
+        return f"{text} {extra[1]}: {'; '.join(brief[extra[0]])}."
+    return text
+
+
 def build(states, per_state=33, seed=7, brand_name="Brand", roles=True,
-          facts=None, notes=None, nemotron=None):
+          facts=None, notes=None, nemotron=None, brief=None):
     """Return all accounts. agent_id 0 is the brand; ids are consecutive (OASIS needs this).
 
     per_state is one number for every state, or a {state: number} mapping.
@@ -252,6 +264,6 @@ def build(states, per_state=33, seed=7, brand_name="Brand", roles=True,
             for key, text in ROLES:
                 handle = key if n == 1 else f"{key}_{n}"
                 members.append(Member(len(members), handle, "role", facts=[
-                    Fact("role", "Account", text, SCRIPTED,
+                    Fact("role", "Account", _role_text(key, text, brief), SCRIPTED,
                          note="Written by us to stir the feed. Not from data.")]))
     return members

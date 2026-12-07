@@ -29,6 +29,23 @@ def _mood_words(mood):
     return ", ".join(parts) or "none"
 
 
+def _turning_points(rounds):
+    """Rounds where the numbers moved a lot. Read off the counts; nothing is inferred."""
+    out = []
+    for before, after in zip(rounds, rounds[1:]):
+        a, b = before["reactions"], after["reactions"]
+        if a >= 10 and abs(b - a) / a >= 0.5:
+            out.append({"round": after["round"], "kind": "volume",
+                        "text": f"Round {after['round']}: reactions {'rose' if b > a else 'fell'} "
+                                f"from {a:,} to {b:,}."})
+        share = lambda r: r["mood"]["negative"] / max(1, sum(r["mood"].values()) - r["mood"]["unlabelled"])
+        if min(a, b) >= 10 and abs(share(after) - share(before)) >= 0.15:
+            out.append({"round": after["round"], "kind": "mood",
+                        "text": f"Round {after['round']}: the negative share went from "
+                                f"{share(before):.0%} to {share(after):.0%}."})
+    return out
+
+
 def _count(n, word, plural=None):
     return f"{n:,} {word if n == 1 else plural or word + 's'}"
 
@@ -89,6 +106,7 @@ def build(run):
             "after": next(({"reactions": r["reactions"], "mood": r["mood"]}
                            for r in rounds if r["round"] == point + 1), {"reactions": 0, "mood": _mood([])}),
         })
+    result["turning_points"] = _turning_points(rounds)
     result["summary"] = _sentences(run, result)
     return result
 
@@ -118,6 +136,7 @@ def _sentences(run, r):
         out.append(f"{s['state']}: {s['reacted']:,} of {s['reached']:,} who saw it reacted. "
                    f"{_count(said, 'written response')}, {_count(shared, 'plain repost')}, "
                    f"{_count(s['actions']['like'], 'like')}. Mood of reactions: {_mood_words(s['mood'])}.")
+    out += [t["text"] for t in r["turning_points"]]
     crossed = sum(s["from_other_states"] for s in r["states"])
     out.append(f"{_count(crossed, 'reaction')} answered or passed on something posted by a "
                "simulated person in another state.")

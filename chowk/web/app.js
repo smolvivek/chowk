@@ -2,7 +2,8 @@
 // All model and dataset text goes in through textContent, never as HTML.
 const S = { tab: "new", meta: null, run: null, job: { busy: false }, error: "",
             form: { brand_name: "", campaign: "", states: null, crowd: 10000, batch: 10, paid_reach: 50,
-                    language: "english", rounds: 3, seed: 7 },
+                    language: "english", rounds: 3, seed: 7,
+                    briefText: "", brief: null, quotes: null },
             replyTo: null, drafts: {}, filter: "", page: 0, people: null };
 const CROWDS = [1000, 10000, 30000, 100000];
 
@@ -95,7 +96,61 @@ function formBody() {
   const f = S.form;
   return { brand_name: f.brand_name, campaign: f.campaign, states: f.states, crowd: Number(f.crowd),
            batch: Number(f.batch), paid_reach: Number(f.paid_reach), language: f.language,
-           rounds: Number(f.rounds), seed: Number(f.seed) };
+           rounds: Number(f.rounds), seed: Number(f.seed), brief: f.brief };
+}
+
+// ------------------------------------------------------------------ brief
+const LISTS = [["competitors", "Rival brands named in the brief"], ["claims", "What the campaign claims"],
+               ["risks", "What people could doubt or object to"]];
+
+function briefEditor() {
+  const f = S.form, demo = S.meta.backend.demo;
+  const text = h("textarea", { rows: 5, maxlength: 20000, "aria-label": "Brief",
+    placeholder: "Paste the brief, or load a .txt or .md file. Optional." });
+  text.value = f.briefText;
+  text.addEventListener("input", () => { f.briefText = text.value; });
+  const pick = h("input", { type: "file", accept: ".txt,.md,text/plain,text/markdown", "aria-label": "Load a brief file" });
+  pick.addEventListener("change", async () => {
+    const file = pick.files[0];
+    if (!file) return;
+    if (file.size > 200000) { S.error = "That file is too big. Paste the key pages instead."; render(); return; }
+    f.briefText = text.value = await file.text();
+  });
+  const note = h("p", { class: "muted" }, demo
+    ? "Reading a brief needs a real model, and demo mode has none. You can fill the lists below by hand."
+    : "The model lists what the brief says, with the exact words it relied on. Anything whose words are not in the brief is dropped. Check and edit the lists before you run.");
+  const read = h("button", { disabled: demo || S.job.busy, onclick: () => guard(async () => {
+    read.disabled = true;
+    const got = await api("/api/brief", { text: f.briefText });
+    const values = (k) => got[k].map((x) => x.value);
+    f.brief = { category: got.category ? got.category.value : "", audience: got.audience ? got.audience.value : "",
+                competitors: values("competitors"), claims: values("claims"), risks: values("risks") };
+    f.quotes = got;
+    if (!f.brand_name && got.brand) f.brand_name = got.brand.value;
+    if (got.dropped) S.error = `${got.dropped} item${got.dropped === 1 ? "" : "s"} the model listed could not be matched to the brief and ${got.dropped === 1 ? "was" : "were"} left out.`;
+  }) }, "Read the brief");
+  const b = f.brief || (f.brief = { category: "", audience: "", competitors: [], claims: [], risks: [] });
+  const line = (label, key) => {
+    const el = h("input", { "aria-label": label });
+    el.value = b[key];
+    el.addEventListener("input", () => { b[key] = el.value; });
+    return [h("label", {}, label), el];
+  };
+  const list = ([key, label]) => {
+    const el = h("textarea", { rows: 3, "aria-label": label, placeholder: "One per line" });
+    el.value = b[key].join("\n");
+    el.addEventListener("input", () => { b[key] = el.value.split("\n"); });
+    return [h("label", {}, label), el];
+  };
+  const q = f.quotes;
+  const why = q && [].concat(q.competitors, q.claims, q.risks).length > 0 && h("details", {},
+    h("summary", {}, "Where these came from"),
+    LISTS.flatMap(([key]) => q[key].map((x) => h("p", { class: "muted" }, h("strong", {}, `${x.value}: `), `"${x.quote}"`))));
+  return h("details", { open: !!(f.briefText || b.claims.length) },
+    h("summary", {}, "Brief (optional)"),
+    text, h("div", { class: "row" }, pick, read), note,
+    line("Category", "category"), line("Aimed at", "audience"), LISTS.map(list), why,
+    h("p", { class: "muted" }, "These lines go into every model call, and the rival, claims and sore-point accounts use them."));
 }
 
 function minutes(m) {
@@ -163,6 +218,7 @@ function viewNew() {
     h("div", { class: "card" },
       field("Brand name", "brand_name", h("input", { maxlength: 60, placeholder: "Your brand" })),
       field("The ad, script or post", "campaign", h("textarea", { rows: 6, maxlength: 4000, placeholder: "Write it as people would see it. For a film, describe what happens and the lines." })),
+      briefEditor(),
       h("label", {}, "States"),
       h("div", { class: "row pills" }, S.meta.states.map((name) => {
         const box = h("input", { type: "checkbox", checked: S.form.states.includes(name) });
@@ -197,6 +253,22 @@ function factList(member, used) {
       f.source ? link(f.url, `${f.source}${f.year ? `, ${f.year}` : ""}`) : "", f.note ? ` ${f.note}` : "")));
 }
 
+function interviewBox(member) {
+  if (!S.run || S.run.model.demo || member.kind === "brand" || !S.run.rounds) return null;
+  const q = h("textarea", { rows: 2, maxlength: 500, "aria-label": "Question for this account",
+    placeholder: "Ask this simulated account why it reacted that way" });
+  const out = h("div", { class: "reply", hidden: true });
+  const ask = h("button", { onclick: async () => {
+    ask.disabled = true; out.hidden = false; out.textContent = "Thinking...";
+    try {
+      const got = await api("/api/ask", { id: member.agent_id, question: q.value });
+      out.replaceChildren(h("div", { class: "muted" }, "Simulated answer. No real person said this."), h("div", {}, got.answer));
+    } catch (err) { out.textContent = err.message; }
+    ask.disabled = false;
+  } }, "Ask");
+  return h("div", { class: "stack" }, h("h3", {}, "Interview"), q, h("div", {}, ask), out);
+}
+
 function showPerson(member, events, match) {
   const d = $("#drawer");
   const event = match && events.find(match);
@@ -207,6 +279,7 @@ function showPerson(member, events, match) {
     event && h("p", {}, `In round ${event.round}: ${event.action}${event.topic ? `, about "${event.topic}"` : ""}.`,
       used.size ? " Highlighted facts are the ones the model says it used. That is its own claim." : ""),
     factList(member, used),
+    interviewBox(member),
     h("p", {}, h("button", { onclick: () => d.close() }, "Close")),
   ].flat().filter(Boolean));
   d.showModal();

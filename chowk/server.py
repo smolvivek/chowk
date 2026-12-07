@@ -7,14 +7,14 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import data, personas, report
+from . import brief, data, personas, report
 from .engine import MAX_CROWD, Config, Run, build_members, estimate
 from .llm import LLMError
 
 WEB = Path(__file__).resolve().parent / "web"
 PAGES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
          "/style.css": ("style.css", "text/css")}
-MAX_BODY = 64 * 1024
+MAX_BODY = 96 * 1024
 MAX_ROUNDS = 10
 PAGE_SIZE = 100
 # Rupees per million tokens, Sarvam's introductory price (their docs, 6 Dec 2026), before GST.
@@ -101,6 +101,22 @@ class App:
         if self.backend.provider == "sarvam":
             out["rupees"] = (out["tokens_in"] * SARVAM_PRICE[0]
                              + out["tokens_out"] * SARVAM_PRICE[1]) / 1e6
+        return out
+
+    async def read_brief(self, body):
+        """One model call that turns a pasted brief into a list the user then checks."""
+        return await asyncio.to_thread(brief.read, body.get("text", ""), self.backend)
+
+    async def ask(self, body):
+        self._need_run()
+        try:
+            agent = int(body.get("id"))
+        except (TypeError, ValueError):
+            raise ValueError("Pick an account to ask") from None
+        out = await self.run.interview(agent, body.get("question", ""))
+        with open(self.folder / "interviews.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps({k: out[k] for k in ("question", "answer")} | {"agent": agent},
+                               ensure_ascii=False) + "\n")
         return out
 
     async def start(self, body):
@@ -244,7 +260,8 @@ class App:
 
 def make_handler(app):
     posts = {"/api/preview": app.preview, "/api/start": app.start, "/api/round": app.rounds,
-             "/api/brand": app.brand, "/api/summary": app.summarise, "/api/stop": app.halt}
+             "/api/brand": app.brand, "/api/summary": app.summarise, "/api/stop": app.halt,
+             "/api/brief": app.read_brief, "/api/ask": app.ask}
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "chowk"
