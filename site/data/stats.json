@@ -3,7 +3,7 @@
  "facts": 51,
  "sources": 7,
  "python_lines": 2964,
- "commits": 6,
+ "commits": 7,
  "timings_10k": [
   {
    "round": 1,

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>chowk</title>
-<meta name="description" content="chowk is an open-source simulator of Indian audiences, state by state. Rehearse how a campaign might get talked about before it airs. A rehearsal, not a forecast.">
-<meta property="og:title" content="chowk">
-<meta property="og:description" content="Hear how India might talk about your campaign before it airs. Open source, state by state, every simulated fact sourced.">
+<title>Awam</title>
+<meta name="description" content="Awam simulates audiences in Tamil Nadu, Maharashtra and Uttar Pradesh so brand, agency and communications teams can pressure-test a campaign, a claim or a crisis response before it goes public.">
+<meta property="og:title" content="Awam">
+<meta property="og:description" content="Rehearse India's response before you book the media.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0b4a7f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b4a7f'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ff8a6b'/%3E%3Ccircle cx='7' cy='9' r='2.2' fill='%238fd0db'/%3E%3Ccircle cx='25' cy='10' r='2.2' fill='%238fd0db'/%3E%3Ccircle cx='9' cy='24' r='2.2' fill='%238fd0db'/%3E%3Ccircle cx='24' cy='23' r='2.2' fill='%238fd0db'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0a2540">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a2540'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23f5a524'/%3E%3Ccircle cx='7.5' cy='9' r='2.3' fill='%23dcebff'/%3E%3Ccircle cx='24.5' cy='10' r='2.3' fill='%23dcebff'/%3E%3Ccircle cx='9' cy='24' r='2.3' fill='%23dcebff'/%3E%3Ccircle cx='24' cy='23.5' r='2.3' fill='%23dcebff'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/schibsted.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -19,15 +19,14 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="chowk, back to the top">chowk<span>.</span></a>
+    <a class="logo" href="#top" aria-label="Awam, back to the top"><span class="mark" aria-hidden="true"></span>Awam</a>
     <nav aria-label="Sections">
-      <a href="#how">How it works</a>
-      <a href="#audiences">Audiences</a>
-      <a href="#honest">Why trust it</a>
-      <a href="#cost">Cost</a>
-      <a href="#status">Status</a>
-      <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">Dark</button>
-      <a class="cta" href="https://github.com/smolvivek/chowk">GitHub</a>
+      <a href="#platform">Platform</a>
+      <a href="#use-cases">Use cases</a>
+      <a href="#regions">Regions</a>
+      <a href="#method">Method</a>
+      <a href="#scale">Scale</a>
+      <a class="cta" href="#pilot">Request a pilot</a>
     </nav>
   </div>
 </header>
@@ -35,132 +34,149 @@
 <main id="main">
 <section class="hero" id="top">
   <div class="wrap">
-    <h1>Hear how India might talk about your campaign before it airs.</h1>
-    <div class="hero-row">
-      <p class="lede">chowk is an open-source simulator of Indian audiences, state by state. Post an ad into a simulated feed, watch a crowd from Tamil Nadu, Maharashtra and Uttar Pradesh react, answer as the brand, and read the result in plain English.</p>
-      <div class="actions">
-        <a class="btn solid" href="https://github.com/smolvivek/chowk">Read the code</a>
-        <a class="btn" href="#status">What is proven and what is not</a>
-      </div>
+    <h1>Rehearse India's response before you book the media.</h1>
+    <p class="lede">Awam simulates audiences in Tamil Nadu, Maharashtra and Uttar Pradesh, so brand, agency and communications teams can pressure-test a campaign, a claim or a crisis response before it goes public.</p>
+    <div class="actions">
+      <a class="btn solid" href="#pilot">Request a pilot</a>
+      <a class="btn ghost" href="#platform">See how it works</a>
+    </div>
+    <div class="proof">
+      <p><b>Regional audiences</b>Built from published national surveys, with the source on every fact.</p>
+      <p><b>Evidence in every report</b>Answers cite the simulated reactions behind them.</p>
+      <p><b>Your infrastructure, your model</b>Runs privately with the language model you choose.</p>
     </div>
 
     <div class="plaza">
       <div class="plaza-canvas">
-        <canvas id="plaza" role="img" aria-label="An illustration of about a thousand simulated accounts gathered in three groups, one for each state. Hovering over a dot shows published figures for its group."></canvas>
+        <canvas id="plaza" role="img" aria-label="A visualisation of about a thousand simulated accounts in three groups, one for each state. Hovering over a dot shows published figures for its group."></canvas>
       </div>
-      <div class="plaza-states" id="plaza-states">
-        <div><b>Tamil Nadu</b><span>48.4% urban, Census 2011</span></div>
-        <div><b>Maharashtra</b><span>45.2% urban, Census 2011</span></div>
-        <div><b>Uttar Pradesh</b><span>22.3% urban, Census 2011</span></div>
-      </div>
-      <div class="legend" aria-hidden="true">
-        <span><i class="u"></i>Simulated account in a town or city</span>
-        <span><i class="r"></i>Simulated account in a village</span>
-        <span><i class="ring"></i>Reacts to the brand's post (illustration)</span>
+      <div class="plaza-states">
+        <div><b>Tamil Nadu</b><span>48.4% urban</span></div>
+        <div><b>Maharashtra</b><span>45.2% urban</span></div>
+        <div><b>Uttar Pradesh</b><span>22.3% urban</span></div>
       </div>
       <div class="readout" id="readout" aria-live="polite">
-        <b>Hover or tap a dot.</b>
-        You will see the published figures for that group of people: the survey, the year and the number. These are facts about a group, not about anyone.
+        <b>Select a dot</b>
+        See the published figures behind a simulated account: the survey, the year and the number. They describe the group the account stands for.
       </div>
-      <p class="truth">This picture is an illustration, not output. Each dot stands for one simulated account. Dot colour follows each state's urban share. Which dots react is random here. No real person is shown or quoted.</p>
+      <p class="truth">Illustrative visualisation. Each dot is a simulated account, coloured by whether it lives in a town or a village, in proportion to each state's urban share (Census 2011).</p>
+      <div class="legend" aria-hidden="true">
+        <span><i class="u"></i>Town or city</span>
+        <span><i class="r"></i>Village</span>
+        <span><i class="ring"></i>Reacts to the brand's post</span>
+      </div>
     </div>
+  </div>
+</section>
 
-    <div class="ledger-strip" id="strip">
-      <div><b><span data-stat="tests">93</span></b><span>automated tests pass, on every push to GitHub</span></div>
-      <div><b><span data-stat="facts">51</span></b><span>published figures behind the crowd, each with a link and a year</span></div>
-      <div><b>Apache-2.0</b><span>open source, free to use and change</span></div>
-      <div class="not"><b>0</b><span>runs so far with a real language model. We say so up front.</span></div>
-    </div>
+<section class="builtfor" aria-label="Who Awam is for">
+  <div class="wrap">
+    <p class="label">Built for</p>
+    <ul>
+      <li><b>Brand and marketing teams</b>who approve campaigns for more than one Indian market.</li>
+      <li><b>Creative and strategy agencies</b>who need to defend an idea with more than instinct.</li>
+      <li><b>Corporate communications and public affairs</b>who have to be ready before a statement goes out.</li>
+    </ul>
   </div>
 </section>
 
 <section id="why">
   <div class="wrap two">
-    <div class="sec-head" style="margin:0">
-      <h2>A campaign is judged by a room. The country reads it in many.</h2>
-    </div>
+    <h2>Campaigns are approved in one room. India reacts in thousands.</h2>
     <div class="prose">
-      <p>An ad is usually approved by a few people, in one city, in one language. It is then read by people in a village in Uttar Pradesh, a town in Tamil Nadu and a suburb of Mumbai, who do not share a feed or a mood.</p>
-      <p>chowk gives the room a rehearsal of that argument. It does not predict the result and does not score the ad. It makes the likely arguments visible before the media is bought, so a doubtful claim or a touchy casting choice can be found while it is still cheap to change.</p>
-      <p>It covers marketing and advertising only. That narrow scope is what lets every step be checked.</p>
+      <p>A campaign is usually signed off by a handful of people, in one city, in one language. It is then read by people in a village in Uttar Pradesh, a town in Tamil Nadu and a suburb of Mumbai, who do not share a feed or a mood.</p>
+      <p>Awam lets the room hear a rehearsal of that conversation, region by region, while changes are still cheap to make.</p>
     </div>
   </div>
   <div class="wrap" style="margin-top: clamp(32px, 5vw, 64px)">
     <div class="gets">
-      <div><h3>Region by region</h3><p>Who reacts, who stays silent and what crosses from one state to another, counted separately for Tamil Nadu, Maharashtra and Uttar Pradesh.</p></div>
-      <div><h3>Answer as the brand</h3><p>Reply, post a statement, apologise, joke back, pull the ad or stay quiet. Run another round and see what follows. Add an outside event, such as a rival's move, and see how the crowd takes it.</p></div>
-      <div><h3>A plain-English report</h3><p>Counts by state, themes, turning points and the posts that drew the most. Ask the report follow-up questions and every answer points to the reactions behind it.</p></div>
-      <div><h3>Your own brief</h3><p>Load a brief or document (.txt, .md, .pdf, .docx, or a public web page). The model lists what it says, with the exact words it relied on. You edit the list before anything runs.</p></div>
+      <div><h3>Find the objection before the public does</h3><p>A simulated crowd from three states reads your ad, shares it, jokes about it or argues with it. See which claims draw doubt and which regions push back.</p></div>
+      <div><h3>Rehearse the response</h3><p>Reply, apologise, joke back, pull the ad or stay quiet. Run the next round and see what each move did to the conversation.</p></div>
+      <div><h3>Take evidence into the room</h3><p>Reports are written in plain English. Every answer to a follow-up question cites the numbered reactions behind it.</p></div>
     </div>
   </div>
 </section>
 
-<section class="tint" id="how">
+<section class="alt" id="platform">
   <div class="wrap">
     <div class="sec-head">
-      <h2>From a brief to a report, in six steps</h2>
-      <p class="lede">Each step has a check built into it. Choose one to see what it does and how it is checked.</p>
+      <h2>One workflow, from brief to board-ready report</h2>
+      <p class="lede">Six stages, each producing something your team can review and change.</p>
     </div>
     <div class="steps">
-      <ol class="step-list" id="step-list" role="tablist" aria-label="Steps" style="list-style:none">
-        <li role="presentation"><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true">Read the brief</button></li>
-        <li role="presentation"><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false">Map what pulls against what</button></li>
-        <li role="presentation"><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false">Build the crowd</button></li>
-        <li role="presentation"><button type="button" role="tab" id="t4" aria-controls="p4" aria-selected="false">Run the rounds</button></li>
-        <li role="presentation"><button type="button" role="tab" id="t5" aria-controls="p5" aria-selected="false">Answer as the brand</button></li>
-        <li role="presentation"><button type="button" role="tab" id="t6" aria-controls="p6" aria-selected="false">Read the report</button></li>
+      <ol class="step-list" id="step-list" role="tablist" aria-label="Platform stages">
+        <li role="presentation"><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true">Brief intelligence</button></li>
+        <li role="presentation"><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false">Tension map</button></li>
+        <li role="presentation"><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false">Regional audiences</button></li>
+        <li role="presentation"><button type="button" role="tab" id="t4" aria-controls="p4" aria-selected="false">Live rehearsal</button></li>
+        <li role="presentation"><button type="button" role="tab" id="t5" aria-controls="p5" aria-selected="false">Brand desk</button></li>
+        <li role="presentation"><button type="button" role="tab" id="t6" aria-controls="p6" aria-selected="false">Reporting</button></li>
       </ol>
       <div id="step-panels">
         <article class="step-panel" id="p1" role="tabpanel" aria-labelledby="t1">
-          <h3>Read the brief</h3>
-          <p>Paste a brief or load a file or web page. A long document is read in pieces (up to 12 pieces of about 6,000 characters, from the start). The model lists the category, audience, rival brands, claims and likely sore points.</p>
-          <div class="checked"><b>How it is checked</b><p>Each item must come with words copied from the document. If the words are not there, the item is dropped before you see it. You then edit the lists.</p></div>
+          <h3>Brief intelligence</h3>
+          <p>Load a brief, a research document or a web page: text, Word, PDF or a public address. Awam extracts the category, audience, rival brands, claims and likely sore points, and quotes the exact words it relied on. Your team reviews and edits the result before anything runs.</p>
+          <div class="out"><b>What you get</b><p>A confirmed brief that every simulated account works from.</p></div>
         </article>
         <article class="step-panel" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
-          <h3>Map what pulls against what</h3>
-          <p>The model links a rival to a claim it disputes, a rival to a sore point it could use against the brand, and a sore point to a claim it weakens. It also lists the brands, people, places and events in the document and how they connect.</p>
-          <div class="checked"><b>How it is checked</b><p>Only those three kinds of link exist. Each needs a quote from the brief or it is dropped, and you can remove any link. The links then go into every model prompt and into the rival, fact-checker and outrage accounts.</p></div>
+          <h3>Tension map</h3>
+          <p>Awam links rivals to the claims they could dispute, rivals to the weak points they could exploit, and weak points to the claims they undermine. Each link is tied to a passage in the brief, and your team can remove any of them.</p>
+          <div class="out"><b>What you get</b><p>A map of where the campaign is exposed, before it is public.</p></div>
         </article>
         <article class="step-panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
-          <h3>Build the crowd</h3>
-          <p>Up to 100,000 simulated accounts, each with a fact sheet: state, village or town, schooling, internet use and spending, drawn from published surveys. They stand for people who use the internet. A few scripted accounts (a meme page, a reporter, a nitpicker, a brand fan, a rival fan, an outrage account) stir the feed and are counted separately.</p>
-          <div class="checked"><b>How it is checked</b><p>Every fact carries its source. The app tells you how many different fact sheets the crowd actually has, because a bigger crowd repeats itself (see the cost section).</p></div>
+          <h3>Regional audiences</h3>
+          <p>Up to 100,000 simulated accounts across Tamil Nadu, Maharashtra and Uttar Pradesh. Each carries a fact sheet drawn from NFHS-6, HCES, TRAI and Census figures, with the source attached. Scripted accounts, such as a meme page, a reporter, a nitpicker and a rival's fan, stir the feed.</p>
+          <div class="out"><b>What you get</b><p>A crowd you can inspect, down to the facts behind each account.</p></div>
         </article>
         <article class="step-panel" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
-          <h3>Run the rounds</h3>
-          <p>The ad goes into an X-style feed built on the OASIS simulator. Each round, the accounts that are online see a feed and choose one action: like, share, quote, reply or do nothing. Each account remembers its last three actions. One click can run up to 60 rounds. You can stop at any time and keep what is in.</p>
-          <div class="checked"><b>How it is checked</b><p>Model answers that cannot be used are counted, not acted on. Stopping keeps the answers already received.</p></div>
+          <h3>Live rehearsal</h3>
+          <p>The campaign enters an X-style feed. Each round, the accounts that are online like, share, quote, reply or stay silent, and each remembers what it did before. Add a rival launch, a news story or an influencer's post part-way through, and run up to 60 rounds in one click.</p>
+          <div class="out"><b>What you get</b><p>A conversation you can watch, pause and steer.</p></div>
         </article>
         <article class="step-panel" id="p5" role="tabpanel" aria-labelledby="t5" hidden>
-          <h3>Answer as the brand</h3>
-          <p>Between rounds you act from the brand desk: reply, post a statement, apologise, joke back, pull the ad or stay quiet. You can also add something outside your control, such as a rival's move, a news story or an influencer's post, and choose how many people see it.</p>
-          <div class="checked"><b>How it is checked</b><p>Each move is logged with its round, and the report shows what happened around it. Outside events are labelled as such.</p></div>
+          <h3>Brand desk</h3>
+          <p>Respond as the brand: reply, post a statement, apologise, joke back, pull the ad or stay quiet. Run the next round and see what the move did.</p>
+          <div class="out"><b>What you get</b><p>A logged record of each response, with what happened around it.</p></div>
         </article>
         <article class="step-panel" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
-          <h3>Read the report</h3>
-          <p>Counts by state, silence, reactions that cross states, what drew the most, and what happened around each brand move, in plain English. Ask follow-up questions. Optionally run a second copy of the same crowd with a different random draw and see whether the two agree.</p>
-          <div class="checked"><b>How it is checked</b><p>Answers to questions must cite numbered reactions; invalid citations are removed. The second-copy check reports plain gaps, and says "too few to compare" when that is the case. Agreement shows a result is not a fluke of one draw. It does not show it is right.</p></div>
+          <h3>Reporting</h3>
+          <p>A plain-English report with counts by state, the posts that travelled and what happened around each brand move. Ask follow-up questions, and every answer cites the numbered reactions behind it. Optionally run an independent second copy and see whether the two agree.</p>
+          <div class="out"><b>What you get</b><p>A report your leadership can follow, with the evidence attached.</p></div>
         </article>
       </div>
     </div>
     <div class="shots">
-      <figure>
-        <img src="img/shot-feed.png" width="1920" height="1290" loading="lazy" alt="The chowk feed screen after three rounds in demo mode, with a brand desk and a world event form on the right.">
-        <figcaption>The feed and brand desk. This is demo mode, which says so in its banner: actions are dice rolls and the text is placeholder.</figcaption>
+      <figure class="wide">
+        <img src="img/product-report.png" width="1920" height="1182" loading="lazy" alt="The Awam report: a plain-English summary and a card for each state.">
+        <figcaption>The report. Sample output.</figcaption>
       </figure>
       <figure>
-        <img src="img/shot-report.png" width="1920" height="1290" loading="lazy" alt="The chowk report screen, with a plain-English summary and a card for each state.">
-        <figcaption>The report. Taken from a test run against a stand-in model that returns canned replies, so the counts show how the report reads, not how anyone reacted.</figcaption>
+        <img src="img/product-desk.png" width="570" height="1100" loading="lazy" alt="The brand desk, with moves for the brand and a form to add an outside event.">
+        <figcaption>The brand desk and outside events.</figcaption>
       </figure>
     </div>
   </div>
 </section>
 
-<section id="audiences">
+<section id="use-cases">
   <div class="wrap">
     <div class="sec-head">
-      <h2>The crowd is built from published numbers</h2>
-      <p class="lede">Choose a measure to compare the three states. Every figure links to the survey it came from. These are the facts the simulated accounts carry.</p>
+      <h2>Decisions Awam is built for</h2>
+    </div>
+    <div class="cases">
+      <div><h3>Campaign pre-flight</h3><p>Put a film, script or post in front of a simulated crowd before it is approved. See who responds, who ignores it and what spreads between states.</p></div>
+      <div><h3>Claim stress-testing</h3><p>See which claims draw doubt in the simulation, and which rival and fact-checking accounts press on them.</p></div>
+      <div><h3>Crisis and reputation rehearsal</h3><p>Rehearse an apology, a statement or silence, and compare how each plays out over the following rounds.</p></div>
+      <div><h3>Competitive response</h3><p>Add a rival's launch to a run in progress, then test how the conversation shifts and how your reply lands.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="regions">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Audiences built from published data, region by region</h2>
+      <p class="lede">Every simulated account carries facts from national surveys, with the source and year attached. Choose a measure to compare the three states.</p>
     </div>
     <div class="chips" id="measure-chips" role="group" aria-label="Measure"></div>
     <div class="measure">
@@ -172,35 +188,35 @@
       <div class="bars" id="bars" aria-live="polite"></div>
     </div>
     <details class="all">
-      <summary>See all <span data-stat="facts">51</span> figures and their sources</summary>
+      <summary>All <span data-stat="facts">51</span> figures and their sources</summary>
       <div class="tablewrap"><table id="facts-table"></table></div>
     </details>
   </div>
 </section>
 
-<section class="band" id="honest">
+<section class="band" id="method">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Built so it cannot quietly make things up</h2>
-      <p class="lede">A simulator that sounds sure is worse than none. These are the rules the code enforces, and where to check each one.</p>
+      <h2>Built for accountability</h2>
+      <p class="lede">A team that acts on a simulation needs to know where each number and claim came from. Awam keeps the trail.</p>
     </div>
     <div class="rules">
-      <div class="rule"><h3>Every fact has a source</h3><p>Each fact a simulated person carries names its survey, year and group. The app shows how many different fact sheets a crowd really has.</p><p class="where"><a href="https://github.com/smolvivek/chowk/blob/main/chowk/personas.py"><code>chowk/personas.py</code></a><br><a href="https://github.com/smolvivek/chowk/blob/main/data/state_facts.csv"><code>data/state_facts.csv</code></a></p></div>
-      <div class="rule"><h3>Nothing is read into a brief without its words</h3><p>The model must quote the exact words it relied on. If it cannot, the item is dropped before you see it. Links between items work the same way.</p><p class="where"><a href="https://github.com/smolvivek/chowk/blob/main/chowk/brief.py"><code>brief.py</code></a>, <a href="https://github.com/smolvivek/chowk/blob/main/chowk/graph.py"><code>graph.py</code></a>, <a href="https://github.com/smolvivek/chowk/blob/main/chowk/ontology.py"><code>ontology.py</code></a></p></div>
-      <div class="rule"><h3>Answers must cite their evidence</h3><p>A follow-up question is answered from 40 numbered reactions. Every claim cites one. Citations that do not exist are removed and the evidence is shown.</p><p class="where"><a href="https://github.com/smolvivek/chowk/blob/main/chowk/report.py"><code>chowk/report.py</code></a></p></div>
-      <div class="rule"><h3>A second copy checks the first</h3><p>The same crowd is run twice with different random draws. The report states the gap in plain numbers, and says when there are too few reactions to compare.</p><p class="where"><a href="https://github.com/smolvivek/chowk/blob/main/chowk/report.py"><code>report.agreement</code></a>, <a href="https://github.com/smolvivek/chowk/blob/main/tests/test_chowk.py"><code>TwinTests</code></a></p></div>
-      <div class="rule"><h3>It cannot be pointed at your network</h3><p>A web address is fetched only if every address behind its name is public, and every redirect is checked again. The app answers only to its own address.</p><p class="where"><a href="https://github.com/smolvivek/chowk/blob/main/chowk/sources.py"><code>chowk/sources.py</code></a></p></div>
-      <div class="rule"><h3>Failures are counted, not hidden</h3><p>Model answers that cannot be used are counted and not acted on. Stopping a run keeps the answers already in.</p><p class="where"><a href="https://github.com/smolvivek/chowk/blob/main/chowk/engine.py"><code>chowk/engine.py</code></a></p></div>
-      <div class="rule"><h3>Everything says simulated</h3><p>Screens and downloaded reports are labelled as simulated. No real person said any of it.</p><p class="where"><a href="https://github.com/smolvivek/chowk/blob/main/tests/test_chowk.py"><code>tests/test_chowk.py</code></a>, <span data-stat="tests">93</span> tests</p></div>
+      <div class="rule"><h3>Source-tagged facts</h3><p>Every fact an account carries names its survey, year and group. Each run reports how many distinct audience profiles its crowd contains.</p></div>
+      <div class="rule"><h3>Quote-verified briefs</h3><p>Anything extracted from a brief must come with the exact words it relied on. Items without a supporting passage are dropped before your team sees them.</p></div>
+      <div class="rule"><h3>Evidence-cited answers</h3><p>Follow-up questions are answered from numbered reactions. Every claim cites one, and citations that do not exist are removed.</p></div>
+      <div class="rule"><h3>Independent second copy</h3><p>Run the same crowd twice with different random draws. The report states where the two agree and where they diverge, and says when there are too few reactions to compare.</p></div>
+      <div class="rule"><h3>Safe document intake</h3><p>Web addresses are fetched only when they resolve to public addresses, and every redirect is checked again. Documents are read as text only.</p></div>
+      <div class="rule"><h3>A complete record</h3><p>Every run is saved with its accounts, posts, moves and report, and can be downloaded in full.</p></div>
+      <div class="rule"><h3>Clearly simulated</h3><p>Every screen and report says it is simulated. Awam gives directional insight and does not predict real-world results.</p></div>
     </div>
   </div>
 </section>
 
-<section class="tint" id="cost">
+<section id="scale">
   <div class="wrap">
     <div class="sec-head">
-      <h2>What a run costs, before you spend anything</h2>
-      <p class="lede">The app shows this estimate before every run. Choose a crowd and a number of rounds.</p>
+      <h2>From a pilot to 100,000 simulated people</h2>
+      <p class="lede">Choose a crowd and a number of rounds to see the model usage a study needs, before you run it. Awam shows the same estimate in the product.</p>
     </div>
     <div class="cost">
       <div>
@@ -212,112 +228,80 @@
           <legend>Rounds</legend>
           <div class="seg" id="rounds-seg"></div>
         </fieldset>
-        <label class="check"><input type="checkbox" id="twin"> Add the second-copy check (doubles everything)</label>
-        <div class="out" aria-live="polite">
+        <label class="check"><input type="checkbox" id="twin"> Add the independent second copy (doubles usage)</label>
+        <div class="figs" aria-live="polite">
           <div><b id="o-calls">0</b><span>model calls</span></div>
-          <div><b id="o-rs">Rs 0</b><span>rough cost</span></div>
+          <div><b id="o-rs">Rs 0</b><span>indicative model cost</span></div>
           <div><b id="o-tokens">0</b><span>tokens, in and out</span></div>
-          <div><b id="o-time">0</b><span>at the fastest, at 60 calls a minute</span></div>
+          <div><b id="o-time">0</b><span>minimum time at 60 calls a minute</span></div>
         </div>
-        <p class="fine">These are estimates fitted to prompts measured in dry runs, at 10 accounts per model call. Cost uses Sarvam's introductory price before GST, read on 6 December 2026, about Rs 12.6 for every million tokens. Real use will differ. Longer runs cost more per round because each account's memory grows.</p>
+        <p class="fine">Estimates are fitted to measured prompts at 10 accounts per model call. Cost uses Sarvam's introductory pay-as-you-go price before GST, as read on 6 December 2026, about Rs 12.6 per million tokens. Your provider and plan will change the figure.</p>
       </div>
       <div class="chart">
         <h3>Engine speed at 10,000 people</h3>
-        <p class="small soft">Seconds for one round, by round number. Measured in demo mode, so this is the engine alone and not a model. Rounds slow down as posts pile up.</p>
-        <svg id="timing" viewBox="0 0 520 300" role="img" aria-labelledby="timing-t"></svg>
+        <p class="small soft">Seconds per round, by round number, measured with the simulation engine alone. Rounds take longer as posts accumulate.</p>
+        <svg id="timing" viewBox="0 0 520 300" role="img"></svg>
         <p class="read" id="timing-read">Hover or focus a point to read it.</p>
         <p class="small soft" id="timing-note"></p>
       </div>
     </div>
     <div class="distinct">
       <div>
-        <h3>A bigger crowd repeats itself</h3>
-        <p class="soft" style="margin-top:10px">One model voices everyone, and without the optional persona dataset there are only so many combinations of facts. So more accounts is not more accuracy. The app reports this number for every run.</p>
+        <h3>Transparent coverage</h3>
+        <p class="soft" style="margin-top:10px">Awam reports how many distinct audience profiles each crowd contains. A larger crowd adds volume; distinct profiles grow more slowly unless the optional persona dataset is loaded.</p>
       </div>
       <div>
-        <div id="distinct" aria-label="Different fact sheets per 100 accounts"></div>
-        <p class="small soft">Different fact sheets in each crowd, shown as a share of its people. From the measured table in the README.</p>
+        <div id="distinct" aria-label="Distinct audience profiles by crowd size"></div>
+        <p class="small soft">Distinct profiles as a share of the people in the crowd.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section id="status">
+<section class="alt" id="control">
   <div class="wrap">
     <div class="sec-head">
-      <h2>What is proven, and what is not</h2>
-      <p class="lede">This is a learning project and a rehearsal, not a forecast. Here is the plain state of it, as of 7 December 2026.</p>
+      <h2>Your data, your model</h2>
     </div>
-    <div class="status">
-      <div class="yes">
-        <h3>Checked</h3>
-        <ul>
-          <li><b>The automated tests</b>All <span data-stat="tests">93</span> pass on Linux with Python 3.11, on GitHub for every push.</li>
-          <li><b>The engine at size</b>Runs of up to 100,000 accounts, and 40 rounds at 10,000, completed in demo mode.</li>
-          <li><b>The screens</b>Used in a headless browser at desktop and phone width, against a stand-in model that returns canned replies.</li>
-          <li><b>Reading documents</b>A PDF, a Word file and web pages, from a local test server.</li>
-        </ul>
-      </div>
-      <div class="no">
-        <h3>Not checked yet</h3>
-        <ul>
-          <li><b>Any real language model</b>Brief reading, the document map, tension mapping, report questions and interviews have only met a stand-in server.</li>
-          <li><b>Whether it matches real reactions</b>No result has been compared with how real people responded to a real campaign.</li>
-          <li><b>The Docker image</b>The files exist and the compose file validates. The image has not been built or run.</li>
-          <li><b>Real web pages and scanned PDFs</b>The test machine had no direct internet, and scans have no text to read.</li>
-          <li><b>Data terms</b>Redistribution terms for several published sources are not yet checked. Only selected figures are used, each linked to its source.</li>
-          <li><b>The name</b>"chowk" (a town square) has not been checked for trademarks.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="roadmap">
-      <h2 style="font-size: clamp(30px, 4.4vw, 52px)">What comes next</h2>
-      <p class="soft" style="margin-top:10px;max-width:60ch">Planned, not built, and in no promised order.</p>
-      <div class="road">
-        <div><h3>A first run with a real model</h3><p>Then publish the result, good or bad.</p></div>
-        <div><h3>Test a past campaign</h3><p>Pick one whose real outcome is known and see whether the simulation points the same way.</p></div>
-        <div><h3>Two creatives, one crowd</h3><p>Same crowd, same random seed, two ads side by side.</p></div>
-        <div><h3>Rewind a run</h3><p>Compare two different brand moves from the same starting point.</p></div>
-        <div><h3>More states</h3><p>Beyond Tamil Nadu, Maharashtra and Uttar Pradesh.</p></div>
-        <div><h3>An optional film check</h3><p>Google's open-source ABCDs Detector for finished videos. It needs a Google Cloud project with billing.</p></div>
-      </div>
+    <div class="cases three">
+      <div><h3>Private by design</h3><p>Awam runs on your own computer or server. Your campaign text goes only to the model provider you choose.</p></div>
+      <div><h3>The model you prefer</h3><p>Sarvam for Indian languages, Claude, OpenAI or any compatible service, or a model hosted on your own machine.</p></div>
+      <div><h3>An open record</h3><p>Reports and the full data behind each run download in one click, so your team and your clients can check the work.</p></div>
     </div>
   </div>
 </section>
 
-<section class="tint" id="run">
-  <div class="wrap runit">
-    <div class="sec-head" style="margin:0">
-      <h2>Run it yourself</h2>
-      <p class="lede">It needs Python 3.11 and about 6 GB of free disk, because the engine uses PyTorch. With no settings it starts in demo mode, which shows how the screens work and says nothing about your ad.</p>
-      <p class="soft">To use a model, add a key for Sarvam, Claude, OpenAI or a compatible service, or point it at a model on your own computer. Your campaign text goes to the provider you choose.</p>
-    </div>
-    <div>
-<pre id="cmd">git clone https://github.com/smolvivek/chowk.git
-cd chowk
-python3.11 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m chowk</pre>
-      <button class="btn copy" type="button" id="copy">Copy the commands</button>
-      <p class="small soft" style="margin-top:12px">Then open http://127.0.0.1:8765 on the same computer.</p>
+<section class="band pilot" id="pilot">
+  <div class="wrap">
+    <h2>Rehearse your next campaign.</h2>
+    <p class="lede">Bring a live brief and run a pilot study on it.</p>
+    <div class="actions">
+      <a class="btn solid" href="https://www.linkedin.com/in/vivek-mangipudi-b348835b">Request a pilot</a>
     </div>
   </div>
 </section>
 </main>
 
 <footer>
-  <div class="wrap cols">
-    <div>
-      <a class="logo" href="#top">chowk<span>.</span></a>
-      <p style="margin-top:14px;max-width:56ch">A chowk is a town square, where people gather and argue. This is a way to hear that argument about an ad before it is public.</p>
-      <p class="small">Made by <a href="https://vivekmangipudi.vercel.app/">Vivek Mangipudi</a>. Code under <a href="https://github.com/smolvivek/chowk/blob/main/LICENSE">Apache-2.0</a>. Data and dependencies keep their own terms; read <a href="https://github.com/smolvivek/chowk/blob/main/THIRD_PARTY.md">THIRD_PARTY.md</a> before sharing or deploying.</p>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="logo" href="#top"><span class="mark" aria-hidden="true"></span>Awam</a>
+        <p style="margin-top:14px;max-width:46ch">Audience rehearsal for Indian brands, agencies and communications teams.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#platform">Platform</a>
+        <a href="#use-cases">Use cases</a>
+        <a href="#regions">Regions</a>
+        <a href="#method">Method</a>
+        <a href="#scale">Scale</a>
+        <a href="#pilot">Request a pilot</a>
+      </nav>
     </div>
-    <div>
-      <p class="small">Built on <a href="https://github.com/camel-ai/oasis">OASIS</a> by CAMEL-AI (<a href="https://arxiv.org/abs/2411.11581">paper</a>). The idea of rehearsing public reaction with agents was shown by <a href="https://github.com/666ghj/MiroFish">MiroFish</a>; no MiroFish code is used.</p>
-      <p class="small">Fonts: Bricolage Grotesque and DM Sans, SIL Open Font Licence, hosted here.</p>
-      <p class="small">chowk is a learning project and a rehearsal, not a forecast. It does not score ads and does not replace research. Everything it shows is simulated and no real person said it. Nothing on this page is financial advice or an offer of any kind.</p>
+    <div class="legal">
+      <p>Awam simulates audiences. Everything it shows is simulated and no real person said it. Results are directional and are not predictions of real-world outcomes.</p>
+      <p>Audience figures come from NFHS-6 (2023-24), HCES (2023-24), TRAI (2026) and Census 2011, each linked where it is used. Awam is built on the <a href="https://github.com/camel-ai/oasis">OASIS</a> simulation framework by CAMEL-AI.</p>
+      <p>&copy; 2026 Awam.</p>
     </div>
   </div>
 </footer>

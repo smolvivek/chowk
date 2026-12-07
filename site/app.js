@@ -26,28 +26,6 @@
   }
   var inr = function (n) { return Math.round(n).toLocaleString("en-IN"); };
 
-  /* ---------------------------------------------------------------- theme */
-  var root = document.documentElement;
-  var themeBtn = $("#theme");
-  function effective() {
-    var t = root.getAttribute("data-theme");
-    if (t) return t;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-  function paintThemeButton() { themeBtn.textContent = effective() === "dark" ? "Light" : "Dark"; }
-  try { var saved = localStorage.getItem("chowk-theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
-  paintThemeButton();
-  themeBtn.addEventListener("click", function () {
-    var next = effective() === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
-    try { localStorage.setItem("chowk-theme", next); } catch (e) {}
-    paintThemeButton();
-    window.dispatchEvent(new Event("themechange"));
-  });
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
-    paintThemeButton(); window.dispatchEvent(new Event("themechange"));
-  });
-
   /* ---------------------------------------------------------------- steps */
   (function () {
     var tabs = $$('#step-list [role="tab"]');
@@ -72,18 +50,6 @@
     });
     show(0);
   })();
-
-  /* ---------------------------------------------------------------- copy */
-  $("#copy").addEventListener("click", function (ev) {
-    var text = $("#cmd").textContent, btn = ev.currentTarget;
-    function done(ok) { btn.textContent = ok ? "Copied" : "Press Ctrl+C to copy"; setTimeout(function () { btn.textContent = "Copy the commands"; }, 2200); }
-    function fallback() {
-      var r = document.createRange(); r.selectNodeContents($("#cmd"));
-      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); done(false);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
-    else fallback();
-  });
 
   /* ---------------------------------------------------------------- data */
   var SOURCES = [
@@ -194,8 +160,8 @@
     var brand = { x: 0, y: 0 };
 
     function readColors() {
-      var cs = getComputedStyle(root);
-      ["--dot-urban", "--dot-rural", "--ink", "--coral", "--soft"].forEach(function (k) { colors[k] = cs.getPropertyValue(k).trim(); });
+      var cs = getComputedStyle(document.documentElement);
+      ["--dot-urban", "--dot-rural", "--ring", "--accent", "--canvas-soft"].forEach(function (k) { colors[k] = cs.getPropertyValue(k).trim(); });
     }
     function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
@@ -242,14 +208,14 @@
         ctx.arc(p[0], p[1], i === hover || i === pinned ? 4.6 : 2.7, 0, 6.2832);
         ctx.fill();
         if (age >= 0 && age < 1) {
-          ctx.globalAlpha = 1 - age; ctx.strokeStyle = colors["--coral"]; ctx.lineWidth = 2;
+          ctx.globalAlpha = 1 - age; ctx.strokeStyle = colors["--accent"]; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(p[0], p[1], 4 + age * 9, 0, 6.2832); ctx.stroke();
         }
       }
       ctx.globalAlpha = 1;
       if (ripple) {
         r = (now - ripple.t0) / 1000 * W * 0.34;
-        ctx.strokeStyle = colors["--coral"]; ctx.lineWidth = 2; ctx.globalAlpha = Math.max(0, 1 - r / (W * 0.8));
+        ctx.strokeStyle = colors["--accent"]; ctx.lineWidth = 2; ctx.globalAlpha = Math.max(0, 1 - r / (W * 0.8));
         ctx.beginPath(); ctx.arc(brand.x, brand.y, r, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1;
         for (i = 0; i < dots.length; i++) {
           d = dots[i];
@@ -260,13 +226,13 @@
         }
         if (r > W * 0.8) ripple = null;
       }
-      ctx.fillStyle = colors["--coral"];
+      ctx.fillStyle = colors["--accent"];
       ctx.fillRect(brand.x - 6, brand.y - 6, 12, 12);
-      ctx.fillStyle = colors["--soft"]; ctx.font = "500 12px 'DM Sans', system-ui, sans-serif"; ctx.textAlign = "left";
+      ctx.fillStyle = colors["--canvas-soft"]; ctx.font = "500 12px 'DM Sans', system-ui, sans-serif"; ctx.textAlign = "left";
       ctx.fillText("the brand's post", brand.x + 14, brand.y + 4);
       var pick = pinned >= 0 ? pinned : hover;
       if (pick >= 0) {
-        p = pos(dots[pick], now); ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 2;
+        p = pos(dots[pick], now); ctx.strokeStyle = colors["--ring"]; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(p[0], p[1], 9, 0, 6.2832); ctx.stroke();
       }
     }
@@ -313,7 +279,7 @@
       });
       box.replaceChildren(
         el("b", { text: STATES[d.state] + ", " + (d.urban ? "town or city" : "village") }),
-        document.createTextNode("A simulated account like this one is given facts drawn from the published figures for this group. They describe the group, not any person."),
+        document.createTextNode("A simulated account like this one carries facts drawn from the published figures for this group. They describe the group, not any person."),
         list
       );
     }

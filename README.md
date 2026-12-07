@@ -244,12 +244,12 @@ python -m unittest discover -s tests
 
 ## The website
 
-`site/` is a static website (no build step) that shows what chowk is, with the sourced figures,
-the cost estimate and a plain list of what is proven and what is not. Its numbers are read from
+`site/` is a static website (no build step) that presents the product to brands and agencies
+(under the working name Awam), with the sourced figures and the cost estimate. Its numbers are read from
 `site/data/`, which `python scripts/site_data.py` rebuilds from `data/state_facts.csv` and the
 engine; a test fails if they drift. To preview it: `python -m http.server -d site 8800`. To
 host it on Vercel, import the repository and set the root directory to `site`. The two fonts
-(Bricolage Grotesque, DM Sans) are served from `site/fonts` under the SIL Open Font Licence.
+(Schibsted Grotesk, Inter) are served from `site/fonts` under the SIL Open Font Licence.
 
 ## Licence and credits
 
