@@ -163,8 +163,19 @@
     return (v / 1e6).toFixed(1) + " million";
   }
 
+  /* The full table is about 4,000 elements and sits in a closed <details>, so it is built the first time it is opened. */
   function renderAudiences(rows) {
-    var t = $("#facts-table");
+    var d = $("details.all"), t = $("#facts-table");
+    if (!d || !t) return;
+    var built = false;
+    function build() {
+      if (built) return; built = true;
+      fillTable(t, rows);
+    }
+    if (d.open) build(); else d.addEventListener("toggle", build, { once: true });
+  }
+
+  function fillTable(t, rows) {
     t.appendChild(el("thead", {}, [el("tr", {}, ["Place", "Measure", "Group", "Value", "Period", "Source"].map(function (h) {
       return el("th", { scope: "col", text: h, "class": h === "Value" ? "n" : "" });
     }))]));
