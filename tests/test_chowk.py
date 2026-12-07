@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from chowk import brief, data, graph, llm, personas, report
+from chowk import brief, data, engine, graph, llm, ontology, personas, report, sources
 from chowk.engine import Config, Pace, Run, build_members, estimate
 
 _tmp = tempfile.mkdtemp(prefix="chowk-test-")
@@ -772,6 +772,547 @@ class ReportQuestionServerTests(unittest.TestCase):
                 time.sleep(0.1)
             with self.assertRaises(ValueError):
                 app.call(app.ask_report({"question": "why"}))
+        finally:
+            app.stop()
+
+
+class WorldEventTests(unittest.TestCase):
+    def go(self, backend, body, **config):
+        return RunTests().go(backend, body, per_state=20, **config)
+
+    def test_event_is_posted_by_a_new_account_and_shown_to_its_reach(self):
+        model = Scripted(ignore)
+
+        async def body(run):
+            before = len(run.members)
+            move = await run.world_event("rival_move", "Mysore Gold launches a rival ad", "Mysore Gold", 50)
+            member = run.members[-1]
+            pinned = [a for a, ids in run.pins.items() if move["post"] in ids]
+            run.rng.random = lambda: 0.0
+            await run.run_round()
+            return before, move, member, pinned, run
+        async def check(run):
+            before, move, member, pinned, run = await body(run)
+            self.assertEqual((member.kind, member.activity, member.agent_id), ("world", 0.0, before))
+            self.assertEqual(len(pinned), 30)                         # half of 60 people
+            self.assertEqual(run.post_labels[move["post"]], "rival_move")
+            asked = " ".join(user for _, user in model.prompts)
+            self.assertIn("@rival_move_1 (Mysore Gold): Mysore Gold launches a rival ad", asked)
+            self.assertNotIn(member, run.personas)
+            self.assertTrue(all(e["agent"] != member.agent_id for e in run.events))
+            r = report.build(run)
+            self.assertTrue(r["moves"][0]["world"])
+            self.assertIn("World event", " ".join(r["summary"]))
+            self.assertEqual(r["people"], 60)
+        self.go(model, check)
+
+    def test_bad_events_are_refused(self):
+        async def body(run):
+            for args in (("loud", "x"), ("news", "  "), ("news", "x", "", 0), ("news", "x", "", 101)):
+                with self.assertRaises(ValueError):
+                    await run.world_event(*args)
+            second = await run.world_event("news", "A", "  The   Hindu  ")
+            self.assertEqual(run.members[-1].facts[0].value, "The Hindu")
+            third = await run.world_event("news", "B")
+            self.assertEqual((run.members[-1].handle, run.members[-1].facts[0].value),
+                             ("news_2", "A news account"))
+        self.go(Scripted(ignore), body)
+
+    def test_server_allows_long_runs_and_world_events(self):
+        app = App(llm.Demo(), tempfile.mkdtemp(dir=_tmp))
+        try:
+            app.call(app.start({"campaign": "X", "crowd": 30, "rounds": 60}))
+            app.call(app.halt({}))
+            for _ in range(300):
+                if not app.job["busy"]:
+                    break
+                time.sleep(0.1)
+            with self.assertRaises(ValueError):
+                app.call(app.start({"campaign": "X", "rounds": 61}))
+            out = app.call(app.world({"kind": "influencer", "text": "A creator loves it", "reach": 10}))
+            self.assertEqual(out["run"]["moves"][-1]["name"], "A creator with a following")
+        finally:
+            app.stop()
+
+
+class MemoryTests(unittest.TestCase):
+    def test_accounts_are_reminded_of_what_they_did(self):
+        model = Scripted(lambda account, user: {"action": "reply", "post_id": account["post_ids"][0],
+                                                "sentiment": 1, "topic": "t", "text": f"hello from {account['handle']}"})
+
+        async def body(run):
+            run.rng.random = lambda: 0.0
+            await run.run_round()
+            first = len(model.prompts)
+            await run.run_round()
+            return first, run
+        async def check(run):
+            first, run = await body(run)
+            early = " ".join(user for _, user in model.prompts[:first])
+            late = " ".join(user for _, user in model.prompts[first:])
+            self.assertNotIn("you remember", early)
+            self.assertIn("you remember: round 1: you wrote \"hello from", late)
+            self.assertTrue(all(len(v) <= engine.MEMORY_LINES for v in run.memory.values()))
+        RunTests().go(model, check, per_state=4, batch=3)
+
+    def test_only_real_actions_are_remembered_and_the_list_is_capped(self):
+        async def body(run):
+            member = run.personas[0]
+            feed = [{"id": 5, "text": "An ad  about\nsoap"}]
+            event = lambda action, n, text="": {"action": action, "round": n, "target": 5, "text": text}
+            for e in (event("ignore", 1), event("invalid", 1), event("error", 1)):
+                run._remember(member, feed, e)
+            self.assertEqual(run.memory, {})
+            for n, a in enumerate(("like", "repost", "reply", "quote", "post"), 1):
+                run._remember(member, feed, event(a, n, "words " * 30))
+            lines = run.memory[member.agent_id]
+            self.assertEqual(len(lines), engine.MEMORY_LINES)
+            self.assertIn("you wrote", lines[-1])
+            self.assertTrue(all(len(x) < 200 for x in lines))
+            run._remember(member, feed, event("like", 9))
+            self.assertEqual(run.memory[member.agent_id][-1], 'round 9: you liked (post: "An ad about soap")')
+        RunTests().go(Scripted(ignore), body, per_state=2)
+
+    def test_the_estimate_counts_memory_after_round_one(self):
+        config = Config.from_dict({"campaign": "x", "crowd": 3000})
+        one, three = estimate(config, 1), estimate(config, 3)
+        self.assertGreater(three["tokens_in"] / three["calls"], one["tokens_in"] / one["calls"])
+
+
+class TwinTests(unittest.TestCase):
+    def pair(self, first, second, per_state=40):
+        async def main():
+            runs = []
+            for model in (first, second):
+                made = Config.from_dict({"campaign": "C", "crowd": per_state * 3, "batch": 1, "paid_reach": 100})
+                run = Run(made, model, db(), members=personas.build(data.STATES, per_state, notes=[], nemotron={}))
+                await run.setup()
+                run.rng.random = lambda: 0.0
+                await run.run_round()
+                runs.append(run)
+            try:
+                return report.agreement(*runs), report.markdown(runs[0], twin=runs[1])
+            finally:
+                for run in runs:
+                    await run.close()
+        return asyncio.run(main())
+
+    def test_copies_that_behave_alike_agree(self):
+        got, text = self.pair(Scripted(like_first), Scripted(like_first))
+        self.assertEqual({x["verdict"] for x in got["states"]}, {"agree"})
+        self.assertIn("agree in 3 of 3 states", got["summary"][0])
+        self.assertIn("## Do two independent copies agree?", text)
+        self.assertIn("| agree |", text)
+
+    def test_copies_that_behave_differently_are_said_to_differ(self):
+        got, _ = self.pair(Scripted(like_first), Scripted(ignore))
+        self.assertEqual({x["verdict"] for x in got["states"]}, {"differ"})
+        self.assertIn("agree in 0 of 3 states", got["summary"][0])
+
+    def test_small_copies_are_not_compared(self):
+        got, _ = self.pair(Scripted(like_first), Scripted(ignore), per_state=5)
+        self.assertEqual({x["verdict"] for x in got["states"]}, {"too few to compare"})
+        self.assertIn("could not be compared", " ".join(got["summary"]))
+
+    def test_twin_costs_double(self):
+        one = estimate(Config.from_dict({"campaign": "x", "crowd": 3000}), 2)
+        two = estimate(Config.from_dict({"campaign": "x", "crowd": 3000, "twin": True}), 2)
+        self.assertEqual((two["calls"], two["copies"]), (one["calls"] * 2, 2))
+        self.assertEqual(two["tokens_in"], one["tokens_in"] * 2)
+
+    def test_server_runs_both_copies_in_step_with_the_same_moves(self):
+        app = App(llm.Demo(), tempfile.mkdtemp(dir=_tmp))
+
+        def wait():
+            for _ in range(600):
+                if not app.job["busy"]:
+                    return
+                time.sleep(0.1)
+            self.fail("still busy")
+        try:
+            app.call(app.start({"campaign": "X", "crowd": 300, "rounds": 1, "twin": True}))
+            wait()
+            self.assertEqual((app.run.round, app.twin.round), (1, 1))
+            self.assertEqual(app.job["error"], "")
+            app.call(app.brand({"kind": "apology", "text": "Sorry"}))
+            app.call(app.brand({"kind": "reply", "text": "Thanks", "post_id": app.run.campaign_id}))
+            app.call(app.world({"kind": "news", "text": "A report", "reach": 20}))
+            self.assertEqual(len(app.run.moves), len(app.twin.moves))
+            self.assertEqual([m["kind"] for m in app.run.moves], [m["kind"] for m in app.twin.moves])
+            async def odd_post():
+                return next(i for i in app.run.stage.newest_ids(50) if i not in app.twin_posts)
+            other = app.call(odd_post())
+            app.call(app.brand({"kind": "reply", "text": "Odd", "post_id": other}))
+            self.assertEqual(app.twin_skipped, 1)
+            app.call(app.rounds({"rounds": 2}))
+            wait()
+            self.assertEqual((app.run.round, app.twin.round), (3, 3))
+            view = app.view
+            self.assertEqual(len(view["agreement"]["states"]), 3)
+            self.assertIn("could not be repeated", " ".join(view["agreement"]["summary"]))
+            self.assertTrue((app.folder / "twin-events.jsonl").exists())
+            self.assertGreater(app.saved_twin_events, 0)
+            self.assertIn("Do two independent copies agree?", app.call(app.download("md")))
+            self.assertEqual(app.twin.config.seed, app.run.config.seed + 1)
+        finally:
+            app.stop()
+
+    def test_a_second_copy_is_not_made_unless_asked(self):
+        app = App(llm.Demo(), tempfile.mkdtemp(dir=_tmp))
+        try:
+            app.call(app.start({"campaign": "X", "crowd": 30, "rounds": 1}))
+            for _ in range(300):
+                if not app.job["busy"]:
+                    break
+                time.sleep(0.1)
+            self.assertIsNone(app.twin)
+            self.assertIsNone(app.view["agreement"])
+        finally:
+            app.stop()
+
+
+def make_pdf(text):
+    """A one-page PDF with a line of text, written by hand so no PDF writer is needed."""
+    stream = f"BT /F1 14 Tf 72 700 Td ({text}) Tj ET".encode()
+    objects = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+               b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R "
+               b"/Resources << /Font << /F1 5 0 R >> >> >>",
+               b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream),
+               b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    out, offsets = b"%PDF-1.4\n", []
+    for n, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n%s\nendobj\n" % (n, body)
+    start = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    out += b"".join(b"%010d 00000 n \n" % o for o in offsets)
+    return out + b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objects) + 1, start)
+
+
+def make_docx(*paragraphs):
+    import zipfile as zf
+    body = "".join(f"<w:p><w:r><w:t>{p}</w:t></w:r></w:p>" for p in paragraphs)
+    buffer = __import__("io").BytesIO()
+    with zf.ZipFile(buffer, "w") as z:
+        z.writestr("word/document.xml", '<?xml version="1.0"?><w:document xmlns:w="x"><w:body>'
+                   + body + "</w:body></w:document>")
+    return buffer.getvalue()
+
+
+class _Pages(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        if self.path == "/page":
+            raw, kind = (b"<html><head><title>T</title><style>p{}</style></head><body><h1>Care Bar</h1>"
+                         b"<script>evil()</script><p>Main rival is Mysore Gold.</p></body></html>"), "text/html"
+        elif self.path == "/doc.pdf":
+            raw, kind = make_pdf("Pdf says 100% natural"), "application/pdf"
+        elif self.path == "/jump":
+            self.send_response(302)
+            self.send_header("Location", "http://10.0.0.1/secret")
+            self.end_headers()
+            return
+        elif self.path == "/image":
+            raw, kind = b"GIF89a", "image/gif"
+        else:
+            raw, kind = b"nope", "text/plain"
+            self.send_response(404)
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+
+class SourceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = ThreadingHTTPServer(("127.0.0.1", 0), _Pages)
+        threading.Thread(target=cls.pages.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.pages.server_address[1]}"
+        cls.real = staticmethod(sources.is_public)
+        sources.is_public = lambda host: host == "127.0.0.1" or cls.real(host)
+        cls.model = Canned(BriefTests().reply())
+        cls.app = App(cls.model, tempfile.mkdtemp(dir=_tmp))
+        cls.server = make_server(cls.app, 0)
+        cls.port = cls.server.server_address[1]
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        sources.is_public = cls.real
+        cls.pages.shutdown()
+        cls.pages.server_close()
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.app.stop()
+
+    def send(self, path, body, kind="application/json"):
+        raw = body if isinstance(body, bytes) else json.dumps(body).encode()
+        req = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", data=raw, headers={"Content-Type": kind})
+        try:
+            with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=60) as res:
+                return res.status, json.loads(res.read())
+        except urllib.error.HTTPError as err:
+            return err.code, json.loads(err.read())
+
+    def test_file_types(self):
+        self.assertEqual(sources.from_file("a.txt", b"Hello\r\n\r\n\r\n\r\nthere")["text"], "Hello\n\nthere")
+        self.assertEqual(sources.from_file("a.md", "caf\u00e9".encode("utf-8-sig"))["text"], "caf\u00e9")
+        got = sources.from_file("brief.pdf", make_pdf("Brand Kaveri Soaps"))
+        self.assertIn("Brand Kaveri Soaps", got["text"])
+        self.assertEqual(got["pages"], 1)
+        got = sources.from_file("brief.docx", make_docx("First &amp; second", "Third"))
+        self.assertEqual(got["text"], "First & second\nThird")
+
+    def test_files_it_cannot_read_are_refused_in_plain_words(self):
+        for name, raw in (("a.txt", b""), ("a.doc", b"x"), ("a.exe", b"MZ"), ("a.pdf", b"%PDF-broken"),
+                          ("a.docx", b"PK\x03\x04junk"), ("a.txt", b"x" * (sources.MAX_UPLOAD + 1)),
+                          ("blank.pdf", make_pdf(""))):
+            with self.assertRaises(sources.SourceError, msg=name):
+                sources.from_file(name, raw)
+
+    def test_long_text_is_cut_and_said_to_be(self):
+        got = sources.from_file("a.txt", ("word " * 200000).encode())
+        self.assertTrue(got["cut"])
+        self.assertEqual(got["chars"], sources.MAX_TEXT)
+
+    def test_web_pages_give_visible_text_only(self):
+        got = sources.from_url(f"{self.base}/page")
+        self.assertIn("Main rival is Mysore Gold.", got["text"])
+        self.assertNotIn("evil", got["text"])
+        self.assertNotIn("<", got["text"])
+        self.assertIn("Pdf says 100% natural", sources.from_url(f"{self.base}/doc.pdf")["text"])
+
+    def test_private_and_odd_addresses_are_refused(self):
+        sources.is_public = self.real
+        try:
+            for url in ("http://127.0.0.1/", "http://localhost/", "http://10.1.2.3/", "http://192.168.0.1/",
+                        "http://169.254.169.254/latest", "http://[::1]/", "file:///etc/passwd", "ftp://x.org/",
+                        "http://user:pw@93.184.216.34/", "not a url", ""):
+                with self.assertRaises(sources.SourceError, msg=url):
+                    sources.from_url(url)
+            self.assertTrue(sources.is_public("93.184.216.34"))
+        finally:
+            sources.is_public = lambda host: host == "127.0.0.1" or self.real(host)
+
+    def test_a_redirect_into_a_private_network_is_refused(self):
+        with self.assertRaises(sources.SourceError) as caught:
+            sources.from_url(f"{self.base}/jump")
+        self.assertIn("not public", str(caught.exception))
+        for path in ("/image", "/missing"):
+            with self.assertRaises(sources.SourceError):
+                sources.from_url(f"{self.base}{path}")
+
+    def test_server_upload_and_use_in_the_brief_reader(self):
+        status, got = self.send("/api/upload?name=brief.docx", make_docx(BRIEF), "application/octet-stream")
+        self.assertEqual(status, 200)
+        self.assertEqual((got["label"], got["chars"], got["cut"]), ("brief.docx", len(BRIEF), False))
+        self.assertTrue(got["preview"].startswith("Brand: Kaveri"))
+        status, read = self.send("/api/brief", {"use_source": True})
+        self.assertEqual(status, 200)
+        self.assertEqual(read["competitors"][0]["value"], "Mysore Gold")
+        self.assertIn("Kaveri Soaps", self.model.asked[-1][1])
+
+    def test_server_source_endpoints_refuse_bad_requests(self):
+        self.assertEqual(self.send("/api/upload?name=a.txt", b"hi", "application/json")[0], 415)
+        self.assertEqual(self.send("/api/upload?name=a.exe", b"hi", "application/octet-stream")[0], 400)
+        self.assertEqual(self.send("/api/upload?name=a.txt", b"", "application/octet-stream")[0], 413)
+        status, got = self.send("/api/source", {"url": f"{self.base}/page"})
+        self.assertEqual(status, 200)
+        self.assertIn("Mysore Gold", got["preview"])
+        self.assertEqual(self.send("/api/source", {"url": "http://10.0.0.1/"})[0], 400)
+        self.assertEqual(self.send("/api/source", {})[0], 400)
+
+
+FILLER = "The sun rose over the market and the town went about its day. " * 22      # about 1,400 characters
+
+
+def long_document(*special):
+    """Paragraphs of filler with the given sentences hidden in some of them."""
+    paras = [FILLER] * 40
+    for place, sentence in special:
+        paras[place] = f"{sentence} {FILLER}"
+    return "\n\n".join(paras)
+
+
+class Keyword:
+    """A stand-in model that answers from what is written in the piece it is given."""
+    provider, model, is_demo = "test", "keyword", False
+
+    def __init__(self, answer):
+        self.answer, self.calls = answer, 0
+
+    def complete(self, system, user, meta=None, max_tokens=500):
+        self.calls += 1
+        if "FAIL" in user:
+            raise llm.LLMError("model down")
+        return json.dumps(self.answer(user))
+
+
+class Down(Keyword):
+    def __init__(self):
+        super().__init__(None)
+
+    def complete(self, system, user, meta=None, max_tokens=500):
+        raise llm.LLMError("model down")
+
+
+def brief_answer(user):
+    item = lambda v, q: {"value": v, "quote": q}
+    out = {"competitors": [], "claims": [], "risks": []}
+    if "Main rival is Mysore Gold." in user:
+        out["competitors"].append(item("Mysore Gold", "Main rival is Mysore Gold."))
+    if "Another rival is Lux Gold." in user:
+        out["competitors"].append(item("Lux Gold", "Another rival is Lux Gold."))
+    if "The film says it is 100% natural." in user:
+        out["claims"].append(item("100% natural", "The film says it is 100% natural."))
+        out["brand"] = item("Kaveri Soaps", "The film says")
+    if "Invented by the model." in user:
+        out["claims"].append(item("Made up", "Invented by the model."))
+    return out
+
+
+class LongDocumentTests(unittest.TestCase):
+    def test_chunks_follow_paragraphs_and_are_capped(self):
+        text = long_document()
+        pieces = sources.chunks(text)
+        self.assertGreater(len(pieces), 2)
+        self.assertTrue(all(len(p) <= sources.CHUNK + 10 for p in pieces))
+        self.assertEqual(" ".join(" ".join(pieces).split()), " ".join(text.split()))      # nothing lost
+        self.assertEqual(len(sources.chunks("para\n\n" * 100000)), sources.MAX_CHUNKS)
+        self.assertLessEqual(len(sources.chunks(text * 10)), sources.MAX_CHUNKS)
+        one = sources.chunks("x" * 20000)                                    # one enormous paragraph
+        self.assertTrue(all(len(p) <= sources.CHUNK for p in one))
+
+    def test_a_long_document_is_read_in_pieces_and_merged(self):
+        text = long_document((0, "Main rival is Mysore Gold."), (14, "Main rival is Mysore Gold."),
+                             (22, "Another rival is Lux Gold."), (8, "The film says it is 100% natural."),
+                             (35, "Invented by the model."))
+        model = Keyword(brief_answer)
+        got = brief.read(text, model)
+        self.assertGreater(got["chunks"], 2)
+        self.assertEqual(model.calls, got["chunks"])
+        self.assertEqual([x["value"] for x in got["competitors"]], ["Mysore Gold", "Lux Gold"])
+        self.assertEqual([x["value"] for x in got["claims"]], ["100% natural", "Made up"])
+        self.assertEqual(got["brand"]["value"], "Kaveri Soaps")
+        self.assertEqual(got["total_chars"], len(text.strip()))
+
+    def test_a_piece_that_fails_is_counted_not_hidden(self):
+        text = long_document((0, "Main rival is Mysore Gold."), (30, "FAIL"))
+        got = brief.read(text, Keyword(brief_answer))
+        self.assertEqual(got["failed"], 1)
+        self.assertEqual(got["competitors"][0]["value"], "Mysore Gold")
+        with self.assertRaises(llm.LLMError):
+            brief.read(long_document(), Down())
+
+    def test_only_the_start_of_a_huge_document_is_read_and_the_page_can_say_so(self):
+        got = brief.read(long_document() * 8, Keyword(brief_answer))
+        self.assertEqual(got["chunks"], sources.MAX_CHUNKS)
+        self.assertLess(got["read_chars"], got["total_chars"])
+
+    def test_the_tension_map_is_shown_only_the_relevant_passages_of_a_long_document(self):
+        text = long_document((2, "Main rival is Mysore Gold. They dispute the 100% natural claim."))
+        shown = graph.passages(text, ["Mysore Gold", "100% natural"])
+        self.assertIn("Main rival is Mysore Gold", shown)
+        self.assertNotIn(FILLER, shown.replace("Main rival is Mysore Gold. They dispute the 100% natural claim. " + FILLER, ""))
+        reply = {"links": [{"from": "R1", "to": "C1", "kind": "challenges",
+                            "quote": "They dispute the 100% natural claim."}]}
+        model = Canned(json.dumps(reply))
+        got = graph.read(text, {"competitors": ["Mysore Gold"], "claims": ["100% natural"]}, model)
+        self.assertEqual(got["links"][0]["kind"], "challenges")
+        self.assertLess(len(model.asked[0][1]), len(text) / 3)
+
+
+def world_answer(user):
+    ent = lambda n, t, q: {"name": n, "type": t, "quote": q}
+    out = {"entities": [], "relations": []}
+    if "Kaveri Soaps launches Care Bar in Pune." in user:
+        q = "Kaveri Soaps launches Care Bar in Pune."
+        out["entities"] += [ent("Kaveri Soaps", "brand", "Kaveri Soaps launches"), ent("Care Bar", "product", "Care Bar"),
+                            ent("Pune", "place", "in Pune"), ent("Ghost", "person", "never written here")]
+        out["relations"] += [{"a": "Kaveri Soaps", "b": "Care Bar", "relation": "launches", "quote": q},
+                             {"a": "Care Bar", "b": "Pune", "relation": "launches in", "quote": q},
+                             {"a": "Care Bar", "b": "Nowhere", "relation": "sold in", "quote": q},      # not listed
+                             {"a": "Pune", "b": "Care Bar", "relation": "likes", "quote": "invented quote"}]
+    if "Kaveri Soaps is rivalled by Mysore Gold." in user:
+        q = "Kaveri Soaps is rivalled by Mysore Gold."
+        out["entities"] += [ent("kaveri soaps", "BRAND", "Kaveri Soaps is"), ent("Mysore Gold", "rival", "Mysore Gold"),
+                            ent("Odd", "wizard", "rivalled by")]
+        out["relations"] += [{"a": "Mysore Gold", "b": "Kaveri Soaps", "relation": "competes with", "quote": q}]
+    return out
+
+
+class OntologyTests(unittest.TestCase):
+    TEXT = long_document((1, "Kaveri Soaps launches Care Bar in Pune."), (8, "Kaveri Soaps is rivalled by Mysore Gold."),
+                         (11, "Kaveri Soaps launches Care Bar in Pune."))
+
+    def test_entities_and_relations_need_their_words(self):
+        got = ontology.read(self.TEXT, Keyword(world_answer))
+        names = {e["name"] for e in got["entities"]}
+        self.assertEqual(names, {"Kaveri Soaps", "Care Bar", "Pune", "Mysore Gold", "Odd"})
+        self.assertNotIn("Ghost", names)                                  # its words are not in the text
+        self.assertEqual({e["name"]: e["type"] for e in got["entities"]}["Odd"], "other")
+        self.assertEqual({(r["a"], r["b"]) for r in got["relations"]},
+                         {("Kaveri Soaps", "Care Bar"), ("Care Bar", "Pune"), ("Mysore Gold", "Kaveri Soaps")})
+        self.assertGreaterEqual(got["dropped"], 3)
+
+    def test_the_same_thing_found_twice_is_merged_and_counted(self):
+        got = ontology.read(self.TEXT, Keyword(world_answer))
+        kaveri = next(e for e in got["entities"] if e["name"] == "Kaveri Soaps")
+        self.assertGreaterEqual(kaveri["mentions"], 2)
+        self.assertEqual(len([e for e in got["entities"] if e["name"].lower() == "kaveri soaps"]), 1)
+        self.assertEqual(got["entities"][0]["name"], "Kaveri Soaps")        # most mentioned first
+
+    def test_demo_and_empty_are_refused_and_failures_are_counted(self):
+        with self.assertRaises(ValueError):
+            ontology.read(self.TEXT, llm.Demo())
+        with self.assertRaises(ValueError):
+            ontology.read(" ", Keyword(world_answer))
+        got = ontology.read(long_document((1, "Kaveri Soaps launches Care Bar in Pune."), (30, "FAIL")),
+                            Keyword(world_answer))
+        self.assertEqual(got["failed"], 1)
+
+    def test_what_the_run_keeps_follows_the_users_edits(self):
+        world = ontology.read(self.TEXT, Keyword(world_answer))
+        kept = brief.clean({"claims": ["x"], "world": world})["world"]
+        self.assertEqual(len(kept["relations"]), 3)
+        trimmed = {**world, "entities": [e for e in world["entities"] if e["name"] != "Pune"]}
+        kept = brief.clean({"claims": ["x"], "world": trimmed})["world"]
+        self.assertEqual(len(kept["relations"]), 2)
+        self.assertIsNone(brief.clean({"world": {"entities": [], "relations": []}}))
+        with self.assertRaises(ValueError):
+            brief.clean({"claims": ["x"], "world": {"entities": ["Pune"]}})
+
+    def test_relations_reach_prompts_questions_and_the_report(self):
+        world = ontology.read(self.TEXT, Keyword(world_answer))
+        details = {"claims": ["100% natural"], "world": world}
+        config = Config.from_dict({"campaign": "X", "crowd": 6, "brief": details})
+        self.assertIn("Kaveri Soaps launches Care Bar.", brief.summary(config.brief))
+
+        async def body(run):
+            run.rng.random = lambda: 0.0
+            await run.run_round()
+            _, user, _ = report.ask_prompt(run, "why")
+            return user, report.markdown(run)
+        user, text = RunTests().go(Scripted(chatty), body, brief=details)
+        self.assertIn("FROM THE DOCUMENT", user)
+        self.assertIn("Care Bar launches in Pune.", user)
+        self.assertIn("Who and what the document is about", text)
+        self.assertIn('(document says: "Kaveri Soaps launches Care Bar in Pune.")', text)
+
+    def test_server_endpoint_uses_the_loaded_source(self):
+        app = App(Keyword(world_answer), tempfile.mkdtemp(dir=_tmp))
+        try:
+            app.source = {"label": "x.txt", "text": self.TEXT}
+            got = app.call(app.read_world({"use_source": True}))
+            self.assertTrue(got["relations"])
+            with self.assertRaises(ValueError):
+                app.call(app.read_world({}))
         finally:
             app.stop()
 

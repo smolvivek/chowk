@@ -27,6 +27,13 @@ argues. You answer as the brand, run another round and read a plain-English repo
   The model lists the category, audience, rival brands, claims and likely sore points, each
   with the exact words it relied on. Anything whose words are not in the brief is dropped, you
   edit the list, and the rival, fact-checker and outrage accounts use it.
+- **Bring a real document.** Load a `.txt`, `.md`, `.pdf` (text, not scans) or `.docx`, or read a
+  public web page or PDF. A long document is read in pieces (up to 12 pieces of about 6,000
+  characters from the start; the screen says how much was read). Web addresses that point at your
+  own computer or a private network are refused.
+- **Map who and what it is about.** The model lists the brands, people, places, events and
+  connections in the document. Every item needs words copied from the text, or it is dropped.
+  You remove what does not belong, and the connections go into the model prompts.
 - **Map the tensions.** Once the lists are confirmed, the model links a rival to a claim it
   disputes, a rival to a sore point it could use, and a sore point to a claim it weakens. Each
   link needs words from the brief or it is dropped; you can remove any. The links go into the
@@ -34,6 +41,14 @@ argues. You answer as the brand, run another round and read a plain-English repo
 - **Ask the report.** Ask a question about a finished run. The model sees the report's counts and
   up to 40 written reactions picked for the question, and must cite them by number. Citations to
   anything not shown are removed, and the cited reactions are listed under the answer.
+- **Step in during a run.** Add a rival move, a news item or a creator's post, and choose what
+  share of people see it. It is posted by a new labelled account and shown in the report.
+- **Accounts remember.** Each account is reminded of its last three actions in later rounds. This
+  is written by the program from what happened. It adds no model calls.
+- **Check what repeats.** Tick "Also run a second, independent copy" and every round and brand
+  move is repeated on different people drawn from the same data. The report says, state by
+  state, whether the two agree. It doubles the cost, and agreeing does not mean either copy
+  matches real people.
 - **Interview anyone.** Open any simulated account and ask why it reacted. The answer is built
   only from that account's facts, what it did and the posts it saw, and is labelled simulated.
 - **Read the turning points.** The report calls out rounds where reactions or the negative
@@ -59,6 +74,11 @@ python -m chowk
 ```
 
 Open http://127.0.0.1:8765.
+
+**Or with Docker:** `docker compose up --build`, then open http://localhost:8765. Your `.env`
+is read if it exists, and runs are saved in `./runs`. The port is published to your own computer
+only, because there is no sign-in. The Docker files have **not been built or run by the author**
+(no Docker daemon was available); the compose file passes `docker compose config`.
 
 Without settings it starts in **demo mode**: actions are dice rolls and the text is obvious
 placeholder. It shows how the screens work. It tells you nothing about your ad.
@@ -98,10 +118,16 @@ on 6 December 2026.
 
 | Crowd | Model calls | Tokens in / out | Rough cost | At least |
 |---:|---:|---:|---:|---:|
-| 1,000 | 180 | 0.4M / 0.07M | Rs 5 | 3 minutes |
-| 10,000 | 1,700 | 3.6M / 0.7M | Rs 52 | 29 minutes |
-| 30,000 | 5,200 | 11M / 2M | Rs 160 | 1.5 hours |
-| 100,000 | 17,300 | 36M / 6.7M | Rs 520 | 5 hours |
+| 1,000 | 180 | 0.4M / 0.1M | Rs 6 | 3 minutes |
+| 10,000 | 1,700 | 3.8M / 0.7M | Rs 55 | 29 minutes |
+| 30,000 | 5,200 | 11M / 2M | Rs 165 | 1.5 hours |
+| 100,000 | 17,300 | 38M / 6.7M | Rs 547 | 5 hours |
+
+**Long runs.** One click can run up to 60 rounds. Measured in demo mode at 10,000 people, engine
+only: 40 rounds took 0.9 s for round 1, 2.9 s for round 10, 3.8 s for round 20, 6.4 s for round
+30 and 9.1 s for round 40 (rounds slow down as posts pile up), with 13,868 posts and 1.3 GB peak
+memory. With a model, each round costs what the table above says, and memory lines (what each
+account did earlier) make later prompts longer, which the estimate includes.
 
 A bigger crowd is **not** more accuracy. One model voices everyone. And without the optional
 persona dataset there are only so many combinations of facts:
@@ -183,16 +209,22 @@ python -m unittest discover -s tests
 
 | Tested | Not tested yet |
 |---|---|
-| The automated tests, on Linux with Python 3.11 | Any real model (Sarvam, Claude, OpenAI, Ollama), so brief reading, tension mapping, report questions and interviews were only tried against a stand-in server |
+| The automated tests, on Linux with Python 3.11 | Any real model (Sarvam, Claude, OpenAI, Ollama), so brief reading, the document map, tension mapping, report questions and interviews were only tried against a stand-in server |
 | Screens in a headless Chromium browser, at desktop and phone width | The real persona dataset download |
 | Both model request formats, against a stand-in server | macOS and Windows |
-| Engine runs of up to 100,000 accounts, in demo mode | Whether any result matches real reactions |
+| Engine runs of up to 100,000 accounts, in demo mode, and 40 rounds at 10,000 | Whether any result matches real reactions |
+| Reading a PDF, a Word file and web pages from a local test server | Fetching a real public web page (the test machine has no direct internet), and scanned PDFs (they have no text) |
+| `docker compose config` | `docker build` and running the container |
 
 ## Known limits
 
 - One feed shaped like X. Nothing about WhatsApp, YouTube, Instagram or TV.
-- Text only. For a film, describe it. Briefs are read as text (.txt or .md, or pasted); PDF and
-  Word files are not read yet.
+- Text only. For a film, describe it. PDFs are read for their text, so scans and images are not
+  read. Only the first 12 pieces of a long document are read.
+- The second copy repeats brand replies to specific posts only when the post exists in both
+  copies (the campaign and the brand's own posts); the report says how many could not be repeated.
+- The two copies are two draws from the same model and data. They show a result is not a fluke of
+  one draw; they cannot show it is right.
 - Language quality depends entirely on the model.
 - People voiced in the same call may sound more alike than separate people would. This has not
   been measured.
@@ -207,6 +239,8 @@ python -m unittest discover -s tests
   optional check for finished videos (it needs a Google Cloud project with billing).
 - More states.
 - Rewinding a run to compare two brand moves side by side.
+- Comparing two creatives on the same crowd and seed.
+- Testing a past campaign whose real outcome is known, to see whether the simulation points the same way.
 
 ## Licence and credits
 

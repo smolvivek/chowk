@@ -14,6 +14,7 @@ dependencies are installed by you from the Python package index.
 | PyTorch | Apache-2.0 and other permissive licences | Required by OASIS |
 | sentence-transformers, transformers | Apache 2.0 | Required by OASIS |
 | **igraph 0.11.6** | **GNU GPL** | Required by OASIS and loaded when OASIS is imported |
+| pypdf 7.2.0 | BSD-3-Clause | Reads text out of uploaded PDFs (`chowk/sources.py`) |
 | certifi, tqdm | MPL-2.0 (tqdm also MIT) | Indirect |
 | **nvidia-\* GPU libraries** | **NVIDIA proprietary** | Pulled in by the default PyTorch build on Linux. chowk needs no GPU. The automated tests on GitHub install the CPU-only PyTorch build to avoid them. |
 

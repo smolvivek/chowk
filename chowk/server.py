@@ -1,5 +1,6 @@
 """A small local web server. It only listens on this computer."""
 import asyncio
+import dataclasses
 import json
 import threading
 import time
@@ -7,7 +8,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import brief, data, graph, personas, report
+from . import brief, data, graph, ontology, personas, report, sources
 from .engine import MAX_CROWD, Config, Run, build_members, estimate
 from .llm import LLMError
 
@@ -15,7 +16,7 @@ WEB = Path(__file__).resolve().parent / "web"
 PAGES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
          "/style.css": ("style.css", "text/css")}
 MAX_BODY = 96 * 1024
-MAX_ROUNDS = 10
+MAX_ROUNDS = 60
 PAGE_SIZE = 100
 # Rupees per million tokens, Sarvam's introductory price (their docs, 6 Dec 2026), before GST.
 SARVAM_PRICE = (10, 25)
@@ -36,6 +37,11 @@ class App:
         self.themes = ""
         self.view = None             # what the page shows; rebuilt when the run changes
         self.saved_events = 0
+        self.source = None           # the last file or web page read: {"label", "text"}
+        self.twin = None             # the independent second copy, when asked for
+        self.twin_posts = {}         # post id in the main run -> same post in the twin
+        self.twin_skipped = 0        # replies to specific posts that could not be copied
+        self.saved_twin_events = 0
         self.stopping = False
         self.job = {"busy": False, "label": "", "done": 0, "total": 0, "error": ""}
         self._sample = None
@@ -51,6 +57,9 @@ class App:
         if self.run:
             self.run.stop_requested = True
             self.call(self.run.close())
+        if self.twin:
+            self.twin.stop_requested = True
+            self.call(self.twin.close())
         self.loop.call_soon_threadsafe(self.loop.stop)
         self.thread.join(5)
 
@@ -75,10 +84,28 @@ class App:
             for event in run.events[self.saved_events:]:
                 f.write(json.dumps(event, ensure_ascii=False) + "\n")
         self.saved_events = len(run.events)
+        if self.twin:
+            with open(self.folder / "twin-events.jsonl", "a", encoding="utf-8") as f:
+                for event in self.twin.events[self.saved_twin_events:]:
+                    f.write(json.dumps(event, ensure_ascii=False) + "\n")
+            self.saved_twin_events = len(self.twin.events)
         self.view = {**run.screen(), "report": report.build(run), "themes": self.themes,
-                     "folder": str(self.folder), "next_calls": estimate(run.config)["calls"]}
+                     "folder": str(self.folder), "next_calls": estimate(run.config)["calls"],
+                     "agreement": self._agreement()}
         (self.folder / "summary.json").write_text(
             json.dumps(self.view, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    def _agreement(self):
+        if not self.twin:
+            return None
+        if self.twin.round != self.run.round:
+            return {"states": [], "summary": ["The second copy is a round behind (it was stopped or "
+                                              "failed), so the two are not compared yet."]}
+        out = report.agreement(self.run, self.twin)
+        if self.twin_skipped:
+            out["summary"].append(f"{self.twin_skipped} brand repl{'y' if self.twin_skipped == 1 else 'ies'} "
+                                  "to posts that exist only in the first copy could not be repeated in the second.")
+        return out
 
     # ------------------------------------------------------------ operations
     async def meta(self):
@@ -103,13 +130,36 @@ class App:
                              + out["tokens_out"] * SARVAM_PRICE[1]) / 1e6
         return out
 
+    def _brief_text(self, body):
+        """Pasted text, or the file or page loaded earlier when the page says to use it."""
+        if body.get("use_source") and self.source:
+            return self.source["text"]
+        return body.get("text", "")
+
+    def _keep(self, got, label):
+        self.source = {"label": label, "text": got["text"]}
+        return {**{k: v for k, v in got.items() if k != "text"}, "label": label,
+                "preview": got["text"][:3000]}
+
+    async def source_url(self, body):
+        got = await asyncio.to_thread(sources.from_url, body.get("url"))
+        return self._keep(got, got["url"])
+
+    async def upload(self, name, raw):
+        got = await asyncio.to_thread(sources.from_file, name, raw)
+        return self._keep(got, name)
+
     async def read_brief(self, body):
-        """One model call that turns a pasted brief into a list the user then checks."""
-        return await asyncio.to_thread(brief.read, body.get("text", ""), self.backend)
+        """Model calls that turn a brief or document into a list the user then checks."""
+        return await asyncio.to_thread(brief.read, self._brief_text(body), self.backend)
+
+    async def read_world(self, body):
+        """Model calls that list who and what a document is about, each with its words."""
+        return await asyncio.to_thread(ontology.read, self._brief_text(body), self.backend)
 
     async def read_graph(self, body):
         """One model call that finds links between the confirmed items, with words from the brief."""
-        return await asyncio.to_thread(graph.read, body.get("text", ""),
+        return await asyncio.to_thread(graph.read, self._brief_text(body),
                                        brief.clean(body.get("brief")), self.backend)
 
     async def ask_report(self, body):
@@ -162,6 +212,9 @@ class App:
             if self.run:
                 await self.run.close()
                 self.run, self.view = None, None
+            if self.twin:
+                await self.twin.close()
+                self.twin = None
             stamp = time.strftime("%Y%m%d-%H%M%S")
             folder, n = self.runs_dir / stamp, 1
             while folder.exists():
@@ -175,7 +228,20 @@ class App:
             except BaseException:
                 await run.close()
                 raise
+            twin = None
+            if config.twin:
+                other = dataclasses.replace(config, seed=config.seed + 1, twin=False)
+                twin = Run(other, self.backend, folder / "twin" / "oasis.db",
+                           members=await asyncio.to_thread(build_members, other))
+                try:
+                    await twin.setup(lambda done, total: self._progress("Opening accounts (second copy)", done, total))
+                except BaseException:
+                    await twin.close()
+                    await run.close()
+                    raise
             self.run, self.folder, self.themes, self.saved_events = run, folder, "", 0
+            self.twin, self.saved_twin_events, self.twin_skipped = twin, 0, 0
+            self.twin_posts = {run.campaign_id: twin.campaign_id} if twin else {}
             with open(folder / "people.jsonl", "w", encoding="utf-8") as f:
                 for m in members:
                     f.write(json.dumps(m.as_dict(), ensure_ascii=False) + "\n")
@@ -209,10 +275,16 @@ class App:
                 if self.stopping:
                     break
                 number = self.run.round + 1
-                self._progress(f"Round {number}", 0, 0)
                 try:
+                    while self.twin and self.twin.round < self.run.round and not self.stopping:
+                        await self._twin_round(self.twin.round + 1)       # catch up first
+                    if self.stopping:
+                        break
+                    self._progress(f"Round {number}", 0, 0)
                     await self.run.run_round(lambda stage, done, total, n=number:
                                              self._progress(f"Round {n}, {stage}", done, total))
+                    if self.twin and self.twin.round < self.run.round:
+                        await self._twin_round(number)
                 finally:
                     self.themes = ""
                     self._save()
@@ -221,17 +293,54 @@ class App:
         finally:
             self._release(error)
 
+    async def _twin_round(self, number):
+        self._progress(f"Round {number}, second copy", 0, 0)
+        await self.twin.run_round(lambda stage, done, total, n=number:
+                                  self._progress(f"Round {n}, second copy, {stage}", done, total))
+
     async def halt(self, body):
         self.stopping = True
         if self.run:
             self.run.stop_requested = True
+        if self.twin:
+            self.twin.stop_requested = True
         return {"stopping": True}
 
     async def brand(self, body):
         self._need_run()
         self._claim("Brand move")
         try:
-            await self.run.brand_move(str(body.get("kind", "")), body.get("text", ""), body.get("post_id"))
+            kind, text, post_id = str(body.get("kind", "")), body.get("text", ""), body.get("post_id")
+            move = await self.run.brand_move(kind, text, post_id)
+            if self.twin:
+                await self._copy_brand_move(move, kind, text, post_id)
+            self._save()
+        finally:
+            self._release()
+        return self.snapshot()
+
+    async def _copy_brand_move(self, move, kind, text, post_id):
+        """Give the second copy the same move. A reply to a post only the main run has cannot be copied."""
+        post = None
+        if kind == "reply":
+            post = self.twin_posts.get(int(post_id))
+            if post is None:
+                self.twin_skipped += 1
+                return
+        copy = await self.twin.brand_move(kind, text, post)
+        if move.get("post") and copy.get("post"):
+            self.twin_posts[move["post"]] = copy["post"]
+
+    async def world(self, body):
+        self._need_run()
+        self._claim("World event")
+        try:
+            args = (str(body.get("kind", "")), body.get("text", ""), body.get("name", ""),
+                    body.get("reach", 30))
+            move = await self.run.world_event(*args)
+            if self.twin:
+                copy = await self.twin.world_event(*args)
+                self.twin_posts[move["post"]] = copy["post"]
             self._save()
         finally:
             self._release()
@@ -281,17 +390,18 @@ class App:
         self._need_run()
         self._need_quiet()
         if kind == "md":
-            return report.markdown(self.run, self.themes)
+            return report.markdown(self.run, self.themes, self.twin)
         full = self.run.export()
         full["report"] = report.build(self.run)
+        full["agreement"] = self._agreement()
         return json.dumps(full, ensure_ascii=False)
 
 
 def make_handler(app):
     posts = {"/api/preview": app.preview, "/api/start": app.start, "/api/round": app.rounds,
-             "/api/brand": app.brand, "/api/summary": app.summarise, "/api/stop": app.halt,
+             "/api/brand": app.brand, "/api/world": app.world, "/api/summary": app.summarise, "/api/stop": app.halt,
              "/api/brief": app.read_brief, "/api/ask": app.ask,
-             "/api/graph": app.read_graph, "/api/question": app.ask_report}
+             "/api/graph": app.read_graph, "/api/ontology": app.read_world, "/api/source": app.source_url, "/api/question": app.ask_report}
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "chowk"
@@ -354,9 +464,23 @@ def make_handler(app):
             except Exception as err:
                 self._fail(err)
 
+        def _upload(self, name):
+            try:
+                if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/octet-stream":
+                    return self._send(415, {"error": "Send the file as raw bytes"})
+                length = int(self.headers.get("Content-Length", 0))
+                if not 0 < length <= sources.MAX_UPLOAD:
+                    return self._send(413, {"error": "That file is empty or too large"})
+                self._send(200, app.call(app.upload(name[:200], self.rfile.read(length)), 120))
+            except Exception as err:
+                self._fail(err)
+
         def do_POST(self):
             if not self._local():
                 return
+            url = urllib.parse.urlsplit(self.path)
+            if url.path == "/api/upload":
+                return self._upload(dict(urllib.parse.parse_qsl(url.query)).get("name", ""))
             handler = posts.get(self.path)
             if not handler:
                 return self._send(404, {"error": "Not found"})
@@ -376,5 +500,5 @@ def make_handler(app):
     return Handler
 
 
-def make_server(app, port):
-    return ThreadingHTTPServer(("127.0.0.1", port), make_handler(app))
+def make_server(app, port, host="127.0.0.1"):
+    return ThreadingHTTPServer((host, port), make_handler(app))

@@ -1,0 +1,9 @@
+.git
+.github
+.env
+runs
+log
+__pycache__
+*.pyc
+docs
+data/personas

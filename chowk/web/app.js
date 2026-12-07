@@ -2,8 +2,8 @@
 // All model and dataset text goes in through textContent, never as HTML.
 const S = { tab: "new", meta: null, run: null, job: { busy: false }, error: "",
             form: { brand_name: "", campaign: "", states: null, crowd: 10000, batch: 10, paid_reach: 50,
-                    language: "english", rounds: 3, seed: 7,
-                    briefText: "", brief: null, quotes: null },
+                    language: "english", rounds: 3, seed: 7, twin: false,
+                    briefText: "", brief: null, quotes: null, source: null, readNote: "", worldNote: "" },
             replyTo: null, drafts: {}, filter: "", page: 0, people: null };
 const CROWDS = [1000, 10000, 30000, 100000];
 
@@ -96,41 +96,71 @@ function formBody() {
   const f = S.form;
   return { brand_name: f.brand_name, campaign: f.campaign, states: f.states, crowd: Number(f.crowd),
            batch: Number(f.batch), paid_reach: Number(f.paid_reach), language: f.language,
-           rounds: Number(f.rounds), seed: Number(f.seed), brief: f.brief };
+           rounds: Number(f.rounds), seed: Number(f.seed), brief: f.brief, twin: !!f.twin };
 }
 
 // ------------------------------------------------------------------ brief
 const LISTS = [["competitors", "Rival brands named in the brief"], ["claims", "What the campaign claims"],
                ["risks", "What people could doubt or object to"]];
 
+const EMPTY_WORLD = () => ({ entities: [], relations: [] });
+
+async function upload(file) {
+  const res = await fetch(`/api/upload?name=${encodeURIComponent(file.name)}`, {
+    method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file });
+  const json = await res.json().catch(() => ({ error: "The server sent an unreadable answer" }));
+  if (!res.ok) throw new Error(json.error || `Upload failed (${res.status})`);
+  return json;
+}
+
+const sizeNote = (got) => got.chunks > 1
+  ? `Read in ${got.chunks} pieces, ${num(got.read_chars)} of ${num(got.total_chars)} characters${got.read_chars < got.total_chars ? ". The rest was not read. Paste the key pages to cover it" : ""}${got.failed ? `. ${got.failed} piece${got.failed === 1 ? "" : "s"} failed and ${got.failed === 1 ? "is" : "are"} missing` : ""}.`
+  : "";
+
 function briefEditor() {
   const f = S.form, demo = S.meta.backend.demo;
+  const body = () => (f.source ? { use_source: true } : { text: f.briefText });
+  const has = !!(f.source || f.briefText.trim());
   const text = h("textarea", { rows: 5, maxlength: 20000, "aria-label": "Brief",
-    placeholder: "Paste the brief, or load a .txt or .md file. Optional." });
+    placeholder: "Paste the brief, or load a .txt, .md, .pdf or .docx file, or read a web page. Optional." });
   text.value = f.briefText;
   text.addEventListener("input", () => { f.briefText = text.value; });
-  const pick = h("input", { type: "file", accept: ".txt,.md,text/plain,text/markdown", "aria-label": "Load a brief file" });
-  pick.addEventListener("change", async () => {
+  const pick = h("input", { type: "file", accept: ".txt,.md,.pdf,.docx", "aria-label": "Load a brief file" });
+  pick.addEventListener("change", () => guard(async () => {
     const file = pick.files[0];
     if (!file) return;
-    if (file.size > 200000) { S.error = "That file is too big. Paste the key pages instead."; render(); return; }
-    f.briefText = text.value = await file.text();
-  });
+    f.source = await upload(file);
+    f.briefText = "";
+  }));
+  const address = h("input", { type: "url", placeholder: "https://... a public web page or PDF", "aria-label": "Web address" });
+  const fetchPage = h("button", { disabled: S.job.busy, onclick: () => guard(async () => {
+    fetchPage.disabled = true;
+    f.source = await api("/api/source", { url: address.value });
+    f.briefText = "";
+  }) }, "Read the page");
+  const loaded = f.source && h("div", { class: "card stack" },
+    h("div", { class: "row" }, h("strong", {}, f.source.label),
+      h("span", { class: "muted" }, `${num(f.source.chars)} characters${f.source.pages ? `, ${f.source.pages} of ${f.source.pages_total} pages` : ""}${f.source.cut ? ". Only the first 400,000 characters were kept" : ""}`),
+      h("button", { class: "link", onclick: () => { f.source = null; render(); } }, "Remove")),
+    h("div", { class: "muted", style: "white-space:pre-wrap;max-height:9em;overflow:auto" }, f.source.preview));
   const note = h("p", { class: "muted" }, demo
     ? "Reading a brief needs a real model, and demo mode has none. You can fill the lists below by hand."
-    : "The model lists what the brief says, with the exact words it relied on. Anything whose words are not in the brief is dropped. Check and edit the lists before you run.");
-  const read = h("button", { disabled: demo || S.job.busy, onclick: () => guard(async () => {
+    : "The model lists what the brief says, with the exact words it relied on. Anything whose words are not in the brief is dropped. A long document is read in pieces. Check and edit the lists before you run.");
+  const read = h("button", { disabled: demo || S.job.busy || !has, onclick: () => guard(async () => {
     read.disabled = true;
-    const got = await api("/api/brief", { text: f.briefText });
+    const got = await api("/api/brief", body());
     const values = (k) => got[k].map((x) => x.value);
     f.brief = { category: got.category ? got.category.value : "", audience: got.audience ? got.audience.value : "",
-                competitors: values("competitors"), claims: values("claims"), risks: values("risks"), links: [] };
+                competitors: values("competitors"), claims: values("claims"), risks: values("risks"), links: [],
+                world: (f.brief && f.brief.world) || EMPTY_WORLD() };
     f.quotes = got;
+    f.readNote = sizeNote(got);
     if (!f.brand_name && got.brand) f.brand_name = got.brand.value;
     if (got.dropped) S.error = `${got.dropped} item${got.dropped === 1 ? "" : "s"} the model listed could not be matched to the brief and ${got.dropped === 1 ? "was" : "were"} left out.`;
   }) }, "Read the brief");
-  const b = f.brief || (f.brief = { category: "", audience: "", competitors: [], claims: [], risks: [], links: [] });
+  const b = f.brief || (f.brief = { category: "", audience: "", competitors: [], claims: [], risks: [], links: [], world: EMPTY_WORLD() });
   b.links = b.links || [];
+  b.world = b.world || EMPTY_WORLD();
   const line = (label, key) => {
     const el = h("input", { "aria-label": label });
     el.value = b[key];
@@ -147,12 +177,50 @@ function briefEditor() {
   const why = q && [].concat(q.competitors, q.claims, q.risks).length > 0 && h("details", {},
     h("summary", {}, "Where these came from"),
     LISTS.flatMap(([key]) => q[key].map((x) => h("p", { class: "muted" }, h("strong", {}, `${x.value}: `), `"${x.quote}"`))));
-  return h("details", { open: !!(f.briefText || b.claims.length) },
+  return h("details", { open: !!(has || b.claims.length) },
     h("summary", {}, "Brief (optional)"),
-    text, h("div", { class: "row" }, pick, read), note,
+    loaded || text,
+    h("div", { class: "row" }, pick, read), h("div", { class: "row" }, address, fetchPage),
+    note, f.readNote && h("p", { class: "muted" }, f.readNote),
     line("Category", "category"), line("Aimed at", "audience"), LISTS.map(list), why,
-    relationships(b, f.briefText, demo),
+    relationships(b, body(), has, demo),
+    worldMap(b, body(), has, demo, f),
     h("p", { class: "muted" }, "These lines go into every model call, and the rival, claims and sore-point accounts use them."));
+}
+
+// ---------------------------------------- who and what the document is about
+const TYPE_NAMES = { brand: "Brands", rival: "Rivals", product: "Products", claim: "Claims", audience: "Audiences",
+                     person: "People", place: "Places", event: "Events", media: "Media", other: "Other" };
+
+function worldMap(b, body, has, demo, f) {
+  const w = b.world;
+  const find = h("button", { disabled: demo || S.job.busy || !has, onclick: () => guard(async () => {
+    find.disabled = true;
+    const got = await api("/api/ontology", body);
+    b.world = { entities: got.entities, relations: got.relations };
+    f.worldNote = `${sizeNote(got) || "Read in one piece."}${got.dropped ? ` ${got.dropped} item${got.dropped === 1 ? "" : "s"} without matching words in the text ${got.dropped === 1 ? "was" : "were"} left out.` : ""}`;
+  }) }, w.entities.length ? "Map it again" : "Map who and what it is about");
+  const byType = {};
+  w.entities.forEach((e) => (byType[e.type] = byType[e.type] || []).push(e));
+  const drop = (e) => { w.entities = w.entities.filter((x) => x !== e);
+    w.relations = w.relations.filter((r) => r.a !== e.name && r.b !== e.name); render(); };
+  return h("div", { class: "stack" },
+    h("h3", {}, "Who and what the document is about"),
+    h("p", { class: "muted" }, demo ? "Mapping a document needs a real model, and demo mode has none."
+      : "The model lists the brands, people, places and events in the text and how they connect. Each one must come with words copied from the text. Remove anything that does not belong. The connections go into every model call."),
+    h("div", {}, find),
+    f.worldNote && h("p", { class: "muted" }, f.worldNote),
+    w.entities.length > 0 && h("details", { open: true },
+      h("summary", {}, `${w.entities.length} things, ${w.relations.length} connections`),
+      Object.entries(byType).map(([type, list]) => h("div", { class: "reply" },
+        h("strong", {}, TYPE_NAMES[type] || type), " ",
+        list.map((e) => h("span", { class: "chip", title: e.quote ? `The text says: "${e.quote}"` : "" }, e.name, " ",
+          h("button", { class: "link", "aria-label": `Remove ${e.name}`, onclick: () => drop(e) }, "×"), " ")))),
+      w.relations.map((r) => h("div", { class: "reply" },
+        h("div", { class: "row" }, h("span", {}, `${r.a} ${r.relation} ${r.b}`),
+          h("button", { class: "link", "aria-label": `Remove: ${r.a} ${r.relation} ${r.b}`, onclick: () => {
+            w.relations = w.relations.filter((x) => x !== r); render(); } }, "Remove")),
+        r.quote && h("div", { class: "muted" }, `The text says: "${r.quote}"`)))));
 }
 
 // ------------------------------------------------- relationship map
@@ -198,14 +266,13 @@ function relationMap(b, links) {
     ...heads, ...edges, ...nodes);
 }
 
-function relationships(b, text, demo) {
-  const f = S.form;
+function relationships(b, body, has, demo) {
   const links = liveLinks(b);
   const have = ["competitors", "claims", "risks"].some((k) => b[k].some((x) => x.trim()));
   if (!have) return null;
-  const find = h("button", { disabled: demo || S.job.busy || !text.trim(), onclick: () => guard(async () => {
+  const find = h("button", { disabled: demo || S.job.busy || !has, onclick: () => guard(async () => {
     find.disabled = true;
-    const got = await api("/api/graph", { text, brief: { ...b, links: [] } });
+    const got = await api("/api/graph", { ...body, brief: { ...b, links: [] } });
     b.links = got.links;
     if (got.dropped) S.error = `${got.dropped} link${got.dropped === 1 ? "" : "s"} the model listed could not be matched to the brief and ${got.dropped === 1 ? "was" : "were"} left out.`;
   }) }, links.length ? "Find tensions again" : "Find tensions");
@@ -213,7 +280,7 @@ function relationships(b, text, demo) {
     h("h3", {}, "How these pull against each other"),
     h("p", { class: "muted" }, demo
       ? "Finding tensions needs a real model, and demo mode has none."
-      : !text.trim() ? "Paste the brief above to find which rival, claim and sore point pull against each other. Only links the brief supports are kept."
+      : !has ? "Paste the brief above to find which rival, claim and sore point pull against each other. Only links the brief supports are kept."
       : "The model links a rival to a claim it disputes, a rival to a sore point it could use, and a sore point to a claim it weakens. Each link must come with words from the brief. Remove any you disagree with."),
     h("div", {}, find),
     links.length > 0 && [h("div", { class: "table" }, relationMap(b, links)),
@@ -255,6 +322,13 @@ function field(label, key, el) {
   el.addEventListener("input", () => { S.form[key] = el.value; });
   el.addEventListener("change", estimate);
   return [h("label", { for: el.id }, label), el];
+}
+
+function twinBox() {
+  const box = h("input", { type: "checkbox", id: "f-twin", checked: !!S.form.twin });
+  box.addEventListener("change", () => { S.form.twin = box.checked; estimate(); });
+  return h("div", {}, h("label", { for: "f-twin" }, box, "Also run a second, independent copy"),
+    h("p", { class: "muted" }, "Draws different people from the same data and repeats every round and brand move. The report then says where the two copies agree. It doubles the model cost."));
 }
 
 function viewNew() {
@@ -307,11 +381,12 @@ function viewNew() {
       field("Language of replies", "language", h("select", {},
         h("option", { value: "english" }, "Plain English"),
         h("option", { value: "own" }, "However each person would type"))),
-      field("Rounds to run first", "rounds", h("input", { type: "number", min: 0, max: 10 })),
+      field("Rounds to run first", "rounds", h("input", { type: "number", min: 0, max: 60 })),
       h("details", {}, h("summary", {}, "More settings"),
         field("People voiced per model call (1 to 25)", "batch", h("input", { type: "number", min: 1, max: 25 })),
         h("p", { class: "muted" }, "Higher is faster and cheaper. Lower keeps people further apart."),
-        field("Seed (same seed, same crowd)", "seed", h("input", { type: "number" }))),
+        field("Seed (same seed, same crowd)", "seed", h("input", { type: "number" })),
+        twinBox()),
       h("p", { id: "estimate", class: "muted" }, ""),
       start,
       S.run && h("p", { class: "muted" }, "Starting again replaces the run on screen. Earlier runs stay saved in the runs folder.")));
@@ -389,6 +464,31 @@ function draftBox(key, placeholder) {
   return box;
 }
 
+const WORLD_KINDS = [["rival_move", "A rival brand does something"], ["news", "A news account reports something"],
+                     ["influencer", "A creator posts about it"]];
+
+function worldDesk(run, busy) {
+  const w = S.world || (S.world = { kind: "rival_move", name: "", text: "", reach: 30 });
+  const kind = h("select", { "aria-label": "What kind of event" },
+    WORLD_KINDS.map(([v, label]) => h("option", { value: v, selected: v === w.kind }, label)));
+  kind.addEventListener("change", () => { w.kind = kind.value; });
+  const name = h("input", { maxlength: 40, placeholder: "Who (optional)", "aria-label": "Who posts it" });
+  name.value = w.name;
+  name.addEventListener("input", () => { w.name = name.value; });
+  const text = h("textarea", { rows: 3, maxlength: 800, placeholder: "What they post", "aria-label": "What they post" });
+  text.value = w.text;
+  text.addEventListener("input", () => { w.text = text.value; });
+  const reach = h("input", { type: "number", min: 1, max: 100, "aria-label": "Percent of people who see it" });
+  reach.value = w.reach;
+  reach.addEventListener("input", () => { w.reach = Number(reach.value); });
+  return h("div", { class: "card stack" }, h("h3", {}, "World event"),
+    h("div", { class: "muted" }, "Something outside your control happens. A new account posts it, and the share of people you choose see it next time they are online. Run another round to see what follows."),
+    kind, name, text,
+    h("label", {}, "Percent of people who see it"), reach,
+    h("div", {}, h("button", { disabled: busy, onclick: () => guard(async () => {
+      take(await api("/api/world", w)); w.text = ""; }) }, "Add the event")));
+}
+
 function postCard(p) {
   const busy = S.job.busy;
   const hidden = p.reply_count - p.replies.length;
@@ -425,7 +525,8 @@ function viewFeed() {
     h("div", { class: "stack" },
       h("div", { class: "row" }, h("h2", { style: "margin:0" }, `After round ${run.rounds}`),
         h("button", { class: "primary", disabled: busy, onclick: () => guard(() => runRounds(1)) }, "Next round"),
-        h("button", { disabled: busy, onclick: () => guard(() => runRounds(3)) }, "Run 3 rounds")),
+        h("button", { disabled: busy, onclick: () => guard(() => runRounds(3)) }, "Run 3 rounds"),
+        h("button", { disabled: busy, onclick: () => guard(() => runRounds(10)) }, "Run 10 rounds")),
       h("div", { class: "muted" }, `${num(run.people)} people. ${num(run.post_total)} posts so far; the campaign, brand posts, the busiest and the newest are shown.`),
       !run.model.demo && h("div", { class: "muted" }, `${num(run.model_calls)} model calls so far. Roughly ${num(run.next_calls)} more per round.`),
       run.posts.map(postCard)),
@@ -436,9 +537,10 @@ function viewFeed() {
         h("div", { class: "row" }, move("statement", "Post statement"), move("apology", "Apologise"),
           move("joke", "Joke back"), move("pull_ad", "Pull the ad"), move("quiet", "Stay quiet")),
         run.pulled && h("div", { class: "muted" }, "The ad is pulled. Quotes of it by others stay up.")),
+      worldDesk(run, busy),
       h("div", { class: "card" }, h("h3", {}, "Moves so far"),
         run.moves.length ? run.moves.map((m) => h("div", { class: "reply" },
-          h("strong", {}, `After round ${m.after_round}: ${m.kind.replace("_", " ")}`), h("div", {}, m.text)))
+          h("strong", {}, `After round ${m.after_round}: ${m.world ? `${m.name} (${m.reach}% of people)` : m.kind.replace("_", " ")}`), h("div", {}, m.text)))
         : h("div", { class: "muted" }, "None yet."))));
 }
 
@@ -478,6 +580,19 @@ function reportQuestion() {
       q, h("div", {}, ask), out)];
 }
 
+const pct = (x) => `${Math.round(x * 100)}%`;
+
+function agreementCard(a) {
+  return [h("h2", {}, "Do two independent copies agree?"),
+    h("div", { class: "card stack" }, h("ul", { class: "summary" }, a.summary.map((t) => h("li", {}, t))),
+      a.states.length > 0 && h("div", { class: "table" }, h("table", {},
+        h("thead", {}, h("tr", {}, ["State", "Reacted (1st / 2nd)", "Share who reacted", "Negative share", "Verdict"].map((t) => h("th", {}, t)))),
+        h("tbody", {}, a.states.map((x) => h("tr", {},
+          h("td", {}, x.state), h("td", {}, `${num(x.reacted[0])} / ${num(x.reacted[1])}`),
+          h("td", {}, `${pct(x.rate[0])} / ${pct(x.rate[1])}`), h("td", {}, `${pct(x.negative[0])} / ${pct(x.negative[1])}`),
+          h("td", {}, h("span", { class: "chip" }, x.verdict))))))))];
+}
+
 function viewReport() {
   const run = S.run;
   if (!run) return waiting();
@@ -491,6 +606,7 @@ function viewReport() {
           h("a", { href: "/api/report.json" }, "Download all data")),
     h("h2", {}, "In plain English"),
     h("div", { class: "card" }, h("ul", { class: "summary" }, r.summary.map((s) => h("li", {}, s)))),
+    run.agreement && agreementCard(run.agreement),
     h("h2", {}, "State by state"),
     h("div", { class: "cards" }, r.states.map((s) => h("div", { class: "card" },
       h("h3", {}, s.state),
@@ -498,7 +614,7 @@ function viewReport() {
       h("div", {}, "who saw something reacted"),
       moodBar(s.mood),
       h("p", { class: "muted" }, `${num(s.silent)} stayed silent. ${num(s.actions.like)} likes, ${num(s.actions.repost)} reposts, ${num(s.actions.quote)} quotes, ${num(s.actions.reply)} replies, ${num(s.actions.post)} new posts.`)))),
-    r.moves.length > 0 && [h("h2", {}, "Around each brand move"),
+    r.moves.length > 0 && [h("h2", {}, "Around each move"),
       h("div", { class: "cards" }, r.moves.map((m) => h("div", { class: "card" },
         h("h3", {}, `${m.kinds.join(" + ")} after round ${m.after_round}`),
         h("strong", {}, `Round before: ${num(m.before.reactions)} reactions`), moodBar(m.before.mood),

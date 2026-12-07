@@ -10,7 +10,11 @@ words in the brief that support it. A link whose words are not in the brief, or 
 the wrong kinds of thing, is dropped. Links are kept by the text of what they join, so a link
 disappears by itself when the user edits one of its ends out of the lists.
 """
+import re
+
 from .llm import LLMError, parse_json
+
+MAX_SHOWN = 15000        # characters of a long document the model is shown
 
 MAX_LINKS = 12
 # kind: (list it starts from, list it points to)
@@ -55,7 +59,8 @@ def read(text, details, backend):
     kinds_present = {key for key in ORDER if (details or {}).get(key)}
     if not any(a in kinds_present and b in kinds_present for a, b in KINDS.values()):
         raise ValueError("Add at least one rival and one claim, or a sore point and a claim, first")
-    lines = ["ITEMS"] + [f"{i}: {t}" for i, t in ids.items()] + ["", "BRIEF", text]
+    shown = passages(text, ids.values()) if len(text) > MAX_SHOWN else text
+    lines = ["ITEMS"] + [f"{i}: {t}" for i, t in ids.items()] + ["", "BRIEF", shown]
     reply = backend.complete(SYSTEM, "\n".join(lines), None, 900)
     try:
         raw = parse_json(reply)
@@ -72,6 +77,20 @@ def read(text, details, backend):
             seen.add((link["a"], link["b"], link["kind"]))
             links.append(link)
     return {"links": links[:MAX_LINKS], "dropped": dropped}
+
+
+def passages(text, items, limit=MAX_SHOWN):
+    """For a long document: the paragraphs that mention the most items, in their own order."""
+    names = [str(t).lower() for t in items]
+    paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+    scored = [(sum(n in p.lower() for n in names), i) for i, p in enumerate(paras)]
+    keep, size = set(), 0
+    for score, i in sorted(scored, key=lambda x: (-x[0], x[1])):
+        if score == 0 or size + len(paras[i]) > limit:
+            continue
+        keep.add(i)
+        size += len(paras[i]) + 2
+    return "\n\n".join(paras[i] for i in sorted(keep))
 
 
 def _link(item, ids, plain_brief):

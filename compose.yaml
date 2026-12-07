@@ -1,0 +1,13 @@
+# docker compose up --build   then open http://localhost:8765
+# Settings come from your .env file (copy .env.example). Without one it starts in demo mode.
+services:
+  chowk:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"     # keep 127.0.0.1: there is no sign-in, and your model key is used
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./runs:/app/runs          # saved runs
+      - ./data/personas:/app/data/personas   # the optional persona dataset (scripts/fetch_personas.py)

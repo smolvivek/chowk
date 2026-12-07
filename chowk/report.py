@@ -1,7 +1,7 @@
 """The plain-English report. Every sentence is built from counts in the run."""
 import re
 
-from . import graph
+from . import graph, ontology
 from .personas import role_type
 
 REACTIONS = ("like", "repost", "quote", "reply", "post")
@@ -103,6 +103,7 @@ def build(run):
         here = [m for m in run.moves if m["after_round"] == point]
         result["moves"].append({
             "after_round": point, "kinds": [m["kind"].replace("_", " ") for m in here],
+            "world": all(m.get("world") for m in here),
             "has_after": run.round > point,
             "before": next(({"reactions": r["reactions"], "mood": r["mood"]}
                             for r in rounds if r["round"] == point), {"reactions": 0, "mood": _mood([])}),
@@ -144,7 +145,8 @@ def _sentences(run, r):
     out.append(f"{_count(crossed, 'reaction')} answered or passed on something posted by a "
                "simulated person in another state.")
     for m in r["moves"]:
-        name = f"Brand move{'s' if len(m['kinds']) > 1 else ''} ({', '.join(m['kinds'])})"
+        noun = "World event" if m["world"] else "Brand move"
+        name = f"{noun}{'s' if len(m['kinds']) > 1 else ''} ({', '.join(m['kinds'])})"
         if not m["has_after"]:
             out.append(f"{name} after round {m['after_round']}: run another round to see what follows.")
             continue
@@ -155,7 +157,7 @@ def _sentences(run, r):
                    f"{_count(m['before']['reactions'], 'reaction')} ({_mood_words(m['before']['mood'])}); "
                    f"the round after had {_count(m['after']['reactions'], 'reaction')} "
                    f"({_mood_words(m['after']['mood'])}). Activity also fades as a feed ages, so one run "
-                   "cannot show that the brand caused the change.")
+                   f"cannot show that the {'event' if m['world'] else 'brand'} caused the change.")
     bad = r["problems"]["invalid"] + r["problems"]["error"]
     if bad:
         out.append(f"{_count(bad, 'answer')} failed or could not be used, and "
@@ -163,7 +165,7 @@ def _sentences(run, r):
     return out
 
 
-def markdown(run, themes=""):
+def markdown(run, themes="", twin=None):
     r = build(run)
     c = run.config
     clean = lambda t: " ".join(str(t).split()).replace("|", "/").replace("<", "&lt;")
@@ -175,6 +177,15 @@ def markdown(run, themes=""):
     lines += [f"- {clean(s)}" for s in r["summary"]]
     if themes:
         lines += ["", "## Themes (written by the model; check against the posts)", "", themes.replace("<", "&lt;")]
+    if twin:
+        check = agreement(run, twin)
+        lines += ["", "## Do two independent copies agree?", ""] + [f"- {t}" for t in check["summary"]]
+        lines += ["", "| State | Reacted (copy 1 / 2) | Share who reacted | Negative share | Verdict |",
+                  "|---|---|---|---|---|"]
+        for x in check["states"]:
+            lines.append(f"| {x['state']} | {x['reacted'][0]} / {x['reacted'][1]} "
+                         f"| {x['rate'][0]:.0%} / {x['rate'][1]:.0%} "
+                         f"| {x['negative'][0]:.0%} / {x['negative'][1]:.0%} | {x['verdict']} |")
     lines += ["", "## By state", "",
               "| State | People | Saw it | Reacted | Silent | Positive | Neutral | Negative |",
               "|---|---|---|---|---|---|---|---|"]
@@ -199,6 +210,12 @@ def markdown(run, themes=""):
         for link in c.brief.get("links", []):
             lines.append(f"- Tension: {clean(graph.sentence(link))}"
                          + (f' (brief says: "{clean(link["quote"])}")' if link.get("quote") else ""))
+    if c.brief and c.brief.get("world"):
+        lines += ["", "## Who and what the document is about (confirmed by the user)", ""]
+        lines += [f"- {clean(e['name'])} ({e['type']})" for e in c.brief["world"]["entities"]]
+        for rel in c.brief["world"]["relations"]:
+            lines.append(f"- {clean(ontology.sentence(rel))}"
+                         + (f' (document says: "{clean(rel["quote"])}")' if rel["quote"] else ""))
     lines += ["", "## Limits", ""] + [f"- {t}" for t in r["limits"]]
     lines += ["", "## Published figures behind the audience", ""]
     used = {}
@@ -278,6 +295,9 @@ def ask_prompt(run, question):
     tensions = graph.sentences(run.config.brief, limit=12)
     if tensions:
         lines += ["", "BRIEF TENSIONS (from the user's confirmed brief)"] + [f"- {t}" for t in tensions]
+    world = ontology.sentences(run.config.brief and run.config.brief.get("world"), 12)
+    if world:
+        lines += ["", "FROM THE DOCUMENT (relations the user confirmed)"] + [f"- {t}" for t in world]
     lines += ["", "REACTIONS (a selection, not all of them)"]
     for i, e in picked:
         who = f"{e['state']}, round {e['round']}, @{e['handle']}" if e["state"] else f"round {e['round']}, @{e['handle']}"
@@ -306,3 +326,41 @@ def ask_finish(reply, shown):
                  "handle": shown[n]["handle"], "action": shown[n]["action"],
                  "text": shown[n]["text"][:300]} for n in cited]
     return {"answer": text, "evidence": evidence, "removed_citations": bad, "simulated": True}
+
+
+# ----------------------------------------------- do two independent copies agree
+RATE_GAP = 0.05        # reacted / reached: within 5 points counts as agreeing
+MOOD_GAP = 0.10        # share of reactions that are negative: within 10 points
+MIN_REACTIONS = 30     # fewer than this in both copies is too few to compare
+
+
+def agreement(run, twin):
+    """Compare a run with its independent copy (different people drawn, same setup and moves).
+
+    Only counts are compared. Two copies agreeing means the result is not a fluke of one draw.
+    It does not mean either matches real people.
+    """
+    a, b = build(run), build(twin)
+    rows = []
+    for x, y in zip(a["states"], b["states"]):
+        rate = lambda s: s["reacted"] / s["reached"] if s["reached"] else 0.0
+        said = lambda s: sum(s["mood"][k] for k in ("positive", "neutral", "negative"))
+        neg = lambda s: s["mood"]["negative"] / said(s) if said(s) else 0.0
+        few = max(x["reacted"], y["reacted"]) < MIN_REACTIONS
+        rows.append({
+            "state": x["state"], "reached": [x["reached"], y["reached"]],
+            "reacted": [x["reacted"], y["reacted"]],
+            "rate": [rate(x), rate(y)], "negative": [neg(x), neg(y)],
+            "verdict": "too few to compare" if few else
+            "agree" if abs(rate(x) - rate(y)) <= RATE_GAP and abs(neg(x) - neg(y)) <= MOOD_GAP else "differ"})
+    judged = [r for r in rows if r["verdict"] != "too few to compare"]
+    agreed = sum(r["verdict"] == "agree" for r in judged)
+    out = [f"Two independent copies of this run (different people drawn, same campaign and moves) "
+           f"agree in {agreed} of {len(judged)} states."]
+    if len(judged) < len(rows):
+        out.append(f"{len(rows) - len(judged)} state{'s' if len(rows) - len(judged) != 1 else ''} had "
+                   f"fewer than {MIN_REACTIONS} reactions in both copies and could not be compared.")
+    out.append(f"Agreeing means the share who reacted is within {RATE_GAP * 100:.0f} points and the "
+               f"negative share within {MOOD_GAP * 100:.0f} points. It shows the result is not a fluke "
+               "of one draw. It does not show that either copy matches real people.")
+    return {"states": rows, "summary": out}
