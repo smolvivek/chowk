@@ -83,6 +83,8 @@ header.top { position: fixed; inset: 0 0 auto; z-index: 40; background: #fff; co
 header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 300 25px/1 var(--text); letter-spacing: -.03em; }
 .brand .mark { width: 30px; height: 30px; flex: none; }
+.brand b { font-weight: 300; color: var(--muted); }
+@media (max-width: 460px) { .brand b { display: none; } }
 header.top nav { display: flex; align-items: center; gap: 4px; }
 header.top nav a.link { padding: 9px 12px; font: 300 14px/1 var(--text); text-decoration: none; color: var(--ink-2); border-radius: 20px; }
 header.top nav a.link:hover { background: rgba(0, 0, 0, .06); }

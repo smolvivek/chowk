@@ -54,7 +54,7 @@ def build_html():
 *{{box-sizing:border-box;margin:0}}
 body{{width:1200px;height:630px;background:#0e2029;color:#fff;font-family:R,sans-serif;font-weight:300;position:relative;overflow:hidden}}
 .brand{{position:absolute;left:72px;top:64px;display:flex;align-items:center;gap:16px;font-size:36px}}
-.brand svg{{width:58px;height:58px}}
+.brand svg{{width:58px;height:58px}} .brand i{{font-style:normal;font-weight:300;color:#a4b8c2;margin-left:-6px}}
 h1{{position:absolute;left:72px;top:176px;width:500px;font-weight:300;font-size:56px;line-height:1.1;letter-spacing:-.5px}}
 .sub{{position:absolute;left:72px;bottom:64px;width:480px;font-size:25px;line-height:1.35;color:#a4b8c2}}
 .panel{{position:absolute;left:620px;top:52px;width:540px;height:526px;background:#f5f3f4;border-radius:10px;color:#202020;padding:30px 0 0 0}}
@@ -76,7 +76,7 @@ h1{{position:absolute;left:72px;top:176px;width:500px;font-weight:300;font-size:
 .key i{{display:inline-block;vertical-align:-3px;margin-right:8px}}
 .key .a{{width:16px;height:16px;border-radius:50%;background:#0a9a94}} .key .b{{width:15px;height:15px;border-radius:3px;background:#8a4fa8}}
 </style>
-<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2b6767"/><circle cx="11.5" cy="15.2" r="2.2" fill="#fff"/><circle cx="20.5" cy="15.2" r="2.2" fill="#fff"/><circle cx="7" cy="22.4" r="2.2" fill="#fff"/><circle cx="16" cy="22.4" r="2.2" fill="#fff"/><circle cx="25" cy="22.4" r="2.2" fill="#fff"/><circle cx="16" cy="8" r="3" fill="#a8e6df"/><circle cx="16" cy="8" r="5.3" fill="none" stroke="#a8e6df" stroke-width="1.1" opacity=".6"/></svg>bellwether</div>
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2b6767"/><circle cx="11.5" cy="15.2" r="2.2" fill="#fff"/><circle cx="20.5" cy="15.2" r="2.2" fill="#fff"/><circle cx="7" cy="22.4" r="2.2" fill="#fff"/><circle cx="16" cy="22.4" r="2.2" fill="#fff"/><circle cx="25" cy="22.4" r="2.2" fill="#fff"/><circle cx="16" cy="8" r="3" fill="#a8e6df"/><circle cx="16" cy="8" r="5.3" fill="none" stroke="#a8e6df" stroke-width="1.1" opacity=".6"/></svg>Bellwether <i>Research</i></div>
 <h1>Rehearse India's response before you book the media</h1>
 <div class="sub">Simulated audiences for 34 states and union territories, built from public survey data.</div>
 <div class="panel">

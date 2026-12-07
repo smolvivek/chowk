@@ -1,23 +1,175 @@
-# chowk
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/bellwether-research-dark.svg">
+    <img src="docs/brand/bellwether-research.svg" alt="Bellwether Research" height="56">
+  </picture>
+</p>
 
-[![tests](https://github.com/smolvivek/chowk/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/smolvivek/chowk/actions/workflows/tests.yml)
-[![licence](https://img.shields.io/badge/licence-Apache--2.0-0b4a7f)](LICENSE)
-![python](https://img.shields.io/badge/python-3.11-0b4a7f)
+<h3 align="center">Rehearse India's response before you book the media.</h3>
 
-**Rehearse how an ad campaign might get talked about by audiences in India, state by state.**
+<p align="center">
+  Simulated audiences for 34 Indian states and union territories, built from public survey data.<br>
+  Free, open source and runs on your own computer.
+</p>
 
-Post your ad into an X-like feed. A simulated crowd in Tamil Nadu, Maharashtra and Uttar
-Pradesh, up to 100,000 accounts, scrolls past it, likes it, shares it, jokes about it or
-argues. You answer as the brand, run another round and read a plain-English report.
+<p align="center">
+  <a href="https://bellwether-research.vercel.app/">Website</a> &nbsp;·&nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="#how-to-use-it">How to use it</a> &nbsp;·&nbsp;
+  <a href="#how-big-can-the-crowd-be">Cost and size</a> &nbsp;·&nbsp;
+  <a href="#how-it-works">Method</a> &nbsp;·&nbsp;
+  <a href="#known-limits">Limits</a>
+</p>
 
-![The new run screen](docs/screenshots/new-run.png)
+<p align="center">
+  <a href="https://github.com/smolvivek/chowk/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/smolvivek/chowk/actions/workflows/tests.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="licence" src="https://img.shields.io/badge/licence-Apache--2.0-2b6767"></a>
+  <img alt="python" src="https://img.shields.io/badge/python-3.11-2b6767">
+  <img alt="states" src="https://img.shields.io/badge/states%20and%20UTs-34-2b6767">
+</p>
+
+![The New run screen](docs/screenshots/new-run.png)
+
+## What Bellwether Research is
+
+A bellwether is the one the rest of the flock follows. Bellwether Research lets a brand, an agency or a
+communications team watch a simulated crowd react to a campaign before it goes public.
+
+You post your ad, script or statement into an X-like feed. A simulated crowd from the Indian states
+you pick, up to 100,000 accounts, scrolls past it, likes it, shares it, jokes about it or argues. You
+answer as the brand, run another round and read a plain-English report that says who reacted, who
+stayed silent and what travelled from one state to another.
+
+Every simulated person is built from published survey figures for their state (internet use, phone
+ownership, schooling, household spending, how many people live in towns), and every fact on a person
+shows where it came from.
 
 > [!IMPORTANT]
-> This is a learning project and a rehearsal, **not a forecast**. No real person says anything
-> here. It has not yet been run with a real language model, and no result has been compared
-> with how real people reacted. It does not score ads and does not replace research.
+> This is a rehearsal, **not a forecast**. No real person says anything here. It has not yet been run
+> with a real language model, and no result has been compared with how real people reacted. It does
+> not score ads and does not replace research.
 
-## What you can do with it
+| | |
+|---|---|
+| **Who it is for** | Brand teams, agency strategists and creatives, and comms and PR teams working on Indian audiences |
+| **What you give it** | An ad, script or post, and optionally a brief or document |
+| **What you get** | A live feed of simulated reactions, a plain-English report by state, and an account-level view of every fact used |
+| **Crowd size** | 1,000 to 100,000 simulated accounts. The default is 10,000 |
+| **Coverage** | 34 of 36 states and union territories (see [Coverage](#adding-a-state)) |
+| **Voices** | Sarvam, Claude, OpenAI or any compatible server, including one on your own computer. Or none (demo mode) |
+| **Where it runs** | On your computer. There is no account and no hosted service. Campaign text only leaves your computer to reach the model you choose |
+| **Cost** | Free software. Demo mode costs nothing. With a model, 1,000 people for 3 rounds is roughly 180 model calls, about Rs 6 at Sarvam's introductory price |
+
+## Quick start
+
+You need Python 3.11, about 6 GB of free disk (the engine pulls in PyTorch) and a terminal.
+
+```bash
+git clone https://github.com/smolvivek/chowk.git
+cd chowk
+python3.11 -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python -m chowk
+```
+
+Open http://127.0.0.1:8765.
+
+**Or with Docker:** `docker compose up --build`, then open http://localhost:8765. Your `.env`
+is read if it exists, and runs are saved in `./runs`. The port is published to your own computer
+only, because there is no sign-in. The Docker files have **not been built or run by the author**
+(no Docker daemon was available); the compose file passes `docker compose config`.
+
+Without settings it starts in **demo mode**: actions are dice rolls and the text is obvious
+placeholder. It shows how the screens work. It tells you nothing about your ad.
+
+### Connect a model
+
+Copy `.env.example` to `.env`, fill it in and restart.
+
+| Voices | Settings |
+|---|---|
+| Sarvam (Indian languages) | `CHOWK_PROVIDER=sarvam`, `CHOWK_API_KEY=...` |
+| Claude | `CHOWK_PROVIDER=anthropic`, `CHOWK_API_KEY=...`, optional `CHOWK_MODEL` |
+| OpenAI or a compatible service | `CHOWK_PROVIDER=openai`, `CHOWK_API_KEY=...`, `CHOWK_MODEL=...` |
+| A model on your computer (Ollama) | `CHOWK_PROVIDER=openai`, `CHOWK_MODEL=...`, `CHOWK_BASE_URL=http://localhost:11434/v1` |
+
+Your campaign text goes to the provider you choose. Do not paste confidential client work
+unless you are allowed to send it there. The `CHOWK_` prefix is the old project name and is kept so that
+existing `.env` files keep working.
+
+## How to use it
+
+The app has four screens along the top: **New run**, **Feed**, **Report** and **People and data**.
+A first run takes a few minutes.
+
+### 1. Set up a run on New run
+
+| Field | What to put in it |
+|---|---|
+| **Brand name** | Your brand (up to 60 characters). The brand's own posts appear under this name |
+| **The ad, script or post** | Write it the way people would see it, up to 4,000 characters. For a film, describe what happens and the lines |
+| **Brief** (optional) | Paste a brief, load a `.txt`, `.md`, `.pdf` or `.docx`, or read a web page, then click **Read the brief**. Needs a connected model. See [What it can do](#what-it-can-do) |
+| **States** | Tick any of the 34. Tamil Nadu, Maharashtra and Uttar Pradesh are ticked to begin with. The crowd is shared equally between the states you tick |
+| **How many people** | Start with 1,000 for a quick look. Presets: 1,000, 10,000, 30,000, 100,000 |
+| **Paid reach** | The share of people the ad is pushed to, on top of whatever reaches them through the feed |
+| **Language of replies** | Plain English, or however each person would type |
+| **Rounds to run first** | From 0 to 60. A round is one pass in which online accounts see their feeds and act |
+| **More settings** | People voiced per model call (1 to 25), the seed (same seed, same crowd) and the second independent copy |
+
+The line under the form estimates the model calls and the time. Click **Run the rehearsal**. The first
+rounds play out and you land on the Feed. **Stop** halts a run part way; answers already in are kept.
+
+### 2. Read the Feed
+
+The Feed shows your ad with the replies, reposts, quotes and likes under it, the brand's own posts, the
+busiest posts and the newest. The heading says which round you are on and how many posts exist so far.
+Click an account's name to open it.
+
+### 3. Answer as the brand and run another round
+
+- **Brand desk.** Write what the brand says and choose **Post statement**, **Apologise**, **Joke back**,
+  **Pull the ad** or **Stay quiet**. Nothing happens until the next round runs.
+- **World event.** Add a rival move, a news item or a creator's post, choose what share of people see it,
+  and click **Add the event**. A new labelled account posts it.
+- **Next round**, **Run 3 rounds** or **Run 10 rounds** plays the crowd's response. One click can run up to
+  60 rounds in total.
+
+### 4. Read the Report
+
+The Report says in plain English how many simulated people saw something, reacted or stayed silent, state
+by state, which posts drew the most, what crossed from one state to another, and what happened around each
+brand move. It also calls out the rounds where reactions moved a lot.
+
+- **Ask the report** a question, such as why one state turned negative. The answer cites the numbered
+  reactions behind it, and citations to anything not shown are removed. Needs a connected model.
+- **Download report** saves it as Markdown. **Download all data** saves everything as JSON.
+- If you ticked the second independent copy, the report says state by state whether the two agree.
+
+### 5. Check the people on People and data
+
+**People and data** lists every account with its state, gender, age, town or village and online habit.
+Open any account to see each of its facts tagged as a published figure, a synthetic dataset value, an
+assumption, a community note or a scripted role, with a link where there is one. You can **interview** an
+account and ask why it reacted; the answer is built only from that account's facts and what it saw, and is
+labelled simulated.
+
+![Every fact on a persona shows its source](docs/screenshots/person-sources.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/feed.png" alt="The Feed after three rounds, with the Brand desk and World event panels on the right"></td>
+    <td width="50%"><img src="docs/screenshots/report.png" alt="The Report, with a plain-English summary and a count for each state"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The Feed, with the Brand desk</sub></td>
+    <td align="center"><sub>The Report</sub></td>
+  </tr>
+</table>
+
+Runs are saved under `runs/`. Starting a new run replaces the one on screen, and earlier runs stay saved.
+
+## What it can do
 
 - **Watch a crowd, not a single verdict.** Who reacts, who stays silent, what travels from one
   state to another.
@@ -59,43 +211,6 @@ argues. You answer as the brand, run another round and read a plain-English repo
   your own computer. Or none, to try the machinery.
 
 ![Every fact on a persona shows its source](docs/screenshots/person-sources.png)
-
-## Run it
-
-You need Python 3.11 and about 6 GB of free disk (the engine pulls in PyTorch).
-
-```bash
-git clone https://github.com/smolvivek/chowk.git
-cd chowk
-python3.11 -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python -m chowk
-```
-
-Open http://127.0.0.1:8765.
-
-**Or with Docker:** `docker compose up --build`, then open http://localhost:8765. Your `.env`
-is read if it exists, and runs are saved in `./runs`. The port is published to your own computer
-only, because there is no sign-in. The Docker files have **not been built or run by the author**
-(no Docker daemon was available); the compose file passes `docker compose config`.
-
-Without settings it starts in **demo mode**: actions are dice rolls and the text is obvious
-placeholder. It shows how the screens work. It tells you nothing about your ad.
-
-## Connect a model
-
-Copy `.env.example` to `.env`, fill it in and restart.
-
-| Voices | Settings |
-|---|---|
-| Sarvam (Indian languages) | `CHOWK_PROVIDER=sarvam`, `CHOWK_API_KEY=...` |
-| Claude | `CHOWK_PROVIDER=anthropic`, `CHOWK_API_KEY=...`, optional `CHOWK_MODEL` |
-| OpenAI or a compatible service | `CHOWK_PROVIDER=openai`, `CHOWK_API_KEY=...`, `CHOWK_MODEL=...` |
-| A model on your computer (Ollama) | `CHOWK_PROVIDER=openai`, `CHOWK_MODEL=...`, `CHOWK_BASE_URL=http://localhost:11434/v1` |
-
-Your campaign text goes to the provider you choose. Do not paste confidential client work
-unless you are allowed to send it there.
 
 ## How big can the crowd be?
 
@@ -183,7 +298,7 @@ sources in [`data/sources.csv`](data/sources.csv).
 
 ### Adding a state
 
-The states Bellwether can simulate are listed once, in [`data/states.csv`](data/states.csv) (name,
+The states it can simulate are listed once, in [`data/states.csv`](data/states.csv) (name,
 two-letter code, main language, and whether a new run starts with it). The engine, the persona builder, the persona download script and the
 tests all read that file. To add a state, add its row there and its published figures to
 `data/state_facts.csv`; a test fails if a listed state is missing any of the figures it needs. The
@@ -269,7 +384,7 @@ python -m unittest discover -s tests
 ## The website
 
 `site/` is a static website (no build step) that presents the product to brands and agencies
-(under the working name Bellwether), with the sourced figures and the cost estimate. Its numbers are read from
+with the sourced figures and the cost estimate. Its numbers are read from
 `site/data/`, which `python scripts/site_data.py` rebuilds from `data/state_facts.csv` and the
 engine; a test fails if they drift. The social preview image `site/og.png` is drawn from the same data by
 `python scripts/og_image.py` (needs Playwright). The logo and every icon are drawn from one definition by
@@ -289,4 +404,4 @@ Built on [OASIS](https://github.com/camel-ai/oasis) by CAMEL-AI
 ([paper](https://arxiv.org/abs/2411.11581)). The idea of rehearsing public reaction with agents
 was shown by [MiroFish](https://github.com/666ghj/MiroFish); no MiroFish code is used.
 
-The name "chowk" (a town square) has not been checked for trademarks.
+**Name.** Bellwether Research is the name of this open-source project. It has not been checked for trademarks, and it is not a registered company. The Python package and the command are still called `chowk` (a town square), which is why `python -m chowk` appears above.
