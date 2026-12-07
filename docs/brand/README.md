@@ -26,9 +26,10 @@ orb or network graphic, so it can be recognised on its own.
 
 ## 3. Concept
 
-The first letter of the name is drawn by hand. It is a lower-case **m** made of two arches, two voices, and the
-second arch stands taller than the first: the reaction that rises. The wordmark and the app icon use the same
-two arches, so the name and the symbol are one shape.
+The name is set plain, in one weight, the same way "research" is. The only touch is on the first letter: the
+second arch of the **m** is in the accent colour. The symbol is the same idea drawn large: two arches, two
+voices, the second one taller and in colour, the reaction that rises. So the wordmark carries one small piece of
+the symbol, and nothing else in it is decorated.
 
 Earlier directions that were tried and dropped: a crowd of dots (it copied the website), a ram with a bell,
 a flock of birds, a capital M with a mint V, an equalizer of bars, and two arches that overlap (it read as "rn" at
@@ -40,7 +41,7 @@ Paul Rand's seven questions, scored by the author. Passing needs at most one mis
 
 | Question | Result |
 |---|---|
-| Distinctive | Pass. The rising second arch and the hand-drawn m are specific to this name |
+| Distinctive | Pass. The two-arch m, with its second arch in colour, is specific to this name |
 | Visible | Pass. High contrast, one idea |
 | Adaptable | Pass. Works at 16 px and on a large wall, in colour, black or white |
 | Memorable | Pass. One shape, described in one sentence |
@@ -81,8 +82,8 @@ No CMYK or Pantone values are defined; match by eye from the hex values if you p
 
 ## 7. Type
 
-The wordmark is set in **Sora** (SemiBold for "mentat", Regular for "research"), lower case, with the first m
-redrawn. Sora is under the SIL Open Font Licence (`scripts/fonts/SORA-OFL.txt`). The website uses Roboto for text
+The wordmark is set in **Sora Regular**, lower case, for both words ("mentat" in ink, "research" in slate).
+Only the second arch of the m takes the accent colour. Sora is under the SIL Open Font Licence (`scripts/fonts/SORA-OFL.txt`). The website uses Roboto for text
 and Libre Baskerville for key figures; those are separate from the logo.
 
 ## 8. Rules

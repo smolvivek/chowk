@@ -49,27 +49,23 @@ def outlined(text, font_path, size, x=0.0, y=0.0, tracking=0.0):
 
 
 def wordmark(ink, left, right, muted, with_research=True):
-    """'mentat research' in Sora. The first m is drawn by hand: the same two arches as the mark,
-    the second one taller, so the name and the symbol are the same shape."""
+    """'mentat research' set plain in Sora Regular, one weight for both words. One touch: the second
+    arch of the m is drawn in the accent colour, the same two-arch split as the symbol."""
     fonts = pathlib.Path(__file__).resolve().parent / "fonts"
     tmp = SITE.parent / "scripts" / "__r"
     tmp.mkdir(exist_ok=True)
-    for name in ("sora-600", "sora-400"):
-        t = TTFont(fonts / f"{name}.woff2"); t.flavor = None; t.save(tmp / f"{name}.ttf")
+    t = TTFont(fonts / "sora-400.woff2"); t.flavor = None; t.save(tmp / "sora-400.ttf")
     size, base = 100.0, 78.0                    # font size and baseline inside a 100 high box
-    k = size / 1000
-    stem, r = 130 * k, 174.75 * k                # stem width, arch radius
-    x0 = 79 * k + stem / 2                       # centre line of the first leg
-    xm = x0 + 2 * r
-    top_l, top_r = 495 * k, 696 * k              # outer tops above the baseline
-    arch = lambda x, top: f"M{x:.2f} {base}V{base - top + stem / 2 + r:.2f}a{r:.2f} {r:.2f} 0 0 1 {2 * r:.2f} 0V{base}"
-    p1, x1 = outlined("entat", tmp / "sora-600.ttf", size, 978 * k + 3.2, base, 0)
-    parts = (f'<path d="{arch(x0, top_l)}" fill="none" stroke="{left}" stroke-width="{stem:.2f}"/>'
-             f'<path d="{arch(xm, top_r)}" fill="none" stroke="{right}" stroke-width="{stem:.2f}"/>'
-             f'<path fill="{ink}" d="{p1}"/>')
-    end = x1 - 6 * k * 5
+    font = tmp / "sora-400.ttf"
+    m, xm = outlined("m", font, size, 0, base)
+    rest, x1 = outlined("entat", font, size, xm, base)
+    split = 488 * size / 1000                   # middle of the m's centre stem: everything right of it is the second arch
+    parts = (f'<defs><clipPath id="mt-arch"><rect x="{split:.1f}" y="0" width="{xm:.1f}" height="100"/></clipPath></defs>'
+             f'<path fill="{ink}" d="{m}"/><path fill="{right}" d="{m}" clip-path="url(#mt-arch)"/>'
+             f'<path fill="{ink}" d="{rest}"/>')
+    end = x1
     if with_research:
-        p2, x2 = outlined("research", tmp / "sora-400.ttf", size, x1 + 0.3 * size, base, 0)
+        p2, x2 = outlined("research", font, size, x1 + 0.3 * size, base)
         parts += f'<path fill="{muted}" d="{p2}"/>'
         end = x2
     for f in tmp.iterdir():
@@ -80,7 +76,7 @@ def wordmark(ink, left, right, muted, with_research=True):
 
 def lockup(ink, left, right, muted, with_research=True):
     end, parts = wordmark(ink, left, right, muted, with_research)
-    x_min, y_min, h = 7.9, 7.0, 74.0
+    x_min, y_min, h = 8.4, 7.0, 74.0
     w = end + 0.5 - x_min
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x_min} {y_min} {w:.1f} {h}" width="{w * 0.9:.0f}" height="{h * 0.9:.0f}" role="img" aria-label="Mentat Research">'
             f'{parts}</svg>')
