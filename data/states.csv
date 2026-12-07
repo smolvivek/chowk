@@ -1,4 +1,35 @@
-state,code,main_language
-Tamil Nadu,tn,Tamil
-Maharashtra,mh,Marathi
-Uttar Pradesh,up,Hindi
+state,code,main_language,default
+Tamil Nadu,tn,Tamil,yes
+Maharashtra,mh,Marathi,yes
+Uttar Pradesh,up,Hindi,yes
+Andaman and Nicobar Islands,an,Hindi,
+Andhra Pradesh,ap,Telugu,
+Arunachal Pradesh,ar,Hindi,
+Assam,as,Assamese,
+Bihar,br,Hindi,
+Chhattisgarh,cg,Hindi,
+Dadra and Nagar Haveli and Daman and Diu,dd,Gujarati,
+Delhi,dl,Hindi,
+Goa,ga,Konkani,
+Gujarat,gj,Gujarati,
+Haryana,hr,Hindi,
+Himachal Pradesh,hp,Hindi,
+Jammu and Kashmir,jk,Kashmiri,
+Jharkhand,jh,Hindi,
+Karnataka,ka,Kannada,
+Kerala,kl,Malayalam,
+Ladakh,la,Ladakhi,
+Lakshadweep,ld,Malayalam,
+Madhya Pradesh,mp,Hindi,
+Meghalaya,ml,English,
+Mizoram,mz,Mizo,
+Nagaland,nl,English,
+Odisha,od,Odia,
+Puducherry,py,Tamil,
+Punjab,pb,Punjabi,
+Rajasthan,rj,Hindi,
+Sikkim,sk,Nepali,
+Telangana,ts,Telugu,
+Tripura,tr,Bengali,
+Uttarakhand,uk,Hindi,
+West Bengal,wb,Bengali,

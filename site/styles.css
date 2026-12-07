@@ -339,7 +339,7 @@ html.js .gap.in .gap-grp:nth-of-type(2) { transition-delay: .1s; } html.js .gap.
 .conn { margin-top: clamp(48px, 6vw, 80px); padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--line); }
 .conn h3 { font-size: 28px; line-height: 32px; font-weight: 300; letter-spacing: -.02em; }
 .conn-list { margin-top: 22px; display: grid; gap: 4px; max-width: 880px; }
-.conn-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) 96px; gap: 12px; align-items: center; min-height: 48px; border-radius: 8px; outline-offset: 2px; }
+.conn-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) 110px; gap: 12px; align-items: center; min-height: 40px; border-radius: 8px; outline-offset: 2px; }
 .conn-row:hover, .conn-row:focus-visible { background: var(--band); }
 .conn-row .nm { font-size: 14px; color: var(--ink-2); padding-left: 6px; }
 .conn-bar { height: 18px; }
@@ -413,3 +413,30 @@ html.js .scene .prog { transform-origin: left; }
 .decisions-grid .decisions-copy h2 { margin-bottom: 4px; }
 @media (max-width: 960px) { .decisions-grid { grid-template-columns: minmax(0, 1fr); } .decisions .wrap { padding-block: 64px; } }
 @media (max-width: 640px) { .scene .tx { font-size: 15.5px; } .scene .tx.b { font-size: 16px; } .panel { padding: 14px 12px 10px; } }
+
+.conn-row[hidden] { display: none; }
+.conn .more { margin-top: 12px; padding: 9px 18px; border-radius: 25px; border: 1px solid #b5b5b5; background: transparent; color: var(--ink-2); font: 300 14px/1.2 var(--text); cursor: pointer; }
+.conn .more:hover { border-color: var(--ink-2); }
+@media (pointer: coarse) { .conn .more { min-height: 44px; } }
+
+/* all-India tile map */
+.india { margin-bottom: clamp(44px, 6vw, 72px); }
+.india h3 { font-size: 28px; line-height: 32px; font-weight: 300; letter-spacing: -.02em; }
+.india .chips { margin-top: 20px; }
+.india-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 18px 0 14px; }
+.india-key { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.india-key span { padding: 0 6px; }
+.india-key i { width: 28px; height: 14px; border-radius: 3px; display: inline-block; outline: 1px solid rgba(0, 0, 0, .12); outline-offset: -1px; }
+.tiles { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 4px; max-width: 760px; }
+.tile { aspect-ratio: 1; border-radius: 6px; border: 0; padding: 0; display: grid; place-content: center; text-align: center; gap: 1px; outline: 1px solid rgba(0, 0, 0, .1); outline-offset: -1px; cursor: default; font-family: var(--text); transition: transform .12s ease; }
+.tile:hover, .tile:focus-visible { transform: scale(1.06); position: relative; z-index: 1; outline: 2px solid var(--ink); outline-offset: 0; }
+.tile .tc { font: 400 10px/1 var(--text); opacity: .85; letter-spacing: .02em; }
+.tile .tv { font: 400 15px/1 var(--text); font-variant-numeric: tabular-nums; }
+.tile.off { background: transparent; color: var(--ink-2); cursor: default; outline: 1px dashed #b5b5b5; }
+.tile.off:hover, .tile.off:focus-visible { transform: none; outline: 1px dashed var(--ink-2); }
+.india-read { margin-top: 14px; min-height: 3em; max-width: 62ch; font-size: 15.5px; line-height: 1.5; color: var(--ink-2); }
+@media (max-width: 640px) { .india h3 { font-size: 24px; line-height: 28px; } .tiles { gap: 3px; } .tile .tc { font-size: 8.5px; } .tile .tv { font-size: 11px; } .tile { border-radius: 4px; } .india-key i { width: 20px; } }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+.tile.off .tc { opacity: 1; }
+.tile .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tile { position: relative; }

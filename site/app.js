@@ -223,7 +223,7 @@
       body.appendChild(el("tr", {}, [
         el("td", { text: r.region }), el("td", { text: m ? m.label : r.measure }),
         el("td", { text: AREAS[r.area] || r.area }),
-        el("td", { "class": "n", text: m ? fmt(m.unit, r.value) : String(r.value) }),
+        el("td", { "class": "n", text: (m ? fmt(m.unit, r.value) : String(r.value)) + (r.caution ? " (small sample)" : "") }),
         el("td", { text: r.period }),
         el("td", {}, [el("a", { href: r.source_url, text: sourceName(r.source_url) })])
       ]));
@@ -375,35 +375,132 @@
     var list = rows.filter(function (r) { return r.measure === "wireless_connections"; }).sort(function (a, b) { return b.value - a.value; });
     if (!list.length) return;
     var max = list[0].value, total = list.reduce(function (n, r) { return n + r.value; }, 0);
-    var up = list.filter(function (r) { return r.region.indexOf("UP ") === 0; }).reduce(function (n, r) { return n + r.value; }, 0);
-    var mh = list.filter(function (r) { return r.region === "Maharashtra circle"; })[0], tn = list.filter(function (r) { return r.region === "Tamil Nadu circle"; })[0];
+    function find(n) { return list.filter(function (r) { return r.region === n; })[0]; }
+    var up = (find("UP East circle") || { value: 0 }).value + (find("UP West circle") || { value: 0 }).value, mh = find("Maharashtra circle");
     function mil(v) { return (v / 1e6).toFixed(1); }
     var lead = $("#conn-lead"); lead.replaceChildren();
-    if (mh && tn && up) {
-      lead.appendChild(document.createTextNode("Uttar Pradesh is served by two circles, East and West, which together hold "));
-      lead.appendChild(el("b", { text: mil(up) + " million" }));
-      lead.appendChild(document.createTextNode(" connections, against " + mil(mh.value) + " million in the Maharashtra circle and " + mil(tn.value) + " million in the Tamil Nadu circle. Circles are telecom areas, not states."));
-    }
-    list.forEach(function (r) {
-      var name = r.region.replace(" circle", "").replace("Maharashtra", "Maharashtra*"), pct = r.value / max * 100, share = Math.round(r.value / total * 100);
+    lead.appendChild(document.createTextNode("India has "));
+    lead.appendChild(el("b", { text: NF_US.format(Math.round(total / 1e5) / 10) + " million" }));
+    lead.appendChild(document.createTextNode(" wireless connections across " + list.length + " telecom circles."));
+    if (up && mh) lead.appendChild(document.createTextNode(" Uttar Pradesh's East and West circles hold " + mil(up) + " million between them. The Maharashtra circle holds " + mil(mh.value) + " million and leaves out Mumbai, which is a circle of its own."));
+    var shown = 8, rowsEl = [];
+    list.forEach(function (r, k) {
+      var name = r.region.replace(" circle", ""), pct = r.value / max * 100, share = r.value / total * 100;
       var row = el("div", { "class": "conn-row", role: "listitem", tabindex: "0",
-        "aria-label": name.replace("*", " circle") + ": " + mil(r.value) + " million wireless connections, " + share + " percent of the four circles shown." });
+        "aria-label": name + " circle: " + mil(r.value) + " million wireless connections, " + share.toFixed(1) + " percent of India." });
       row.appendChild(el("span", { "class": "nm", text: name }));
       var bar = el("div", { "class": "conn-bar", "aria-hidden": "true" });
       var fill = el("i", {}); fill.style.width = pct + "%"; bar.appendChild(fill);
       row.appendChild(bar);
       var v = el("span", { "class": "cv", text: mil(r.value) + " M" });
-      v.appendChild(el("small", { text: share + "% of four" }));
+      v.appendChild(el("small", { text: share.toFixed(1) + "% of India" }));
       row.appendChild(v);
-      body.appendChild(row);
+      if (k >= shown) row.hidden = true;
+      rowsEl.push(row); body.appendChild(row);
     });
+    var more = $("#conn-more");
+    if (list.length > shown) {
+      more.hidden = false; more.textContent = "Show all " + list.length + " circles";
+      more.addEventListener("click", function () {
+        var open = more.getAttribute("aria-expanded") !== "true";
+        rowsEl.forEach(function (r, k) { if (k >= shown) r.hidden = !open; });
+        more.setAttribute("aria-expanded", open ? "true" : "false");
+        more.textContent = open ? "Show fewer" : "Show all " + list.length + " circles";
+      });
+    }
     $("#conn-src").replaceChildren(
-      document.createTextNode("Wireless connections, " + monthName(list[0].period) + ". Connections, not people: one person can hold more than one. *The Maharashtra circle covers the state and Goa but not Mumbai, which has its own circle; the Tamil Nadu circle includes Chennai. Source: "),
+      document.createTextNode("Wireless connections, " + monthName(list[0].period) + ". Connections, not people: one person can hold more than one. Circles are telecom areas, not states: Mumbai, Delhi and Kolkata are circles of their own, the Tamil Nadu circle includes Chennai and the Maharashtra circle also covers Goa. Source: "),
       el("a", { href: list[0].source_url, rel: "noopener", target: "_blank", text: "TRAI subscription release" }),
-      document.createTextNode(". Bars start at zero."));
+      document.createTextNode(", Annexure II. The 22 circles add up to the all-India total in the release. Bars start at zero."));
     var box = $("#conn");
     if (reduced || !("IntersectionObserver" in window)) box.classList.add("in");
     else new IntersectionObserver(function (es, io) { if (es[0].isIntersecting) { box.classList.add("in"); io.disconnect(); } }, { threshold: 0.2 }).observe(box);
+  }
+
+  /* ---------------------------------------------------------------- all-India tile map */
+  /* A tile grid, one square per state or union territory. It places states roughly where they are
+     without drawing India's borders. [name, column, row, code, reason it has no figures] */
+  var GRID = [
+    ["Jammu and Kashmir",2,0,"JK"],["Ladakh",3,0,"LA"],["Punjab",2,1,"PB"],["Himachal Pradesh",3,1,"HP"],["Uttarakhand",4,1,"UK"],
+    ["Chandigarh",1,2,"CH","NFHS-6 suppresses its rural men's internet figure (too few cases), so Awam does not list it."],
+    ["Haryana",2,2,"HR"],["Delhi",3,2,"DL"],["Uttar Pradesh",4,2,"UP"],["Bihar",5,2,"BR"],["Sikkim",6,2,"SK"],["Arunachal Pradesh",8,2,"AR"],
+    ["Rajasthan",2,3,"RJ"],["Madhya Pradesh",3,3,"MP"],["Chhattisgarh",4,3,"CG"],["Jharkhand",5,3,"JH"],["West Bengal",6,3,"WB"],["Assam",7,3,"AS"],["Nagaland",8,3,"NL"],
+    ["Gujarat",1,4,"GJ"],["Dadra and Nagar Haveli and Daman and Diu",2,4,"DD"],["Maharashtra",3,4,"MH"],["Telangana",4,4,"TS"],["Odisha",5,4,"OD"],["Meghalaya",7,4,"ML"],
+    ["Manipur",8,4,"MN","The NFHS-6 fact sheets in this release have no Manipur sheet, so Awam does not list it."],
+    ["Goa",3,5,"GA"],["Andhra Pradesh",4,5,"AP"],["Tripura",7,5,"TR"],["Mizoram",8,5,"MZ"],
+    ["Karnataka",3,6,"KA"],["Puducherry",5,6,"PY"],["Lakshadweep",2,7,"LD"],["Kerala",3,7,"KL"],["Tamil Nadu",4,7,"TN"],["Andaman and Nicobar Islands",7,7,"AN"]
+  ];
+  var MAP_MEASURES = [
+    { id: "women_with_mobile_they_use", label: "Women with a mobile phone they use themselves", unit: "pct" },
+    { id: "women_ever_used_internet", label: "Women who have ever used the internet", unit: "pct" },
+    { id: "men_ever_used_internet", label: "Men who have ever used the internet", unit: "pct" },
+    { id: "women_10plus_years_schooling", label: "Women with 10 or more years of schooling", unit: "pct" },
+    { id: "monthly_per_capita_consumption_without_imputation", label: "Spending per person per month", unit: "inr" },
+    { id: "urban_population_share", label: "Share of people living in towns and cities (Census 2011)", unit: "pct", single: true }
+  ];
+  /* five equal-width steps of one hue; the middle of the lightness range is skipped so the figure on each tile always reads */
+  var STEP_L = [0.95, 0.86, 0.76, 0.45, 0.33];
+  function stepColor(i) { return "oklch(" + STEP_L[i] + " " + (0.03 + i * 0.022).toFixed(3) + " 190)"; }
+  function indiaMap(rows) {
+    var host = $("#tiles"); if (!host) return;
+    var idx = {}; rows.forEach(function (r) { idx[r.region + "|" + r.measure + "|" + r.area] = r; });
+    var m = MAP_MEASURES[0], grp = "urban", tiles = [];
+    var covered = GRID.filter(function (g) { return !g[4]; }).length;
+    $("#india-lead").textContent = "Figures for " + covered + " of India's " + GRID.length + " states and union territories, from NFHS-6, HCES and Census 2011. Two are left out and shown with a dashed edge, with the reason on hover.";
+    host.style.setProperty("--cols", 9);
+    GRID.forEach(function (g) {
+      var b = el("button", { "class": "tile" + (g[4] ? " off" : ""), type: "button" });
+      if (g[4]) b.setAttribute("aria-disabled", "true");
+      b.style.gridColumn = g[1] + 1; b.style.gridRow = g[2] + 1;
+      b.appendChild(el("span", { "class": "tc", text: g[3] })); b.appendChild(el("span", { "class": "tv", text: g[4] ? "–" : "" })); b.appendChild(el("span", { "class": "sr", text: g[4] ? ". " + g[0] + ": no figures. " + g[4] : "" }));
+      var rec = { g: g, node: b };
+      
+      b.addEventListener("mouseenter", function () { read(rec); }); b.addEventListener("focus", function () { read(rec); });
+      tiles.push(rec); host.appendChild(b);
+    });
+    function val(name, area) { var r = idx[name + "|" + m.id + "|" + area]; return r ? r : null; }
+    function fmtv(v) { return m.unit === "inr" ? "Rs " + inr(v) : v.toFixed(1) + "%"; }
+    function read(rec) {
+      var g = rec.g, out = $("#india-read");
+      if (g[4]) { out.textContent = g[0] + ": " + g[4]; return; }
+      var parts = [];
+      if (m.single) { var s = val(g[0], "urban"); parts.push(s ? fmtv(s.value) + " live in towns and cities" : "no figure"); }
+      else [["urban", "Town or city"], ["rural", "Village"], ["total", "Whole state"]].forEach(function (a) { var r = val(g[0], a[0]); if (r) parts.push(a[1] + " " + fmtv(r.value) + (r.caution ? " (small sample)" : "")); });
+      out.textContent = g[0] + ": " + m.label.toLowerCase() + ". " + parts.join(", ") + ".";
+    }
+    function paint() {
+      var area = m.single ? "urban" : grp, vals = [];
+      tiles.forEach(function (t) { if (t.g[4]) return; var r = val(t.g[0], area); t.v = r ? r.value : null; t.caution = r && r.caution; if (r) vals.push(r.value); });
+      var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), w = (hi - lo) / 5 || 1;
+      tiles.forEach(function (t) {
+        if (t.g[4]) return;
+        var i = t.v == null ? null : Math.min(4, Math.floor((t.v - lo) / w));
+        t.node.style.background = i == null ? "transparent" : stepColor(i);
+        t.node.style.color = i == null ? "var(--muted)" : (i < 3 ? "#202020" : "#ffffff");
+        $(".tv", t.node).textContent = t.v == null ? "–" : (m.unit === "inr" ? (t.v / 1000).toFixed(1) + "k" : Math.round(t.v));
+        $(".sr", t.node).textContent = ". " + t.g[0] + ", " + m.label.toLowerCase() + ": " + (t.v == null ? "no figure" : fmtv(t.v) + (t.caution ? ", small sample" : ""));
+      });
+      var key = $("#india-key"); key.replaceChildren();
+      key.appendChild(el("span", { text: m.unit === "inr" ? "Rs " + inr(lo) : lo.toFixed(0) + "%" }));
+      for (var k = 0; k < 5; k++) { var sw = el("i", {}); sw.style.background = stepColor(k); key.appendChild(sw); }
+      key.appendChild(el("span", { text: m.unit === "inr" ? "Rs " + inr(hi) : hi.toFixed(0) + "%" }));
+      $("#india-seg").hidden = !!m.single;
+      var tb = $$("#india-seg button"); tb.forEach(function (b) { var dis = m.id.indexOf("consumption") > -1 && b.getAttribute("data-g") === "total"; b.disabled = dis; });
+      var sources = {}; rows.forEach(function (r) { if (r.measure === m.id) sources[r.source_url] = 1; });
+      var u = Object.keys(sources)[0];
+      $("#india-src").replaceChildren(document.createTextNode((m.single ? "Census 2011, " : "2023-24, ") + (m.unit === "inr" ? "rupees per person per month, shown in thousands. " : "percent. ") + "Equal-width steps from the lowest to the highest state shown. Tiles are placed roughly where states are; they are not a map of borders. Source: "), el("a", { href: u, target: "_blank", rel: "noopener", text: sourceName(u) }), document.createTextNode(". Small-sample figures are marked on hover."));
+    }
+    var chips = $("#india-chips");
+    MAP_MEASURES.forEach(function (x, k) {
+      var b = el("button", { type: "button", "aria-pressed": k === 0 ? "true" : "false", text: x.label.replace(" (Census 2011)", "") });
+      b.addEventListener("click", function () {
+        m = x; if (m.id.indexOf("consumption") > -1 && grp === "total") { grp = "urban"; $$("#india-seg button").forEach(function (q) { q.setAttribute("aria-pressed", q.getAttribute("data-g") === "urban" ? "true" : "false"); }); }
+        $$("button", chips).forEach(function (q) { q.setAttribute("aria-pressed", q === b ? "true" : "false"); }); paint();
+      });
+      chips.appendChild(b);
+    });
+    $$("#india-seg button").forEach(function (b) { b.addEventListener("click", function () { if (b.disabled) return; grp = b.getAttribute("data-g"); $$("#india-seg button").forEach(function (q) { q.setAttribute("aria-pressed", q === b ? "true" : "false"); }); paint(); }); });
+    paint();
   }
 
   /* ---------------------------------------------------------------- plaza */
@@ -633,5 +730,5 @@
     var tz; window.addEventListener("resize", function () { clearTimeout(tz); tz = setTimeout(function () { timing(s); }, 150); });
   }).catch(function () {});
   get("data/estimates.json").then(cost).catch(function () {});
-  get("data/facts.json").then(function (rows) { renderAudiences(rows); gapChart(rows); connChart(rows); plaza(rows); }).catch(function () {});
+  get("data/facts.json").then(function (rows) { renderAudiences(rows); gapChart(rows); connChart(rows); indiaMap(rows); plaza(rows); }).catch(function () {});
 })();

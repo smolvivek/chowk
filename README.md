@@ -184,10 +184,26 @@ sources in [`data/sources.csv`](data/sources.csv).
 ### Adding a state
 
 The states Awam can simulate are listed once, in [`data/states.csv`](data/states.csv) (name,
-two-letter code, main language). The engine, the persona builder, the persona download script and the
+two-letter code, main language, and whether a new run starts with it). The engine, the persona builder, the persona download script and the
 tests all read that file. To add a state, add its row there and its published figures to
 `data/state_facts.csv`; a test fails if a listed state is missing any of the figures it needs. The
-website's crowd pictures still show three states and will need a layout change before more are shown.
+website's all-India tile map reads the same figures.
+
+**Coverage today: 34 of 36 states and union territories.** New runs start with Tamil Nadu,
+Maharashtra and Uttar Pradesh; any of the 34 can be chosen. Two are not listed, on purpose:
+Manipur (the NFHS-6 fact-sheet PDF has no Manipur sheet) and Chandigarh (NFHS-6 suppresses its rural
+men's internet figure, and a missing figure is an error here, never a guess). Delhi, Lakshadweep and
+some small territories carry a few figures NFHS-6 marks as based on very few cases; those rows are
+flagged `small sample` in the `caution` column.
+
+**How the 31 added states were sourced.** NFHS-6 and HCES figures were read from the source PDFs
+(4 printed pages per state in the NFHS-6 file, alphabetical), then read a second time
+independently and compared; the one disagreement (Rajasthan's mobile-phone row) was settled against
+the printed page. The 36 figures for the original three states matched what was already here, every
+published total lies between its urban and rural figure (a test enforces this), and the 22 TRAI
+circles add up to the all-India total in the release. These were read by a language model from the
+PDFs, not typed from a spreadsheet, so a spot-check against the sources is still worthwhile.
+Main languages for the added states are our assumption, tagged as such on every persona.
 
 ### What is assumed
 

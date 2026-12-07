@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Awam: rehearse India's response before you book the media</title>
-<meta name="description" content="Awam simulates audiences in Tamil Nadu, Maharashtra and Uttar Pradesh so brand, agency and comms teams can pressure-test a campaign before it goes public.">
+<meta name="description" content="Awam simulates audiences in 34 Indian states and union territories so brand, agency and comms teams can pressure-test a campaign before it goes public.">
 <link rel="canonical" href="https://awam-umber.vercel.app/">
 <meta property="og:site_name" content="Awam">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://awam-umber.vercel.app/">
 <meta property="og:title" content="Awam: rehearse India's response before you book the media">
-<meta property="og:description" content="Simulated audiences in Tamil Nadu, Maharashtra and Uttar Pradesh, built on public survey data, for brand, agency and communications teams.">
+<meta property="og:description" content="Simulated audiences across 34 Indian states and union territories, built on public survey data, for brand, agency and communications teams.">
 <meta property="og:image" content="https://awam-umber.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Awam logo beside a field of dots, each standing for a simulated account, with the line: rehearse India's response before you book the media.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Awam: rehearse India's response before you book the media">
-<meta name="twitter:description" content="Simulated audiences in Tamil Nadu, Maharashtra and Uttar Pradesh, built on public survey data.">
+<meta name="twitter:description" content="Simulated audiences across 34 Indian states and union territories, built on public survey data.">
 <meta name="twitter:image" content="https://awam-umber.vercel.app/og.png">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -64,7 +64,7 @@
   <div class="wrap">
     <div class="hero-copy">
       <h1><span class="ln"><span>Rehearse India's</span></span><span class="ln"><span>response before you</span></span><span class="ln"><span>book the media</span></span></h1>
-      <p class="hero-lead">Awam simulates audiences in Tamil Nadu, Maharashtra and Uttar Pradesh, so brand, agency and communications teams can pressure-test a campaign, a claim or a crisis response before it goes public.</p>
+      <p class="hero-lead">Awam simulates audiences in 34 Indian states and union territories, so brand, agency and communications teams can pressure-test a campaign, a claim or a crisis response before it goes public.</p>
       <div class="actions">
         <a class="pill solid" href="#pilot">Request a pilot</a>
         <a class="pill line-light" href="#platform">See how it works</a>
@@ -107,7 +107,7 @@
     </div>
     <div class="why-rows">
       <div class="why-row reveal">
-        <div class="why-text"><h3>Find the objection before the public does</h3><p>A simulated crowd from three states reads your ad, shares it, jokes about it or argues with it. See which claims draw doubt and which regions push back.</p></div>
+        <div class="why-text"><h3>Find the objection before the public does</h3><p>A simulated crowd from the states you choose reads your ad, shares it, jokes about it or argues with it. See which claims draw doubt and which regions push back.</p></div>
         <figure class="panel"><svg data-scene="why1" role="img" aria-label="Illustration. Each dot stands for a simulated account." preserveAspectRatio="xMidYMid meet"></svg><figcaption>Illustration. Each dot stands for a simulated account.</figcaption></figure>
       </div>
       <div class="why-row reveal">
@@ -156,7 +156,7 @@
         <div class="step-panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
           <div class="step-copy">
           <h3>Regional audiences</h3>
-          <p>Up to 100,000 simulated accounts across Tamil Nadu, Maharashtra and Uttar Pradesh. Each carries a fact sheet drawn from NFHS-6, HCES, TRAI and Census figures, with the source attached. Scripted accounts, such as a meme page, a reporter, a nitpicker and a rival's fan, stir the feed.</p>
+          <p>Up to 100,000 simulated accounts across 34 states and union territories, starting with Tamil Nadu, Maharashtra and Uttar Pradesh. Each carries a fact sheet drawn from NFHS-6, HCES, TRAI and Census figures, with the source attached. Scripted accounts, such as a meme page, a reporter, a nitpicker and a rival's fan, stir the feed.</p>
           <div class="out"><b>What you get</b><p>A crowd you can inspect, down to the facts behind each account.</p></div></div>
           <figure class="panel step-art"><svg data-scene="st3" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet"></svg><figcaption>Illustration</figcaption></figure>
         </div>
@@ -251,7 +251,7 @@
     </div>
     <div class="stats">
       <div class="stat"><b><span data-stat="facts">51</span> figures</b><span>published, each with its survey, year and link</span></div>
-      <div class="stat"><b>3 states</b><span>Tamil Nadu, Maharashtra and Uttar Pradesh</span></div>
+      <div class="stat"><b>34 states and UTs</b><span>with sourced figures, starting with Tamil Nadu, Maharashtra and Uttar Pradesh</span></div>
       <div class="stat"><b>100,000</b><span>simulated accounts in the largest crowd</span></div>
     </div>
   </div>
@@ -261,7 +261,23 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>Sourced from <span class="accent">public data</span></h2>
-      <p class="lede">Every simulated account carries facts from national surveys, with the source and year attached. Choose a measure to compare the three states.</p>
+      <p class="lede">Every simulated account carries facts from national surveys, with the source and year attached. Start with the map of all 34, then compare three states in detail.</p>
+    </div>
+    <div class="india" id="india">
+      <h3>All of India, state by state</h3>
+      <p class="gap-lead" id="india-lead"></p>
+      <div class="chips" id="india-chips" role="group" aria-label="Measure for the map"></div>
+      <div class="india-tools">
+        <div class="seg" id="india-seg" role="group" aria-label="Group">
+          <button type="button" aria-pressed="true" data-g="urban">Town or city</button>
+          <button type="button" aria-pressed="false" data-g="rural">Village</button>
+          <button type="button" aria-pressed="false" data-g="total">Whole state</button>
+        </div>
+        <div class="india-key" id="india-key" aria-hidden="true"></div>
+      </div>
+      <div class="tiles" id="tiles" role="group" aria-label="States and union territories"></div>
+      <p class="india-read" id="india-read" aria-live="polite">Hover or focus a state to read its figures.</p>
+      <p class="srcline" id="india-src"></p>
     </div>
     <div class="chips" id="measure-chips" role="group" aria-label="Measure"></div>
     <div class="measure">
@@ -287,9 +303,10 @@
       <div class="gap-tip" id="gap-tip" role="status" hidden></div>
     </div>
     <div class="conn" id="conn">
-      <h3>Where the phones are</h3>
+      <h3>Where the phones are, circle by circle</h3>
       <p class="gap-lead" id="conn-lead"></p>
       <div class="conn-list" id="conn-body" role="list" aria-label="Mobile connections by telecom circle"></div>
+      <button type="button" class="more" id="conn-more" aria-expanded="false" hidden>Show all circles</button>
       <p class="srcline" id="conn-src"></p>
     </div>
     <details class="all">

@@ -21,10 +21,12 @@ def _load_states(path=DATA / "states.csv"):
     return ([r["state"] for r in rows],
             {r["state"]: r["code"] for r in rows},
             # An assumption, not a data point: each persona is given the state's main language.
-            {r["state"]: r["main_language"] for r in rows})
+            {r["state"]: r["main_language"] for r in rows},
+            # The states a new run starts with. The rest can be chosen.
+            [r["state"] for r in rows if r.get("default") == "yes"])
 
 
-STATES, CODES, LANGUAGE = _load_states()
+STATES, CODES, LANGUAGE, DEFAULT_STATES = _load_states()
 
 CONFIDENCE = {"seen_myself", "several_people", "published_source"}
 

@@ -356,7 +356,7 @@ function viewNew() {
   return h("div", { class: "split" },
     h("div", {},
       h("h1", {}, "What happens after your ad goes out?"),
-      h("p", {}, "A rehearsal with a simulated crowd from three states. Watch who reacts, who stays silent and what crosses over. Then answer as the brand."),
+      h("p", {}, "A rehearsal with a simulated crowd from the states you pick. Watch who reacts, who stays silent and what crosses over. Then answer as the brand."),
       h("p", { class: "muted" }, "This is a learning tool. It does not score your ad and it does not forecast what real people will do."),
       h("div", { class: "card" }, h("h3", {}, "Voices"),
         b.demo ? h("div", {}, "Demo mode: no model is connected. Actions are dice rolls and text is placeholder. Add a model in the .env file (see README).")
@@ -366,10 +366,10 @@ function viewNew() {
       field("The ad, script or post", "campaign", h("textarea", { rows: 6, maxlength: 4000, placeholder: "Write it as people would see it. For a film, describe what happens and the lines." })),
       briefEditor(),
       h("label", {}, "States"),
-      h("div", { class: "row pills" }, S.meta.states.map((name) => {
+      h("div", { class: "row pills" }, (S.meta.available_states || S.meta.states).map((name) => {
         const box = h("input", { type: "checkbox", checked: S.form.states.includes(name) });
         box.addEventListener("change", () => {
-          S.form.states = S.meta.states.filter((s) => s === name ? box.checked : S.form.states.includes(s));
+          S.form.states = (S.meta.available_states || S.meta.states).filter((s) => s === name ? box.checked : S.form.states.includes(s));
           estimate();
         });
         return h("label", {}, box, name);

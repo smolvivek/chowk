@@ -1,9 +1,9 @@
 {
- "tests": 95,
- "facts": 51,
+ "tests": 98,
+ "facts": 534,
  "sources": 7,
- "python_lines": 2978,
- "commits": 17,
+ "python_lines": 2980,
+ "commits": 18,
  "timings_10k": [
   {
    "round": 1,

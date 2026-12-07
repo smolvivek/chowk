@@ -88,6 +88,23 @@ class DataTests(unittest.TestCase):
             have = {r["measure"] for r in facts if r["region"] == state}
             self.assertEqual([m for m in needed if m not in have], [], state)
 
+    def test_new_runs_still_start_with_the_original_three(self):
+        self.assertEqual(data.DEFAULT_STATES, ["Tamil Nadu", "Maharashtra", "Uttar Pradesh"])
+        self.assertEqual(list(engine.Config(campaign="x").states), data.DEFAULT_STATES)
+
+    def test_published_totals_sit_between_urban_and_rural(self):
+        # A transcription slip (a figure copied from the wrong state or row) usually breaks this.
+        facts = data.state_facts()
+        cells = {}
+        for r in facts:
+            if r["area"] in ("urban", "rural", "total") and r["unit"] == "percent" and r["measure"] != "urban_population_share":
+                cells.setdefault((r["region"], r["measure"]), {})[r["area"]] = float(r["value"])
+        self.assertGreater(len(cells), 100)
+        for key, v in cells.items():
+            self.assertEqual(set(v), {"urban", "rural", "total"}, key)
+            self.assertLessEqual(min(v["urban"], v["rural"]) - 0.05, v["total"], key)
+            self.assertGreaterEqual(max(v["urban"], v["rural"]) + 0.05, v["total"], key)
+
     def test_every_listed_state_can_build_people(self):
         for state in data.STATES:
             members = personas.build([state], 5, notes=[], nemotron={})
@@ -96,7 +113,7 @@ class DataTests(unittest.TestCase):
 
     def test_missing_figure_is_an_error(self):
         with self.assertRaises(KeyError):
-            data.fact(data.state_facts(), "Kerala", "women_ever_used_internet", "urban")
+            data.fact(data.state_facts(), "Manipur", "women_ever_used_internet", "urban")
 
     def test_shipped_community_notes_are_empty(self):
         self.assertEqual(data.community_notes(), ([], 0))
@@ -117,7 +134,7 @@ class PersonaTests(unittest.TestCase):
         self.assertEqual(sum(personas.apportion(33, {"a": 1, "b": 1, "c": 1}).values()), 33)
 
     def test_audience_shape_and_provenance(self):
-        members = personas.build(data.STATES, 33, notes=[], nemotron={})
+        members = personas.build(data.DEFAULT_STATES, 33, notes=[], nemotron={})
         self.assertEqual([m.agent_id for m in members], list(range(len(members))))
         self.assertEqual(sum(m.kind == "persona" for m in members), 99)
         self.assertEqual(sum(m.kind == "role" for m in members), 6)
@@ -138,8 +155,8 @@ class PersonaTests(unittest.TestCase):
         self.assertEqual(schooled, round(len(urban_women) * 0.552))
 
     def test_same_seed_same_audience(self):
-        a = [m.as_dict() for m in personas.build(data.STATES, 10, seed=3, notes=[], nemotron={})]
-        b = [m.as_dict() for m in personas.build(data.STATES, 10, seed=3, notes=[], nemotron={})]
+        a = [m.as_dict() for m in personas.build(data.DEFAULT_STATES, 10, seed=3, notes=[], nemotron={})]
+        b = [m.as_dict() for m in personas.build(data.DEFAULT_STATES, 10, seed=3, notes=[], nemotron={})]
         self.assertEqual(a, b)
 
     def test_dataset_rows_are_labelled_and_religion_is_dropped(self):
@@ -157,7 +174,7 @@ class PersonaTests(unittest.TestCase):
     def test_community_note_reaches_only_its_state(self):
         note = {"state": "Tamil Nadu", "topic": "food", "note": "A TEST NOTE",
                 "source_or_contributor": "tester", "date_added": "2026-12-06", "confidence": "seen_myself"}
-        members = personas.build(data.STATES, 3, notes=[note], nemotron={})
+        members = personas.build(data.DEFAULT_STATES, 3, notes=[note], nemotron={})
         for m in members:
             if m.kind == "persona":
                 self.assertEqual(m.get("note1") == "A TEST NOTE", m.state == "Tamil Nadu")
@@ -226,7 +243,7 @@ class RunTests(unittest.TestCase):
                         "paid_reach": 100, **config}
             made = Config.from_dict(settings)
             run = Run(made, backend, db(),
-                      members=personas.build(data.STATES, per_state, notes=[], nemotron={},
+                      members=personas.build(data.DEFAULT_STATES, per_state, notes=[], nemotron={},
                                              brief=made.brief))
             await run.setup()
             try:
@@ -249,6 +266,23 @@ class RunTests(unittest.TestCase):
             if post["kind"] != "brand":
                 self.assertIn("demo placeholder", post["text"])
         self.assertEqual((r["problems"]["invalid"], r["problems"]["error"]), (0, 0))
+
+    def test_a_demo_run_works_for_states_beyond_the_default_three(self):
+        states = ["Kerala", "West Bengal", "Delhi", "Lakshadweep", "Bihar", "Ladakh"]
+        async def main():
+            made = Config.from_dict({"campaign": "CAMPAIGN TEXT", "states": states, "crowd": 30, "batch": 1,
+                                     "paid_reach": 100})
+            self.assertEqual(list(made.states), states)
+            run = Run(made, llm.Demo(), db(), members=personas.build(states, 5, notes=[], nemotron={}))
+            await run.setup()
+            try:
+                await run.run_round()
+                return report.build(run)
+            finally:
+                await run.close()
+        r = asyncio.run(main())
+        self.assertTrue(r["demo"])
+        self.assertEqual({row["state"] for row in r["states"]}, set(states))
 
     def test_counts_add_up_and_invented_facts_are_dropped(self):
         async def body(run):
@@ -373,7 +407,7 @@ class RunTests(unittest.TestCase):
             self.assertLessEqual(len({a["handle"][:2] for a in accounts if "_user_" in a["handle"]}), 1)
         self.assertEqual(posts[0]["likes"], sum(e["action"] == "like" for e in events))
         order = [e["state"] for e in events if e["kind"] == "persona"]
-        self.assertNotEqual(order, sorted(order, key=data.STATES.index))   # applied shuffled
+        self.assertNotEqual(order, sorted(order, key=data.DEFAULT_STATES.index))   # applied shuffled
 
     def test_account_left_out_of_a_reply_is_counted(self):
         def answer(account, user):
@@ -520,7 +554,7 @@ class BriefTests(unittest.TestCase):
                    "claims": ["100% natural"], "risks": ["old fashioned casting"]}
         config = Config.from_dict({"campaign": "X", "crowd": 6, "brief": details})
         self.assertEqual(config.brief["competitors"], ["Mysore Gold"])
-        members = personas.build(data.STATES, 2, brief=config.brief)
+        members = personas.build(data.DEFAULT_STATES, 2, brief=config.brief)
         text = {m.handle: m.facts[0].value for m in members if m.kind == "role"}
         self.assertIn("Mysore Gold", text["rival_fan"])
         self.assertIn("100% natural", text["nitpicker"])
@@ -641,11 +675,11 @@ class GraphTests(unittest.TestCase):
         links = self.read(LINKS_REPLY)["links"]
         config = Config.from_dict({"campaign": "X", "crowd": 6, "brief": {**DETAILS, "links": links}})
         self.assertIn("Mysore Gold challenges the claim", brief.summary(config.brief))
-        members = personas.build(data.STATES, 2, brief=config.brief)
+        members = personas.build(data.DEFAULT_STATES, 2, brief=config.brief)
         text = {m.handle: m.facts[0].value for m in members if m.kind == "role"}
         self.assertIn("Mysore Gold challenges", text["rival_fan"])
         self.assertIn("makes the claim", text["nitpicker"])
-        self.assertNotIn("Tensions", personas.build(data.STATES, 2, brief=brief.clean(DETAILS))[-1].facts[0].value)
+        self.assertNotIn("Tensions", personas.build(data.DEFAULT_STATES, 2, brief=brief.clean(DETAILS))[-1].facts[0].value)
 
         async def body(run):
             return report.markdown(run)
@@ -905,7 +939,7 @@ class TwinTests(unittest.TestCase):
             runs = []
             for model in (first, second):
                 made = Config.from_dict({"campaign": "C", "crowd": per_state * 3, "batch": 1, "paid_reach": 100})
-                run = Run(made, model, db(), members=personas.build(data.STATES, per_state, notes=[], nemotron={}))
+                run = Run(made, model, db(), members=personas.build(data.DEFAULT_STATES, per_state, notes=[], nemotron={}))
                 await run.setup()
                 run.rng.random = lambda: 0.0
                 await run.run_round()

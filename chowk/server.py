@@ -110,7 +110,7 @@ class App:
     # ------------------------------------------------------------ operations
     async def meta(self):
         notes, skipped = data.community_notes()
-        return {"states": data.STATES, "backend": {
+        return {"states": data.DEFAULT_STATES, "available_states": data.STATES, "backend": {
                     "provider": self.backend.provider, "model": self.backend.model,
                     "demo": self.backend.is_demo, "per_minute": self.backend.per_minute},
                 "facts": data.state_facts(), "sources": data.sources(),
@@ -378,7 +378,7 @@ class App:
             members, sample = self.run.members, False
         else:
             if self._sample is None:
-                self._sample = personas.build(data.STATES, 33)
+                self._sample = personas.build(data.DEFAULT_STATES, 33)
             members, sample = self._sample, True
         rows = [m for m in members if m.kind != "brand" and (not state or m.state == state)]
         pages = max(1, -(-len(rows) // PAGE_SIZE))
