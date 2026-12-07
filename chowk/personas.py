@@ -3,7 +3,7 @@ import random
 import re
 from dataclasses import asdict, dataclass, field
 
-from . import data
+from . import data, graph
 
 # How a fact got onto a persona.
 PUBLISHED = "published figure"      # drawn in proportion to a published figure
@@ -218,6 +218,11 @@ def _state_personas(state, count, facts, rng, notes, nemotron):
     return people
 
 
+# The links each scripted role is closest to.
+TENSIONS = {"rival_fan": ("challenges", "exploits"), "nitpicker": ("undercuts", "challenges"),
+            "outrage": ("exploits", "undercuts")}
+
+
 def _role_text(key, text, brief):
     """Scripted accounts pick up names and claims the user confirmed from the brief."""
     if not brief:
@@ -225,9 +230,11 @@ def _role_text(key, text, brief):
     extra = {"rival_fan": ("competitors", "Rival brands named in the brief"),
              "nitpicker": ("claims", "Claims in the brief to check"),
              "outrage": ("risks", "Possible sore points from the brief")}.get(key)
-    if extra and brief.get(extra[0]):
-        return f"{text} {extra[1]}: {'; '.join(brief[extra[0]])}."
-    return text
+    if not extra or not brief.get(extra[0]):
+        return text
+    text = f"{text} {extra[1]}: {'; '.join(brief[extra[0]])}."
+    tensions = graph.sentences(brief, TENSIONS[key], 3)
+    return f"{text} Tensions in the brief: {' '.join(tensions)}" if tensions else text
 
 
 def build(states, per_state=33, seed=7, brand_name="Brand", roles=True,

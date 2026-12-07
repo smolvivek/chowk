@@ -27,6 +27,13 @@ argues. You answer as the brand, run another round and read a plain-English repo
   The model lists the category, audience, rival brands, claims and likely sore points, each
   with the exact words it relied on. Anything whose words are not in the brief is dropped, you
   edit the list, and the rival, fact-checker and outrage accounts use it.
+- **Map the tensions.** Once the lists are confirmed, the model links a rival to a claim it
+  disputes, a rival to a sore point it could use, and a sore point to a claim it weakens. Each
+  link needs words from the brief or it is dropped; you can remove any. The links go into the
+  model prompts and the rival, fact-checker and outrage accounts.
+- **Ask the report.** Ask a question about a finished run. The model sees the report's counts and
+  up to 40 written reactions picked for the question, and must cite them by number. Citations to
+  anything not shown are removed, and the cited reactions are listed under the answer.
 - **Interview anyone.** Open any simulated account and ask why it reacted. The answer is built
   only from that account's facts, what it did and the posts it saw, and is labelled simulated.
 - **Read the turning points.** The report calls out rounds where reactions or the negative
@@ -176,7 +183,7 @@ python -m unittest discover -s tests
 
 | Tested | Not tested yet |
 |---|---|
-| The automated tests, on Linux with Python 3.11 | Any real model (Sarvam, Claude, OpenAI, Ollama), so brief reading and interviews were only tried against a stand-in server |
+| The automated tests, on Linux with Python 3.11 | Any real model (Sarvam, Claude, OpenAI, Ollama), so brief reading, tension mapping, report questions and interviews were only tried against a stand-in server |
 | Screens in a headless Chromium browser, at desktop and phone width | The real persona dataset download |
 | Both model request formats, against a stand-in server | macOS and Windows |
 | Engine runs of up to 100,000 accounts, in demo mode | Whether any result matches real reactions |

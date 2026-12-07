@@ -7,6 +7,7 @@ things the brief never said.
 import json
 import re
 
+from . import graph
 from .llm import LLMError, parse_json
 
 MAX_BRIEF = 20000
@@ -81,6 +82,7 @@ def clean(raw):
         if not isinstance(items, list):
             raise ValueError(f"{key} must be a list")
         out[key] = [" ".join(str(i).split())[:limit] for i in items if str(i).strip()][:count]
+    out["links"] = graph.clean(raw.get("links"), out)
     return out if any(out.values()) else None
 
 
@@ -97,4 +99,5 @@ def summary(brief):
                        ("risks", "Possible sore points")):
         if brief[key]:
             lines.append(f"{label}: {'; '.join(brief[key])}.")
+    lines += graph.sentences(brief)
     return " ".join(lines)

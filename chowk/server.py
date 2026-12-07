@@ -7,7 +7,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import brief, data, personas, report
+from . import brief, data, graph, personas, report
 from .engine import MAX_CROWD, Config, Run, build_members, estimate
 from .llm import LLMError
 
@@ -106,6 +106,35 @@ class App:
     async def read_brief(self, body):
         """One model call that turns a pasted brief into a list the user then checks."""
         return await asyncio.to_thread(brief.read, body.get("text", ""), self.backend)
+
+    async def read_graph(self, body):
+        """One model call that finds links between the confirmed items, with words from the brief."""
+        return await asyncio.to_thread(graph.read, body.get("text", ""),
+                                       brief.clean(body.get("brief")), self.backend)
+
+    async def ask_report(self, body):
+        """A question about the finished rounds, answered from the run's own counts and posts."""
+        self._need_run()
+        question = " ".join(str(body.get("question") or "").split())
+        if not question:
+            raise ValueError("Write a question")
+        if len(question) > 500:
+            raise ValueError("Keep the question under 500 characters")
+        if self.backend.is_demo:
+            raise ValueError("Questions need a real model. Demo mode has no real text to read.")
+        if not self.run.round:
+            raise ValueError("Run at least one round first")
+        self._claim("Reading the run")
+        try:
+            system, user, shown = report.ask_prompt(self.run, question)
+            reply = await asyncio.to_thread(self.backend.complete, system, user, None, 600)
+            self.run.calls += 1
+            out = {**report.ask_finish(reply, shown), "question": question}
+            with open(self.folder / "questions.jsonl", "a", encoding="utf-8") as f:
+                f.write(json.dumps({k: out[k] for k in ("question", "answer")}, ensure_ascii=False) + "\n")
+        finally:
+            self._release()
+        return out
 
     async def ask(self, body):
         self._need_run()
@@ -261,7 +290,8 @@ class App:
 def make_handler(app):
     posts = {"/api/preview": app.preview, "/api/start": app.start, "/api/round": app.rounds,
              "/api/brand": app.brand, "/api/summary": app.summarise, "/api/stop": app.halt,
-             "/api/brief": app.read_brief, "/api/ask": app.ask}
+             "/api/brief": app.read_brief, "/api/ask": app.ask,
+             "/api/graph": app.read_graph, "/api/question": app.ask_report}
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "chowk"

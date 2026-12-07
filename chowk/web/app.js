@@ -124,12 +124,13 @@ function briefEditor() {
     const got = await api("/api/brief", { text: f.briefText });
     const values = (k) => got[k].map((x) => x.value);
     f.brief = { category: got.category ? got.category.value : "", audience: got.audience ? got.audience.value : "",
-                competitors: values("competitors"), claims: values("claims"), risks: values("risks") };
+                competitors: values("competitors"), claims: values("claims"), risks: values("risks"), links: [] };
     f.quotes = got;
     if (!f.brand_name && got.brand) f.brand_name = got.brand.value;
     if (got.dropped) S.error = `${got.dropped} item${got.dropped === 1 ? "" : "s"} the model listed could not be matched to the brief and ${got.dropped === 1 ? "was" : "were"} left out.`;
   }) }, "Read the brief");
-  const b = f.brief || (f.brief = { category: "", audience: "", competitors: [], claims: [], risks: [] });
+  const b = f.brief || (f.brief = { category: "", audience: "", competitors: [], claims: [], risks: [], links: [] });
+  b.links = b.links || [];
   const line = (label, key) => {
     const el = h("input", { "aria-label": label });
     el.value = b[key];
@@ -150,7 +151,78 @@ function briefEditor() {
     h("summary", {}, "Brief (optional)"),
     text, h("div", { class: "row" }, pick, read), note,
     line("Category", "category"), line("Aimed at", "audience"), LISTS.map(list), why,
+    relationships(b, f.briefText, demo),
     h("p", { class: "muted" }, "These lines go into every model call, and the rival, claims and sore-point accounts use them."));
+}
+
+// ------------------------------------------------- relationship map
+const KIND_WORDS = { challenges: "challenges", exploits: "could use against the brand", undercuts: "makes harder to believe" };
+const KIND_ENDS = { challenges: ["competitors", "claims"], exploits: ["competitors", "risks"], undercuts: ["risks", "claims"] };
+const SVG = "http://www.w3.org/2000/svg";
+
+function svg(tag, attrs, ...kids) {
+  const el = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  for (const kid of kids) if (kid != null) el.append(typeof kid === "string" ? document.createTextNode(kid) : kid);
+  return el;
+}
+
+const clip = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
+
+// A link only shows while both of its ends are still in the lists.
+const liveLinks = (b) => (b.links || []).filter((l) => {
+  const [from, to] = KIND_ENDS[l.kind] || [];
+  return from && b[from].map((x) => x.trim()).includes(l.a) && b[to].map((x) => x.trim()).includes(l.b);
+});
+
+function relationMap(b, links) {
+  const cols = [["competitors", "Rival brands"], ["claims", "Claims"], ["risks", "Sore points"]];
+  const items = cols.map(([key]) => b[key].map((x) => x.trim()).filter(Boolean));
+  const rows = Math.max(1, ...items.map((i) => i.length)), W = 470, boxW = 136, top = 34, step = 42;
+  const x = (c) => 10 + c * ((W - 20 - boxW) / 2), y = (i) => top + i * step;
+  const spot = {};
+  items.forEach((list, c) => list.forEach((t, i) => { spot[`${c}:${t}`] = [x(c), y(i)]; }));
+  const edges = links.map((l) => {
+    const [from, to] = KIND_ENDS[l.kind].map((k) => cols.findIndex((c) => c[0] === k));
+    const [x1, y1] = spot[`${from}:${l.a}`], [x2, y2] = spot[`${to}:${l.b}`];
+    const sx = x1 + boxW, sy = y1 + 16, ex = x2, ey = y2 + 16, bow = to - from > 1 ? -top + 12 : 0;
+    return svg("path", { class: `edge ${l.kind}`, d: `M${sx},${sy} C${sx + 50},${sy + bow} ${ex - 50},${ey + bow} ${ex},${ey}` },
+      svg("title", {}, `${l.a} ${KIND_WORDS[l.kind]}: ${l.b}`));
+  });
+  const nodes = items.flatMap((list, c) => list.map((t, i) => svg("g", {},
+    svg("rect", { x: x(c), y: y(i), width: boxW, height: 32, rx: 8, class: "node" }),
+    svg("text", { x: x(c) + 10, y: y(i) + 21 }, clip(t, 17)), svg("title", {}, t))));
+  const heads = cols.map(([, label], c) => svg("text", { x: x(c), y: 18, class: "head" }, label));
+  return svg("svg", { viewBox: `0 0 ${W} ${top + rows * step}`, class: "map", role: "img",
+    "aria-label": `Relationship map with ${links.length} link${links.length === 1 ? "" : "s"}. The same links are listed below.` },
+    ...heads, ...edges, ...nodes);
+}
+
+function relationships(b, text, demo) {
+  const f = S.form;
+  const links = liveLinks(b);
+  const have = ["competitors", "claims", "risks"].some((k) => b[k].some((x) => x.trim()));
+  if (!have) return null;
+  const find = h("button", { disabled: demo || S.job.busy || !text.trim(), onclick: () => guard(async () => {
+    find.disabled = true;
+    const got = await api("/api/graph", { text, brief: { ...b, links: [] } });
+    b.links = got.links;
+    if (got.dropped) S.error = `${got.dropped} link${got.dropped === 1 ? "" : "s"} the model listed could not be matched to the brief and ${got.dropped === 1 ? "was" : "were"} left out.`;
+  }) }, links.length ? "Find tensions again" : "Find tensions");
+  return h("div", { class: "stack" },
+    h("h3", {}, "How these pull against each other"),
+    h("p", { class: "muted" }, demo
+      ? "Finding tensions needs a real model, and demo mode has none."
+      : !text.trim() ? "Paste the brief above to find which rival, claim and sore point pull against each other. Only links the brief supports are kept."
+      : "The model links a rival to a claim it disputes, a rival to a sore point it could use, and a sore point to a claim it weakens. Each link must come with words from the brief. Remove any you disagree with."),
+    h("div", {}, find),
+    links.length > 0 && [h("div", { class: "table" }, relationMap(b, links)),
+      links.map((l) => h("div", { class: "reply" },
+        h("div", { class: "row" }, h("span", { class: `chip ${l.kind}` }, l.kind),
+          h("span", {}, `${l.a} ${KIND_WORDS[l.kind]}: ${l.b}`),
+          h("button", { class: "link", "aria-label": `Remove link: ${l.a} to ${l.b}`, onclick: () => {
+            b.links = b.links.filter((x) => x !== l); render(); } }, "Remove")),
+        l.quote && h("div", { class: "muted" }, `The brief says: "${l.quote}"`)))]);
 }
 
 function minutes(m) {
@@ -379,6 +451,33 @@ function moodBar(mood) {
     h("div", { class: "muted key" }, names.length ? names.map((k) => h("span", {}, h("i", { class: k }), `${num(mood[k])} ${k}`)) : "No reactions.")];
 }
 
+function reportQuestion() {
+  const q = h("textarea", { rows: 2, maxlength: 500, "aria-label": "Question about this run",
+    placeholder: "For example: why did Maharashtra turn negative in round 2?" });
+  const out = h("div", { class: "stack", hidden: true });
+  const ask = h("button", { disabled: S.job.busy, onclick: async () => {
+    ask.disabled = true; out.hidden = false; out.replaceChildren(h("p", { class: "muted" }, "Reading the run..."));
+    try {
+      const got = await api("/api/question", { question: q.value });
+      out.replaceChildren(...[
+        h("div", { class: "muted" }, "Simulated answer, written from this run's counts and a selection of its reactions. No real person said any of it."),
+        h("div", { style: "white-space:pre-wrap" }, got.answer),
+        got.removed_citations > 0 && h("p", { class: "muted" }, `${got.removed_citations} citation${got.removed_citations === 1 ? "" : "s"} pointed at reactions that were not in the material and ${got.removed_citations === 1 ? "was" : "were"} removed.`),
+        got.evidence.length
+          ? [h("h3", {}, "Reactions it cited"), got.evidence.map((e) => h("div", { class: "reply" },
+              h("div", { class: "muted" }, `#${e.id}, @${e.handle}${e.state ? `, ${e.state}` : ""}, round ${e.round}, ${e.action}`),
+              h("div", {}, e.text)))]
+          : h("p", { class: "muted" }, "It cited no reactions, so read this as a restatement of the counts only."),
+      ].flat(Infinity).filter(Boolean));
+    } catch (err) { out.replaceChildren(h("p", {}, err.message)); }
+    ask.disabled = false;
+  } }, "Ask");
+  return [h("h2", {}, "Ask about this run"),
+    h("div", { class: "card stack" },
+      h("div", { class: "muted" }, "One model call. It sees the counts above and up to 40 written reactions chosen for your question, and has to cite them by number. Numbers come only from the counts."),
+      q, h("div", {}, ask), out)];
+}
+
 function viewReport() {
   const run = S.run;
   if (!run) return waiting();
@@ -416,6 +515,7 @@ function viewReport() {
         run.themes ? h("div", { style: "white-space:pre-wrap" }, run.themes) : null,
         h("div", {}, h("button", { disabled: S.job.busy, onclick: () => guard(async () => {
           await api("/api/summary", {}); await refresh(); }) }, "Summarise the written replies")))],
+    !run.model.demo && run.rounds > 0 && reportQuestion(),
     h("h2", {}, "What to keep in mind"),
     h("div", { class: "card" }, h("ul", {}, r.limits.map((s) => h("li", {}, s))),
       h("p", { class: "muted" }, `Scripted roles are counted separately from people: ${Object.entries(r.roles).map(([k, v]) => `${k} ${num(v)}`).join(", ") || "no activity"}.`),

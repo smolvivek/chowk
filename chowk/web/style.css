@@ -66,4 +66,14 @@ dialog { border: 0; border-radius: 16px; padding: 24px; width: min(640px, 94vw);
 dialog::backdrop { background: rgba(13, 33, 51, .55); }
 .fact { border-bottom: 1px solid var(--line); padding: 10px 0; }
 .fact.used { background: var(--pale); padding-left: 10px; padding-right: 10px; }
+.map { width: 100%; height: auto; }
+.map .node { fill: var(--pale); stroke: var(--line); }
+.map text { font: 500 12px 'DM Sans', system-ui, sans-serif; fill: var(--ink); }
+.map .head { font-weight: 700; fill: var(--soft); }
+.map .edge { fill: none; stroke-width: 2.5; }
+.map .edge.challenges { stroke: var(--coral); }
+.map .edge.exploits { stroke: var(--ink); }
+.map .edge.undercuts { stroke: var(--pool); }
+.chip.challenges { background: var(--coral); }
+.chip.exploits { background: var(--turq); }
 @media (max-width: 860px) { .split, .feed { grid-template-columns: minmax(0, 1fr); } .side { position: static; } }
