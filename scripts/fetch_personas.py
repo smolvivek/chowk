@@ -6,10 +6,19 @@ Run on your own computer, from the project folder:
 
 The people in this dataset are synthetic. Not yet run against the real dataset.
 """
+import csv
 import json
 import os
 
-STATES = ["Tamil Nadu", "Maharashtra", "Uttar Pradesh"]
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _states():
+    with open(os.path.join(ROOT, "data", "states.csv"), newline="", encoding="utf-8-sig") as f:
+        return [r["state"] for r in csv.DictReader(f)]
+
+
+STATES = _states()          # data/states.csv is the one list
 PER_STATE = 35000           # enough for a crowd of 100,000 across three states
 COLUMNS = ("state", "sex", "age", "zone", "occupation", "education_level", "district",
            "marital_status", "hobbies_and_interests_list")

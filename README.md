@@ -181,6 +181,14 @@ Each run is saved under `runs/`.
 Published figures are in [`data/state_facts.csv`](data/state_facts.csv), one link per row, with
 sources in [`data/sources.csv`](data/sources.csv).
 
+### Adding a state
+
+The states Awam can simulate are listed once, in [`data/states.csv`](data/states.csv) (name,
+two-letter code, main language). The engine, the persona builder, the persona download script and the
+tests all read that file. To add a state, add its row there and its published figures to
+`data/state_facts.csv`; a test fails if a listed state is missing any of the figures it needs. The
+website's crowd pictures still show three states and will need a layout change before more are shown.
+
 ### What is assumed
 
 - Half of each state is women and half men. States get equal shares of the crowd.

@@ -8,10 +8,23 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 NOTES = ROOT / "community_notes" / "notes.csv"
 
-STATES = ["Tamil Nadu", "Maharashtra", "Uttar Pradesh"]
-CODES = {"Tamil Nadu": "tn", "Maharashtra": "mh", "Uttar Pradesh": "up"}
-# An assumption, not a data point: each persona is given the state's main language.
-LANGUAGE = {"Tamil Nadu": "Tamil", "Maharashtra": "Marathi", "Uttar Pradesh": "Hindi"}
+
+
+def _load_states(path=DATA / "states.csv"):
+    """The states Awam can simulate: data/states.csv is the one list every part reads.
+
+    To add a state, add its row there and its published figures to data/state_facts.csv;
+    tests/test_chowk.py fails if the two disagree.
+    """
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    return ([r["state"] for r in rows],
+            {r["state"]: r["code"] for r in rows},
+            # An assumption, not a data point: each persona is given the state's main language.
+            {r["state"]: r["main_language"] for r in rows})
+
+
+STATES, CODES, LANGUAGE = _load_states()
 
 CONFIDENCE = {"seen_myself", "several_people", "published_source"}
 

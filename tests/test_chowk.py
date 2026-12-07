@@ -74,6 +74,26 @@ class DataTests(unittest.TestCase):
             self.assertTrue(row["period"], row)
             float(row["value"])
 
+    def test_state_list_matches_the_published_figures(self):
+        # data/states.csv is the one list of states; adding a row there without the
+        # figures behind it must fail here, not silently simulate a state with gaps.
+        needed = ("women_10plus_years_schooling", "women_ever_used_internet", "men_ever_used_internet",
+                  "women_with_mobile_they_use", "monthly_per_capita_consumption_without_imputation",
+                  "urban_population_share")
+        facts = data.state_facts()
+        self.assertEqual(len(set(data.CODES.values())), len(data.STATES))
+        for state in data.STATES:
+            self.assertEqual(len(data.CODES[state]), 2, state)
+            self.assertTrue(data.LANGUAGE[state], state)
+            have = {r["measure"] for r in facts if r["region"] == state}
+            self.assertEqual([m for m in needed if m not in have], [], state)
+
+    def test_every_listed_state_can_build_people(self):
+        for state in data.STATES:
+            members = personas.build([state], 5, notes=[], nemotron={})
+            self.assertGreaterEqual(len(members), 5)
+            self.assertTrue(any(m.state == state for m in members))
+
     def test_missing_figure_is_an_error(self):
         with self.assertRaises(KeyError):
             data.fact(data.state_facts(), "Kerala", "women_ever_used_internet", "urban")
