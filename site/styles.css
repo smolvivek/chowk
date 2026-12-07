@@ -619,3 +619,23 @@ html.js .picker { display: flex; }
 .card .hint-line { color: var(--ink-2); }
 .story-map[data-mode="focus"] .st:not(.none) { cursor: pointer; }
 @media (max-width: 900px) { .picker { margin-bottom: 8px; } .card .hint-line { display: none; } }
+
+/* one state, town against village */
+.sf { max-width: 760px; }
+.sf-choose { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink-2); }
+.sf-choose select { font: 400 16px/1.2 var(--text); color: var(--ink); background: #fff; border: 1px solid #b9c4c4; border-radius: 6px; padding: 9px 30px 9px 12px; min-width: 220px; }
+.sf-choose select:focus-visible { outline: 3px solid #1d6f6f; outline-offset: 2px; }
+.sf-sum { font-size: 21px; line-height: 1.45; color: var(--ink); margin: 18px 0 14px; max-width: 34em; }
+.sf-key { display: flex; gap: 20px; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+.sf-key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
+.sf-key .town, .sf-line.town .sf-track i { background: var(--town); } .sf-key .vil, .sf-line.vil .sf-track i { background: var(--village); }
+.sf-row { padding: 14px 0; border-top: 1px solid var(--line); }
+.sf-row .sf-lab { margin: 0 0 8px; font: 400 16px/1.3 var(--text); color: var(--ink); }
+.sf-line { display: grid; grid-template-columns: 104px 1fr 112px; align-items: center; gap: 12px; margin: 5px 0; font-size: 14px; }
+.sf-who { color: var(--muted); }
+.sf-track { display: block; height: 12px; background: #eceded; border-radius: 6px; overflow: hidden; }
+.sf-track i { display: block; height: 100%; border-radius: 6px; transition: width .5s cubic-bezier(.2, .7, .2, 1); }
+.sf-val { color: var(--ink); font-weight: 400; }
+@media (max-width: 600px) { .sf-line { grid-template-columns: 84px 1fr 56px; gap: 8px; } .sf-sum { font-size: 18px; } .sf-val { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .sf-track i { transition: none; } }
+@media (max-width: 600px) { .sf-choose { display: flex; flex-wrap: wrap; } .sf-choose select { min-width: 0; width: 100%; } }

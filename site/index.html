@@ -352,48 +352,14 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>The public data Awam is built on</h2>
-      <p class="lede">Awam builds every simulated person from public survey figures for their state. This is that data for all 34 states and union territories: phone ownership, internet use, years in school and household spending. Choose a measure, compare states, or open the table to see each figure with its survey and a link to it.</p>
+      <p class="lede">Awam builds every simulated person from public survey figures for the state they live in, and for whether they live in a town or a village. Choose a state to see the figures Awam uses for it.</p>
     </div>
-    <div class="india" id="india">
-      <h3>How far apart are the states?</h3>
-      <p class="gap-lead" id="india-lead"></p>
-      <p class="how-read">Each bar is one state, and the further right it sits, the higher the figure. Pick a measure, then look up any state.</p>
-      <div class="chips" id="india-chips" role="group" aria-label="Measure"></div>
-      <div class="india-tools">
-        <label class="pick" for="india-pick">Look up a state <select id="india-pick"></select></label>
-        <div class="india-key" id="india-key" aria-hidden="true"><span><i class="town"></i>Town or city</span><span><i class="vil"></i>Village</span></div>
-      </div>
-      <div class="spread pre" id="spread"></div>
-      <p class="india-read" id="india-read" aria-live="polite">Hover over a bar, or choose a state above, to read its figures.</p>
-      <p class="srcline" id="india-src"></p>
-    </div>
-    <div class="gap" id="gap">
-      <h3>Inside one state, town and village are far apart</h3>
-      <p class="gap-lead" id="gap-lead"></p>
-      <div class="gap-pick">
-        <label for="gap-add">Compare states <select id="gap-add"></select></label>
-        <div class="pchips" id="gap-chips" aria-label="States being compared"></div>
-        <button type="button" class="linkbtn" id="gap-widest">Show the five widest gaps</button>
-        <button type="button" class="linkbtn" id="gap-reset">Reset</button>
-      </div>
-      <div class="gap-tools">
-        <div class="seg" id="gap-seg" role="group" aria-label="Chart view">
-          <button type="button" aria-pressed="true" data-view="access">Access and schooling</button>
-          <button type="button" aria-pressed="false" data-view="spend">Monthly spending</button>
-        </div>
-        <div class="gap-key" aria-hidden="true"><span><i class="town"></i>Town or city</span><span><i class="vil"></i>Village</span></div>
-      </div>
-      <div id="gap-body" aria-live="polite"></div>
-      <p class="srcline" id="gap-src"></p>
-      <div class="gap-tip" id="gap-tip" role="status" hidden></div>
-    </div>
-    <div class="conn" id="conn">
-      <h3>Context: where the phones are</h3>
-      <p class="how-read">Shown for context. It counts mobile connections, not people, and Awam does not use it to size a crowd.</p>
-      <p class="gap-lead" id="conn-lead"></p>
-      <div class="conn-list" id="conn-body" role="list" aria-label="Mobile connections by telecom circle"></div>
-      <button type="button" class="more" id="conn-more" aria-expanded="false" hidden>Show all circles</button>
-      <p class="srcline" id="conn-src"></p>
+    <div class="sf">
+      <label class="sf-choose" for="sf-pick">State <select id="sf-pick"></select></label>
+      <p class="sf-sum" id="sf-sum" aria-live="polite"></p>
+      <div class="sf-key" aria-hidden="true"><span><i class="town"></i>Town or city</span><span><i class="vil"></i>Village</span></div>
+      <div id="sf-body"></div>
+      <p class="srcline" id="sf-src"></p>
     </div>
     <details class="all">
       <summary>All <span data-stat="facts">51</span> figures and their sources</summary>
