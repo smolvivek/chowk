@@ -371,17 +371,8 @@
   /* ---------------------------------------------------------------- all-India tile map */
   /* A tile grid, one square per state or union territory. It places states roughly where they are
      without drawing India's borders. [name, column, row, code, reason it has no figures] */
-  var GRID = [
-    ["Jammu and Kashmir",2,0,"JK"],["Ladakh",3,0,"LA"],["Punjab",2,1,"PB"],["Himachal Pradesh",3,1,"HP"],["Uttarakhand",4,1,"UK"],
-    ["Chandigarh",1,2,"CH","NFHS-6 suppresses its rural men's internet figure (too few cases), so Awam does not list it."],
-    ["Haryana",2,2,"HR"],["Delhi",3,2,"DL"],["Uttar Pradesh",4,2,"UP"],["Bihar",5,2,"BR"],["Sikkim",6,2,"SK"],["Arunachal Pradesh",8,2,"AR"],
-    ["Rajasthan",2,3,"RJ"],["Madhya Pradesh",3,3,"MP"],["Chhattisgarh",4,3,"CG"],["Jharkhand",5,3,"JH"],["West Bengal",6,3,"WB"],["Assam",7,3,"AS"],["Nagaland",8,3,"NL"],
-    ["Gujarat",1,4,"GJ"],["Dadra and Nagar Haveli and Daman and Diu",2,4,"DD"],["Maharashtra",3,4,"MH"],["Telangana",4,4,"TS"],["Odisha",5,4,"OD"],["Meghalaya",7,4,"ML"],
-    ["Manipur",8,4,"MN","The NFHS-6 fact sheets in this release have no Manipur sheet, so Awam does not list it."],
-    ["Goa",3,5,"GA"],["Andhra Pradesh",4,5,"AP"],["Tripura",7,5,"TR"],["Mizoram",8,5,"MZ"],
-    ["Karnataka",3,6,"KA"],["Puducherry",5,6,"PY"],["Lakshadweep",2,7,"LD"],["Kerala",3,7,"KL"],["Tamil Nadu",4,7,"TN"],["Andaman and Nicobar Islands",7,7,"AN"]
-  ];
-  window.AWAM_GRID = GRID;
+  var EXCLUDED = ["Manipur (the NFHS-6 fact sheets in this release have no Manipur sheet)", "Chandigarh (NFHS-6 suppresses its rural men's internet figure, too few cases)"];
+  var CODE = { "Tamil Nadu": "TN", "Maharashtra": "MH", "Uttar Pradesh": "UP" };
   var MAP_MEASURES = [
     { id: "women_with_mobile_they_use", label: "Women with a mobile phone they use themselves", unit: "pct" },
     { id: "women_ever_used_internet", label: "Women who have ever used the internet", unit: "pct" },
@@ -390,107 +381,87 @@
     { id: "monthly_per_capita_consumption_without_imputation", label: "Spending per person per month", unit: "inr" },
     { id: "urban_population_share", label: "Share of people living in towns and cities (Census 2011)", unit: "pct", single: true }
   ];
-  /* five equal-width steps of one hue; the middle of the lightness range is skipped so the figure on each tile always reads */
-  var STEP_L = [0.95, 0.86, 0.76, 0.45, 0.33];
-  function stepColor(i) { return "oklch(" + STEP_L[i] + " " + (0.03 + i * 0.022).toFixed(3) + " 190)"; }
-  function indiaMap(rows) {
-    var host = $("#tiles"); if (!host) return;
-    var idx = {}; rows.forEach(function (r) { idx[r.region + "|" + r.measure + "|" + r.area] = r; });
-    var m = MAP_MEASURES[0], grp = "urban", tiles = [], view = "map", first = true;
-    var covered = GRID.filter(function (g) { return !g[4]; }).length;
-    $("#india-lead").textContent = "Figures for " + covered + " of India's " + GRID.length + " states and union territories, from NFHS-6, HCES and Census 2011. Two are left out and shown with a dashed edge, with the reason on hover.";
-    host.style.setProperty("--cols", 9);
-    GRID.forEach(function (g) {
-      var b = el("button", { "class": "tile" + (g[4] ? " off" : ""), type: "button" });
-      if (g[4]) b.setAttribute("aria-disabled", "true");
-      b.style.gridColumn = g[1] + 1; b.style.gridRow = g[2] + 1;
-      b.appendChild(el("span", { "class": "rk", "aria-hidden": "true" })); b.appendChild(el("span", { "class": "tc", text: g[3] })); b.appendChild(el("span", { "class": "tv", text: g[4] ? "–" : "" })); b.appendChild(el("span", { "class": "sr", text: g[4] ? ". " + g[0] + ": no figures. " + g[4] : "" }));
-      var rec = { g: g, node: b, home: [g[1] + 1, g[2] + 1] };
-
-      b.addEventListener("mouseenter", function () { read(rec); }); b.addEventListener("focus", function () { read(rec); });
-      tiles.push(rec); host.appendChild(b);
-    });
-    function val(name, area) { var r = idx[name + "|" + m.id + "|" + area]; return r ? r : null; }
+  /* one row of bars per group, one bar per state, positioned on a shared scale; bars glide when the measure changes */
+  function spreadChart(rows) {
+    var host = $("#spread"); if (!host) return;
+    var idx = {}, names = {};
+    rows.forEach(function (r) { idx[r.region + "|" + r.measure + "|" + r.area] = r; if (r.measure === "urban_population_share") names[r.region] = 1; });
+    var list = Object.keys(names).sort(), m = MAP_MEASURES[0], marks = [], sel = "", pick = $("#india-pick"), out = $("#india-read");
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var LANES = [["urban", "Town or city", "town"], ["rural", "Village", "vil"]], laneNodes = [], tracks = [];
     function fmtv(v) { return m.unit === "inr" ? "Rs " + inr(v) : v.toFixed(1) + "%"; }
-    function read(rec) {
-      var g = rec.g, out = $("#india-read");
-      if (g[4]) { out.textContent = g[0] + ": " + g[4]; return; }
-      var parts = [];
-      if (m.single) { var s = val(g[0], "urban"); parts.push(s ? fmtv(s.value) + " live in towns and cities" : "no figure"); }
-      else [["urban", "Town or city"], ["rural", "Village"], ["total", "Whole state"]].forEach(function (a) { var r = val(g[0], a[0]); if (r) parts.push(a[1] + " " + fmtv(r.value) + (r.caution ? " (small sample)" : "")); });
-      out.textContent = g[0] + ": " + m.label.toLowerCase() + ". " + parts.join(", ") + ".";
+    function val(n, area) { var r = idx[n + "|" + m.id + "|" + area]; return r ? r : null; }
+    LANES.forEach(function (d, li) {
+      var lane = el("div", { "class": "lane " + d[2] }), cap = el("div", { "class": "lane-cap", text: d[1] }), track = el("div", { "class": "track2", role: "img" });
+      list.forEach(function (n, k) {
+        var b = el("span", { "class": "mk" + (CODE[n] ? " def c-" + CODE[n] : "") });
+        b.style.setProperty("--k", k);
+        if (CODE[n]) b.appendChild(el("i", { text: CODE[n] }));
+        b.appendChild(el("em", { "class": "nm", text: n }));
+        b.addEventListener("mouseenter", function () { show(n); }); b.addEventListener("mouseleave", function () { show(sel); });
+        b.addEventListener("click", function () { sel = n; pick.value = n; show(n); });
+        track.appendChild(b); marks.push({ n: n, area: d[0], node: b });
+      });
+      lane.appendChild(cap); lane.appendChild(track); host.appendChild(lane); laneNodes.push({ lane: lane, cap: cap, track: track });
+    });
+    var axis = el("div", { "class": "axis", "aria-hidden": "true" }); host.appendChild(axis);
+    var opt = el("option", { value: "", text: "Choose a state" }); pick.appendChild(opt);
+    list.forEach(function (n) { pick.appendChild(el("option", { value: n, text: n })); });
+    pick.addEventListener("change", function () { sel = pick.value; show(sel); });
+    function show(n) {
+      marks.forEach(function (k) { k.node.classList.toggle("on", !!n && k.n === n); });
+      if (!n) { out.textContent = "Hover over a bar, or choose a state above, to read its figures."; return; }
+      var u = val(n, "urban"), r = val(n, "rural");
+      if (m.single) { out.textContent = n + ": " + (u ? fmtv(u.value) + " of people lived in towns and cities in the 2011 Census." : "no figure."); return; }
+      var t = n + ": " + m.label.toLowerCase() + ". ";
+      if (u && r) { var gap = u.value - r.value; t += "Town or city " + fmtv(u.value) + ", village " + fmtv(r.value) + ", a gap of " + (m.unit === "inr" ? "Rs " + inr(Math.abs(gap)) : Math.abs(gap).toFixed(1) + " points") + "."; }
+      else { if (u) t += "Town or city " + fmtv(u.value) + ". "; if (r) t += "Village " + fmtv(r.value) + "."; }
+      if ((u && u.caution) || (r && r.caution)) t += " Based on a small sample.";
+      out.textContent = t;
     }
-    var COLS = 9, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function place(animate) {
-      var before = animate && !reduce ? tiles.map(function (t) { return t.node.getBoundingClientRect(); }) : null;
-      var order = null;
-      if (view === "rank") {
-        order = tiles.slice().sort(function (p, q) {
-          if (p.g[4] || q.g[4]) return (p.g[4] ? 1 : 0) - (q.g[4] ? 1 : 0);
-          if (p.v == null || q.v == null) return (p.v == null ? 1 : 0) - (q.v == null ? 1 : 0);
-          return q.v - p.v;
-        });
-      }
-      tiles.forEach(function (t) {
-        var c, r;
-        if (order) { var k = order.indexOf(t); c = k % COLS + 1; r = Math.floor(k / COLS) + 1; t.rank = t.g[4] ? null : k + 1; }
-        else { c = t.home[0]; r = t.home[1]; t.rank = null; }
-        t.node.style.gridColumn = c; t.node.style.gridRow = r;
-        $(".rk", t.node).textContent = t.rank ? t.rank : "";
-      });
-      host.classList.toggle("ranked", view === "rank");
-      if (!before) return;
-      tiles.forEach(function (t, i) {
-        var a = before[i], b = t.node.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
-        if (!dx && !dy) return;
-        t.node.style.transition = "none"; t.node.style.transform = "translate(" + dx + "px," + dy + "px)";
-        t.node.getBoundingClientRect();
-        var d = 420 + Math.min(300, Math.hypot(dx, dy) * 0.9);
-        t.node.style.transition = "transform " + d + "ms cubic-bezier(.2,.7,.2,1)"; t.node.style.transform = "";
-      });
-      setTimeout(function () { tiles.forEach(function (t) { t.node.style.transition = ""; }); }, 800);
+    function nice(lo, hi) {
+      var span = hi - lo, step = m.unit === "inr" ? (span > 9000 ? 4000 : 2000) : 10;
+      return { lo: Math.floor(lo / step) * step, hi: Math.ceil(hi / step) * step, step: step };
     }
     function paint() {
-      var area = m.single ? "urban" : grp, vals = [];
-      tiles.forEach(function (t) { if (t.g[4]) return; var r = val(t.g[0], area); t.v = r ? r.value : null; t.caution = r && r.caution; if (r) vals.push(r.value); });
-      var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), w = (hi - lo) / 5 || 1;
-      tiles.forEach(function (t) {
-        if (t.g[4]) return;
-        var i = t.v == null ? null : Math.min(4, Math.floor((t.v - lo) / w));
-        t.node.style.background = i == null ? "transparent" : stepColor(i);
-        t.node.style.color = i == null ? "var(--muted)" : (i < 3 ? "#202020" : "#ffffff");
-        $(".tv", t.node).textContent = t.v == null ? "–" : (m.unit === "inr" ? (t.v / 1000).toFixed(1) + "k" : Math.round(t.v));
-        $(".sr", t.node).textContent = ". " + t.g[0] + ", " + m.label.toLowerCase() + ": " + (t.v == null ? "no figure" : fmtv(t.v) + (t.caution ? ", small sample" : ""));
+      var all = []; marks.forEach(function (k) { if (m.single && k.area === "rural") return; var r = val(k.n, k.area); if (r) all.push(r.value); });
+      var sc = nice(Math.min.apply(null, all), Math.max.apply(null, all));
+      laneNodes[1].lane.hidden = !!m.single;
+      laneNodes[0].cap.textContent = m.single ? "Share of people living in towns and cities" : "Town or city";
+      marks.forEach(function (k) {
+        var r = val(k.n, k.area), x = r ? (r.value - sc.lo) / (sc.hi - sc.lo) * 100 : 0;
+        k.node.style.setProperty("--x", x.toFixed(2)); k.node.hidden = !r;
+        k.node.classList.toggle("sm", !!(r && r.caution)); k.node.classList.toggle("edge-l", x < 12); k.node.classList.toggle("edge-r", x > 88);
       });
-      place(!first && view === "rank");
-      var key = $("#india-key"); key.replaceChildren();
-      key.appendChild(el("span", { text: m.unit === "inr" ? "Rs " + inr(lo) : lo.toFixed(0) + "%" }));
-      for (var k = 0; k < 5; k++) { var sw = el("i", {}); sw.style.background = stepColor(k); key.appendChild(sw); }
-      key.appendChild(el("span", { text: m.unit === "inr" ? "Rs " + inr(hi) : hi.toFixed(0) + "%" }));
-      $("#india-seg").hidden = !!m.single;
-      var tb = $$("#india-seg button"); tb.forEach(function (b) { var dis = m.id.indexOf("consumption") > -1 && b.getAttribute("data-g") === "total"; b.disabled = dis; });
+      axis.replaceChildren(); for (var v = sc.lo; v <= sc.hi + 1e-6; v += sc.step) {
+        var t = el("span", { text: m.unit === "inr" ? "Rs " + (v / 1000) + "k" : v + "%" }); t.style.left = ((v - sc.lo) / (sc.hi - sc.lo) * 100) + "%"; axis.appendChild(t);
+      }
+      host.style.setProperty("--grid", (100 * sc.step / (sc.hi - sc.lo)).toFixed(3) + "%");
+      /* the takeaway, in words: lowest and highest state in each group */
+      var parts = [];
+      LANES.forEach(function (d, li) {
+        if (m.single && li) return;
+        var es = list.map(function (n) { var r = val(n, d[0]); return r ? { n: n, v: r.value } : null; }).filter(Boolean).sort(function (a, b) { return a.v - b.v; });
+        if (!es.length) return;
+        var lo = es[0], hi = es[es.length - 1];
+        parts.push((m.single ? "Share living in towns and cities" : d[1]) + ": from " + fmtv(lo.v) + " in " + lo.n + " to " + fmtv(hi.v) + " in " + hi.n);
+        laneNodes[li].track.setAttribute("aria-label", m.label + ", " + d[1].toLowerCase() + ". Lowest " + lo.n + " " + fmtv(lo.v) + ", highest " + hi.n + " " + fmtv(hi.v) + ". Use the state lookup to read any state.");
+      });
+      $("#india-lead").textContent = m.label.replace(" (Census 2011)", "") + ". " + parts.join(". ") + ".";
       var sources = {}; rows.forEach(function (r) { if (r.measure === m.id) sources[r.source_url] = 1; });
       var u = Object.keys(sources)[0];
-      $("#india-src").replaceChildren(document.createTextNode((m.single ? "Census 2011, " : "2023-24, ") + (m.unit === "inr" ? "rupees per person per month, shown in thousands. " : "percent. ") + "Equal-width steps from the lowest to the highest state shown. Tiles are placed roughly where states are; they are not a map of borders. Source: "), el("a", { href: u, target: "_blank", rel: "noopener", text: sourceName(u) }), document.createTextNode(". Small-sample figures are marked on hover."));
+      $("#india-src").replaceChildren(document.createTextNode((m.single ? "Census 2011. " : "2023-24. ") + "Shared scale from " + (m.unit === "inr" ? "Rs " + inr(sc.lo) + " to Rs " + inr(sc.hi) + " a month" : sc.lo + "% to " + sc.hi + "%") + ". Tamil Nadu, Maharashtra and Uttar Pradesh are labelled. Dashed outlines mark figures based on a small sample. Not shown: " + EXCLUDED.join(" and ") + ". Source: "), el("a", { href: u, target: "_blank", rel: "noopener", text: sourceName(u) }), document.createTextNode("."));
+      show(sel);
     }
     var chips = $("#india-chips");
     MAP_MEASURES.forEach(function (x, k) {
       var b = el("button", { type: "button", "aria-pressed": k === 0 ? "true" : "false", text: x.label.replace(" (Census 2011)", "") });
-      b.addEventListener("click", function () {
-        m = x; if (m.id.indexOf("consumption") > -1 && grp === "total") { grp = "urban"; $$("#india-seg button").forEach(function (q) { q.setAttribute("aria-pressed", q.getAttribute("data-g") === "urban" ? "true" : "false"); }); }
-        $$("button", chips).forEach(function (q) { q.setAttribute("aria-pressed", q === b ? "true" : "false"); }); paint();
-      });
+      b.addEventListener("click", function () { m = x; $$("button", chips).forEach(function (q) { q.setAttribute("aria-pressed", q === b ? "true" : "false"); }); paint(); });
       chips.appendChild(b);
     });
-    $$("#india-seg button").forEach(function (b) { b.addEventListener("click", function () { if (b.disabled) return; grp = b.getAttribute("data-g"); $$("#india-seg button").forEach(function (q) { q.setAttribute("aria-pressed", q === b ? "true" : "false"); }); paint(); }); });
-    $$("#india-view button").forEach(function (b) { b.addEventListener("click", function () { var v = b.getAttribute("data-v"); if (v === view) return; view = v; $$("#india-view button").forEach(function (q) { q.setAttribute("aria-pressed", q === b ? "true" : "false"); }); place(true); $("#india-read").textContent = v === "rank" ? "Ranked from the highest state to the lowest. Hover or focus a tile to read its figures." : "Hover or focus a state to read its figures."; }); });
-    paint(); first = false;
-    /* entrance: tiles sweep in from the north, once, when the map scrolls into view */
-    if (!reduce && "IntersectionObserver" in window) {
-      host.classList.add("pre");
-      tiles.forEach(function (t) { t.node.style.setProperty("--d", (t.home[1] * 38 + t.home[0] * 14) + "ms"); });
-      new IntersectionObserver(function (es, io) { if (es[0].isIntersecting) { host.classList.remove("pre"); io.disconnect(); } }, { threshold: 0.2 }).observe(host);
-    }
+    paint();
+    if (reduce || !("IntersectionObserver" in window)) host.classList.remove("pre");
+    else new IntersectionObserver(function (es, io) { if (es[0].isIntersecting) { host.classList.remove("pre"); io.disconnect(); } }, { threshold: 0.25 }).observe(host);
   }
 
   /* ---------------------------------------------------------------- plaza */
@@ -720,5 +691,12 @@
     var tz; window.addEventListener("resize", function () { clearTimeout(tz); tz = setTimeout(function () { timing(s); }, 150); });
   }).catch(function () {});
   get("data/estimates.json").then(cost).catch(function () {});
-  get("data/facts.json").then(function (rows) { renderAudiences(rows); gapChart(rows); connChart(rows); indiaMap(rows); plaza(rows); }).catch(function () {});
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button.copy"); if (!b) return;
+    var txt = b.getAttribute("data-copy").replace(/&#10;/g, "\n");
+    function done() { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { b.textContent = "Select and copy"; });
+    else { b.textContent = "Select and copy"; }
+  });
+  get("data/facts.json").then(function (rows) { renderAudiences(rows); gapChart(rows); connChart(rows); spreadChart(rows); plaza(rows); }).catch(function () {});
 })();

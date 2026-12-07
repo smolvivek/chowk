@@ -134,23 +134,27 @@
       });
       label(s, 210, 284, "Where rivals, claims and weak points press on each other", { m: 1 });
     },
-    /* regional audiences: the tile cartogram, three states lit */
+    /* build the crowd: one simulated person, each fact tagged with where it came from */
     st3: function (s) {
       s.setAttribute("viewBox", "0 0 420 300");
-      var G = window.AWAM_GRID || [], on = { "Tamil Nadu": 1, "Maharashtra": 1, "Uttar Pradesh": 1 }, c = 21, p = 24, x0 = 20, y0 = 22, pos = {};
-      G.forEach(function (g, k) {
-        var x = x0 + g[1] * p, y = y0 + g[2] * p, lit = on[g[0]];
-        box(s, x, y, c, c, 5, { fill: lit ? C.dot : C.lite, "fill-opacity": lit ? 1 : .16, "class": "d" }, k);
-        pos[g[0]] = [x, y];
+      var pills = [["Tamil Nadu", 20, 84, 1], ["Maharashtra", 112, 96, 0], ["Uttar Pradesh", 216, 104, 0], ["+31 more", 328, 72, 0]];
+      pills.forEach(function (p, k) {
+        var g = idx(mk("g", { "class": "d" }, s), k * 2);
+        box(g, p[1], 16, p[2], 28, 14, { fill: p[3] ? C.lite : "none", stroke: C.lite, "stroke-width": 1.3 });
+        mk("text", { x: p[1] + p[2] / 2, y: 34.5, "text-anchor": "middle", "class": "tx" + (p[3] ? " ink" : "") }, g, p[0]);
       });
-      var card = mk("g", { "class": "d" }, s); idx(card, 20);
-      box(card, 262, 40, 142, 150, 10, { fill: "#f5f3f4" });
-      mk("text", { x: 278, y: 66, "class": "tx ink b" }, card, "Fact sheet");
-      [[278, 80, 108], [278, 94, 86], [278, 108, 98], [278, 122, 64]].forEach(function (l) { box(card, l[0], l[1], l[2], 6, 3, { fill: "#c9c5c5" }); });
-      mk("path", { d: "M279 160l5 5l10 -11", fill: "none", stroke: "#2b6767", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round" }, card);
-      mk("text", { x: 302, y: 164, "class": "tx ink" }, card, "Source attached");
-      var m = pos["Maharashtra"]; if (m) mk("path", { d: "M" + (m[0] + c) + " " + (m[1] + c / 2) + "C 240 " + (m[1] + c / 2) + " 240 110 262 110", fill: "none", stroke: C.dot, "stroke-width": 1.6, "class": "ln" }, s);
-      label(s, 20 + 0, 252, "All 34 states and union territories, three lit", { a: "start", m: 1 });
+      var card = idx(mk("g", { "class": "d" }, s), 8);
+      box(card, 20, 58, 380, 222, 12, { fill: "#f5f3f4" });
+      mk("text", { x: 38, y: 86, "class": "tx ink b" }, card, "One simulated person");
+      mk("text", { x: 382, y: 86, "text-anchor": "end", "class": "tx ink", style: "opacity:.6" }, card, "Tamil Nadu");
+      var facts = [["Lives in a town or city", "published figure", 1], ["Has used the internet", "published figure", 1], ["Has a mobile phone of their own", "published figure", 1], ["Main language", "assumed", 0]];
+      facts.forEach(function (f, k) {
+        var y = 108 + k * 40, fg = idx(mk("g", { "class": "d" }, s), 12 + k * 4);
+        mk("path", { d: "M38 " + (y - 6) + "H382", stroke: "#d9d4d4" }, fg);
+        mk("text", { x: 38, y: y + 17, "class": "tx ink" }, fg, f[0]);
+        box(fg, 262, y + 2, 120, 22, 11, { fill: f[2] ? C.dot : "none", stroke: f[2] ? "none" : "#8f8a8a", "stroke-width": 1.2 });
+        mk("text", { x: 322, y: y + 17, "text-anchor": "middle", "class": "tx ink", style: "font-size:11.5px" }, fg, f[1]);
+      });
     },
     st4: function (s) {
       s.setAttribute("viewBox", "0 0 420 300");

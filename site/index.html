@@ -38,21 +38,21 @@
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2b6767"/><circle cx="16.00" cy="6.00" r="2.4" fill="#fff"/><circle cx="24.66" cy="11.00" r="2.4" fill="#a8e6df"/><circle cx="24.66" cy="21.00" r="2.4" fill="#fff"/><circle cx="16.00" cy="26.00" r="2.4" fill="#fff"/><circle cx="7.34" cy="21.00" r="2.4" fill="#fff"/><circle cx="7.34" cy="11.00" r="2.4" fill="#fff"/><circle cx="16" cy="16" r="4" fill="#fff"/></svg><span>awam</span>
     </a>
     <nav aria-label="Sections">
-      <a class="link" href="#platform">Platform</a>
+      <a class="link" href="#platform">What it does</a>
       <a class="link" href="#decisions">Use cases</a>
-      <a class="link" href="#regions">Regions</a>
+      <a class="link" href="#regions">The data</a>
       <a class="link" href="#method">Method</a>
-      <a class="link" href="#scale">Scale</a>
-      <a class="pill line-light" href="#pilot">Request a pilot</a>
+      <a class="link" href="#scale">Cost and size</a>
+      <a class="pill line-light" href="#how">How to use</a>
       <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mobile-panel">Menu</button>
     </nav>
     <div class="mobile-panel" id="mobile-panel">
-      <a href="#platform">Platform</a>
+      <a href="#how">How to use</a>
+      <a href="#platform">What it does</a>
       <a href="#decisions">Use cases</a>
-      <a href="#regions">Regions</a>
+      <a href="#regions">The data</a>
       <a href="#method">Method</a>
-      <a href="#scale">Scale</a>
-      <a href="#pilot">Request a pilot</a>
+      <a href="#scale">Cost and size</a>
     </div>
   </div>
 </header>
@@ -64,13 +64,89 @@
   <div class="wrap">
     <div class="hero-copy">
       <h1><span class="ln"><span>Rehearse India's</span></span><span class="ln"><span>response before you</span></span><span class="ln"><span>book the media</span></span></h1>
-      <p class="hero-lead">Awam simulates audiences in 34 Indian states and union territories, so brand, agency and communications teams can pressure-test a campaign, a claim or a crisis response before it goes public.</p>
+      <p class="hero-lead">Awam is a free, open-source app that runs on your computer. Paste in an ad, a claim or a crisis statement, pick from 34 Indian states and union territories, and a simulated crowd reacts round by round. You read the result in plain English.</p>
       <div class="actions">
-        <a class="pill solid" href="#pilot">Request a pilot</a>
-        <a class="pill line-light" href="#platform">See how it works</a>
+        <a class="pill solid" href="#how">How to use Awam</a>
+        <a class="pill line-light" href="https://github.com/smolvivek/chowk" rel="noopener">Get it on GitHub</a>
       </div>
     </div>
     <p class="hero-note">Illustration. Each dot stands for a simulated account.</p>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>How to use Awam</h2>
+      <p class="lede">Awam is an app you run on your own computer. There is no website to sign in to. These five steps take you from installing it to reading your first report.</p>
+    </div>
+    <ol class="how-steps">
+      <li class="how-step">
+        <div class="how-copy">
+          <span class="how-n" aria-hidden="true">1</span>
+          <h3>Install it on your computer</h3>
+          <p>You need Python 3.11, about 6 GB of free disk space and a terminal window. Paste these lines one after another. The project is called chowk on GitHub; Awam is what you see on screen.</p>
+          <p>When the last line says it is running, open <b>http://127.0.0.1:8765</b> in your browser. On Windows, use <b>.venv\Scripts\activate</b> for the fourth line.</p>
+        </div>
+        <div class="how-side">
+          <div class="code"><button type="button" class="copy" data-copy="git clone https://github.com/smolvivek/chowk.git&#10;cd chowk&#10;python3.11 -m venv .venv&#10;source .venv/bin/activate&#10;pip install -r requirements.txt&#10;python -m chowk">Copy</button><pre tabindex="0"><code>git clone https://github.com/smolvivek/chowk.git
+cd chowk
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m chowk</code></pre></div>
+        </div>
+      </li>
+      <li class="how-step">
+        <div class="how-copy">
+          <span class="how-n" aria-hidden="true">2</span>
+          <h3>Try demo mode, then connect a language model</h3>
+          <p>With no settings, Awam starts in demo mode. Reactions are dice rolls and the text is obvious placeholder, so it shows you how the screens work and tells you nothing about your ad.</p>
+          <p>For real reactions, copy the file <b>.env.example</b> to <b>.env</b>, choose a provider, add your key and restart. It works with Sarvam, Claude, OpenAI or any compatible service, including a model on your own computer through Ollama. Your campaign text goes to the provider you choose, so do not paste client work you may not send there.</p>
+        </div>
+        <div class="how-side">
+          <div class="code"><button type="button" class="copy" data-copy="CHOWK_PROVIDER=anthropic&#10;CHOWK_API_KEY=your-key-here">Copy</button><pre tabindex="0"><code>CHOWK_PROVIDER=anthropic
+CHOWK_API_KEY=your-key-here</code></pre></div>
+          <p class="how-note">Use <b>sarvam</b> or <b>openai</b> in place of <b>anthropic</b> to pick another provider.</p>
+        </div>
+      </li>
+      <li class="how-step">
+        <div class="how-copy">
+          <span class="how-n" aria-hidden="true">3</span>
+          <h3>Set up a run on the New run screen</h3>
+          <ul>
+            <li><b>The ad, script or post.</b> Write it the way people would see it. For a film, describe what happens and the lines.</li>
+            <li><b>Brief (optional).</b> Paste a brief, load a .txt, .md, .pdf or .docx file, or read a web page, then click Read the brief. Awam lists the rival brands, claims and sore points it found, with the exact words it relied on. Correct the lists before you run. This step needs a connected model.</li>
+            <li><b>States.</b> Tick any of the 34. Tamil Nadu, Maharashtra and Uttar Pradesh are ticked to begin with.</li>
+            <li><b>How many people.</b> Start with 1,000 for a quick look.</li>
+            <li><b>Run the rehearsal.</b> The first rounds play out, then you land on the Feed.</li>
+          </ul>
+        </div>
+        <figure class="shot"><img src="img/app-new-run.jpg" width="1280" height="860" loading="lazy" alt="The New run screen in Awam, with fields for brand name, the ad text and a list of states to tick."><figcaption>The New run screen, shown here in demo mode.</figcaption></figure>
+      </li>
+      <li class="how-step">
+        <div class="how-copy">
+          <span class="how-n" aria-hidden="true">4</span>
+          <h3>Read what the crowd did</h3>
+          <p>The <b>Feed</b> shows your ad with the replies, reposts and likes under it. The <b>Report</b> says in plain English how many people saw it, reacted or stayed silent, state by state, and which posts drew the most.</p>
+          <p>Ask the report a question, such as why one state turned negative, and the answer cites the numbered reactions behind it. On <b>People and data</b>, open any account to see where each of its facts came from.</p>
+        </div>
+        <figure class="shot"><img src="img/app-report.jpg" width="1280" height="720" loading="lazy" alt="The Awam report screen, with a plain-English summary and a count for each state."><figcaption>The Report screen after a demo run of 1,000 people and 3 rounds.</figcaption></figure>
+      </li>
+      <li class="how-step">
+        <div class="how-copy">
+          <span class="how-n" aria-hidden="true">5</span>
+          <h3>Answer as the brand, then run another round</h3>
+          <p>On the Feed, the <b>Brand desk</b> lets you post a statement, apologise, joke back, pull the ad or stay quiet. <b>World event</b> adds a rival move, a news story or a creator's post, and you choose what share of people see it.</p>
+          <p>Click <b>Next round</b>, <b>Run 3 rounds</b> or <b>Run 10 rounds</b>. The report then shows what happened around each move, so you can compare responses.</p>
+        </div>
+        <figure class="shot"><img src="img/app-feed.jpg" width="1280" height="720" loading="lazy" alt="The Awam feed after three rounds, with the Brand desk and World event panels on the right."><figcaption>The Feed, with the Brand desk on the right.</figcaption></figure>
+      </li>
+    </ol>
+    <div class="how-foot">
+      <div><b>How long and how much?</b><p>Demo mode costs nothing. With a model, 1,000 people for 3 rounds is roughly 180 model calls, about Rs 6 at Sarvam's introductory price. See <a href="#scale">Cost and size</a> for larger crowds.</p></div>
+      <div><b>What it is not</b><p>It is a rehearsal, not a forecast. It does not score your ad, and no real person said anything it shows. It has not yet been checked against how real people reacted.</p></div>
+    </div>
   </div>
 </section>
 
@@ -125,58 +201,58 @@
 <section class="alt" id="platform">
   <div class="wrap">
     <div class="sec-head">
-      <h2>One workflow, from brief to board-ready report</h2>
-      <p class="lede">Six stages, each producing something your team can review and change.</p>
+      <h2>What happens inside a run</h2>
+      <p class="lede">From a brief to a board-ready report in six stages. Each one produces something your team can check and change.</p>
     </div>
     <div class="steps">
       <ol class="step-list" id="step-list" role="tablist" aria-label="Platform stages" style="--p:1">
-        <li role="presentation"><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true"><span class="n" aria-hidden="true">1</span>Brief intelligence</button></li>
-        <li role="presentation"><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false"><span class="n" aria-hidden="true">2</span>Tension map</button></li>
-        <li role="presentation"><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false"><span class="n" aria-hidden="true">3</span>Regional audiences</button></li>
-        <li role="presentation"><button type="button" role="tab" id="t4" aria-controls="p4" aria-selected="false"><span class="n" aria-hidden="true">4</span>Live rehearsal</button></li>
-        <li role="presentation"><button type="button" role="tab" id="t5" aria-controls="p5" aria-selected="false"><span class="n" aria-hidden="true">5</span>Brand desk</button></li>
-        <li role="presentation"><button type="button" role="tab" id="t6" aria-controls="p6" aria-selected="false"><span class="n" aria-hidden="true">6</span>Reporting</button></li>
+        <li role="presentation"><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true"><span class="n" aria-hidden="true">1</span>Read your brief</button></li>
+        <li role="presentation"><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false"><span class="n" aria-hidden="true">2</span>Map the tensions</button></li>
+        <li role="presentation"><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false"><span class="n" aria-hidden="true">3</span>Build the crowd</button></li>
+        <li role="presentation"><button type="button" role="tab" id="t4" aria-controls="p4" aria-selected="false"><span class="n" aria-hidden="true">4</span>Run the rounds</button></li>
+        <li role="presentation"><button type="button" role="tab" id="t5" aria-controls="p5" aria-selected="false"><span class="n" aria-hidden="true">5</span>Answer as the brand</button></li>
+        <li role="presentation"><button type="button" role="tab" id="t6" aria-controls="p6" aria-selected="false"><span class="n" aria-hidden="true">6</span>Read the report</button></li>
       </ol>
       <div class="step-rail" aria-hidden="true"><i></i></div>
       <div id="step-panels">
         <div class="step-panel" id="p1" role="tabpanel" aria-labelledby="t1">
           <div class="step-copy">
-          <h3>Brief intelligence</h3>
+          <h3>Read your brief</h3>
           <p>Load a brief, a research document or a web page: text, Word, PDF or a public address. Awam extracts the category, audience, rival brands, claims and likely sore points, and quotes the exact words it relied on. Your team reviews and edits the result before anything runs.</p>
           <div class="out"><b>What you get</b><p>A confirmed brief that every simulated account works from.</p></div></div>
           <figure class="panel step-art"><svg data-scene="st1" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet"></svg><figcaption>Illustration</figcaption></figure>
         </div>
         <div class="step-panel" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
           <div class="step-copy">
-          <h3>Tension map</h3>
+          <h3>Map the tensions</h3>
           <p>Awam links rivals to the claims they could dispute, rivals to the weak points they could exploit, and weak points to the claims they undermine. Each link is tied to a passage in the brief, and your team can remove any of them.</p>
           <div class="out"><b>What you get</b><p>A map of where the campaign is exposed, before it is public.</p></div></div>
           <figure class="panel step-art"><svg data-scene="st2" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet"></svg><figcaption>Illustration</figcaption></figure>
         </div>
         <div class="step-panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
           <div class="step-copy">
-          <h3>Regional audiences</h3>
+          <h3>Build the crowd</h3>
           <p>Up to 100,000 simulated accounts across 34 states and union territories, starting with Tamil Nadu, Maharashtra and Uttar Pradesh. Each carries a fact sheet drawn from NFHS-6, HCES, TRAI and Census figures, with the source attached. Scripted accounts, such as a meme page, a reporter, a nitpicker and a rival's fan, stir the feed.</p>
           <div class="out"><b>What you get</b><p>A crowd you can inspect, down to the facts behind each account.</p></div></div>
           <figure class="panel step-art"><svg data-scene="st3" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet"></svg><figcaption>Illustration</figcaption></figure>
         </div>
         <div class="step-panel" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
           <div class="step-copy">
-          <h3>Live rehearsal</h3>
+          <h3>Run the rounds</h3>
           <p>The campaign enters an X-style feed. Each round, the accounts that are online like, share, quote, reply or stay silent, and each remembers what it did before. Add a rival launch, a news story or an influencer's post part-way through, and run up to 60 rounds in one click.</p>
           <div class="out"><b>What you get</b><p>A conversation you can watch, pause and steer.</p></div></div>
           <figure class="panel step-art"><svg data-scene="st4" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet"></svg><figcaption>Illustration</figcaption></figure>
         </div>
         <div class="step-panel" id="p5" role="tabpanel" aria-labelledby="t5" hidden>
           <div class="step-copy">
-          <h3>Brand desk</h3>
+          <h3>Answer as the brand</h3>
           <p>Respond as the brand: reply, post a statement, apologise, joke back, pull the ad or stay quiet. Run the next round and see what the move did.</p>
           <div class="out"><b>What you get</b><p>A logged record of each response, with what happened around it.</p></div></div>
           <figure class="panel step-art"><svg data-scene="st5" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet"></svg><figcaption>Illustration</figcaption></figure>
         </div>
         <div class="step-panel" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
           <div class="step-copy">
-          <h3>Reporting</h3>
+          <h3>Read the report</h3>
           <p>A plain-English report with counts by state, the posts that travelled and what happened around each brand move. Ask follow-up questions, and every answer cites the numbered reactions behind it. Optionally run an independent second copy and see whether the two agree.</p>
           <div class="out"><b>What you get</b><p>A report your leadership can follow, with the evidence attached.</p></div></div>
           <figure class="panel step-art"><svg data-scene="st6" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet"></svg><figcaption>Illustration</figcaption></figure>
@@ -260,31 +336,24 @@
 <section id="regions">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Sourced from <span class="accent">public data</span></h2>
-      <p class="lede">Every simulated account carries facts from national surveys, with the source and year attached. Start with all 34 on one map, then rank them, then compare three states in detail.</p>
+      <h2>The real numbers behind every simulated person</h2>
+      <p class="lede">Awam does not invent its audiences. Each simulated account is drawn from published figures for its state: who has a phone, who has been online, what a household spends. Every figure links to its source. Rehearse on a single India average and you would miss the gaps below.</p>
     </div>
     <div class="india" id="india">
-      <h3>All of India, state by state</h3>
+      <h3>How far apart are the states?</h3>
       <p class="gap-lead" id="india-lead"></p>
-      <div class="chips" id="india-chips" role="group" aria-label="Measure for the map"></div>
+      <p class="how-read">Each bar is one state, and the further right it sits, the higher the figure. Pick a measure, then look up any state.</p>
+      <div class="chips" id="india-chips" role="group" aria-label="Measure"></div>
       <div class="india-tools">
-        <div class="seg" id="india-seg" role="group" aria-label="Group">
-          <button type="button" aria-pressed="true" data-g="urban">Town or city</button>
-          <button type="button" aria-pressed="false" data-g="rural">Village</button>
-          <button type="button" aria-pressed="false" data-g="total">Whole state</button>
-        </div>
-        <div class="seg" id="india-view" role="group" aria-label="Layout">
-          <button type="button" aria-pressed="true" data-v="map">Map</button>
-          <button type="button" aria-pressed="false" data-v="rank">Ranked</button>
-        </div>
-        <div class="india-key" id="india-key" aria-hidden="true"></div>
+        <label class="pick" for="india-pick">Look up a state <select id="india-pick"></select></label>
+        <div class="india-key" id="india-key" aria-hidden="true"><span><i class="town"></i>Town or city</span><span><i class="vil"></i>Village</span></div>
       </div>
-      <div class="tiles" id="tiles" role="group" aria-label="States and union territories"></div>
-      <p class="india-read" id="india-read" aria-live="polite">Hover or focus a state to read its figures.</p>
+      <div class="spread pre" id="spread"></div>
+      <p class="india-read" id="india-read" aria-live="polite">Hover over a bar, or choose a state above, to read its figures.</p>
       <p class="srcline" id="india-src"></p>
     </div>
     <div class="gap" id="gap">
-      <h3>Town and village are far apart, and by different amounts in each state</h3>
+      <h3>Inside one state, town and village are far apart</h3>
       <p class="gap-lead" id="gap-lead"></p>
       <div class="gap-tools">
         <div class="seg" id="gap-seg" role="group" aria-label="Chart view">
@@ -298,7 +367,8 @@
       <div class="gap-tip" id="gap-tip" role="status" hidden></div>
     </div>
     <div class="conn" id="conn">
-      <h3>Where the phones are, circle by circle</h3>
+      <h3>Context: where the phones are</h3>
+      <p class="how-read">Shown for context. It counts mobile connections, not people, and Awam does not use it to size a crowd.</p>
       <p class="gap-lead" id="conn-lead"></p>
       <div class="conn-list" id="conn-body" role="list" aria-label="Mobile connections by telecom circle"></div>
       <button type="button" class="more" id="conn-more" aria-expanded="false" hidden>Show all circles</button>
@@ -332,7 +402,7 @@
 <section id="scale">
   <div class="wrap">
     <div class="sec-head">
-      <h2>From a pilot to 100,000 simulated people</h2>
+      <h2>From a first test to 100,000 simulated people</h2>
       <p class="lede">Choose a crowd and a number of rounds to see the model usage a study needs, before you run it. Awam shows the same estimate in the product.</p>
     </div>
     <div class="cost">
@@ -388,14 +458,15 @@
   </div>
 </section>
 
-<section class="closing" id="pilot">
+<section class="closing" id="start">
   <div class="wrap">
-    <h2>See Awam on your <span class="accent">next decision</span></h2>
-    <p class="lede">Bring a live brief and run a pilot study on it.</p>
+    <h2>Ready to try it?</h2>
+    <p class="lede">The code, the instructions and the data sources are all on GitHub. It takes about ten minutes to get to your first run.</p>
     <div class="actions">
-      <a class="pill solid" href="mailto:vivek.mangipudi@hotmail.com?subject=Awam%20pilot%20request">Request a pilot</a>
-      <a class="pill line-dark" href="#platform">See how it works</a>
+      <a class="pill solid" href="https://github.com/smolvivek/chowk" rel="noopener">Get Awam on GitHub</a>
+      <a class="pill line-dark" href="#how">Read the steps again</a>
     </div>
+    <p class="contact">Stuck, or want help running it on a live brief? Write to <a href="mailto:vivek.mangipudi@hotmail.com?subject=Awam%20question">vivek.mangipudi@hotmail.com</a> and say which brand, which states and what you want to find out.</p>
   </div>
 </section>
 </main>
@@ -413,12 +484,12 @@
         <a href="#regions">Regions</a>
         <a href="#method">Method</a>
         <a href="#scale">Scale</a>
-        <a href="#pilot">Request a pilot</a>
+        <a href="https://github.com/smolvivek/chowk" rel="noopener">GitHub</a>
       </nav>
     </div>
     <div class="legal">
       <p>Awam simulates audiences. Everything it shows is simulated and no real person said it. Results are directional and are not predictions of real-world outcomes.</p>
-      <p>Audience figures come from NFHS-6 (2023-24), HCES (2023-24), TRAI (2026) and Census 2011, each linked where it is used. Awam is built on the <a href="https://github.com/camel-ai/oasis">OASIS</a> simulation framework by CAMEL-AI.</p>
+      <p>Audience figures come from NFHS-6 (2023-24), HCES (2023-24), TRAI (2026) and Census 2011, each linked where it is used. Awam is open source (Apache-2.0) and built on the <a href="https://github.com/camel-ai/oasis">OASIS</a> simulation framework by CAMEL-AI.</p>
       <p>&copy; 2026 Awam.</p>
     </div>
   </div>

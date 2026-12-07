@@ -187,7 +187,7 @@ The states Awam can simulate are listed once, in [`data/states.csv`](data/states
 two-letter code, main language, and whether a new run starts with it). The engine, the persona builder, the persona download script and the
 tests all read that file. To add a state, add its row there and its published figures to
 `data/state_facts.csv`; a test fails if a listed state is missing any of the figures it needs. The
-website's all-India tile map reads the same figures.
+website's state-by-state chart reads the same figures.
 
 **Coverage today: 34 of 36 states and union territories.** New runs start with Tamil Nadu,
 Maharashtra and Uttar Pradesh; any of the 34 can be chosen. Two are not listed, on purpose:
