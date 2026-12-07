@@ -117,6 +117,8 @@
         t.tabIndex = on ? 0 : -1;
         $("#" + t.getAttribute("aria-controls")).hidden = !on;
       });
+      $("#step-list").style.setProperty("--p", i + 1);
+      var rail = $(".step-rail"); if (rail) rail.style.setProperty("--p", i + 1);
       if (focus) tabs[i].focus();
     }
     tabs.forEach(function (t, i) {
