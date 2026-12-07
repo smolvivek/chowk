@@ -10,15 +10,16 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://awam-umber.vercel.app/">
 <meta property="og:title" content="Awam: rehearse India's response before you book the media">
-<meta property="og:description" content="Simulated audiences across 34 Indian states and union territories, built on public survey data, for brand, agency and communications teams.">
-<meta property="og:image" content="https://awam-umber.vercel.app/og.png">
+<meta property="og:description" content="Paste in an ad or a statement, pick from 34 Indian states and union territories, and watch a simulated crowd react round by round. Free and open source.">
+<meta property="og:image" content="https://awam-umber.vercel.app/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Awam logo beside a field of dots, each standing for a simulated account, with the line: rehearse India's response before you book the media.">
+<meta property="og:image:alt" content="The Awam logo and the line: rehearse India's response before you book the media. Beside it, a chart of women with a mobile phone they use themselves, town against village, for Tamil Nadu (83% and 72%), Maharashtra (80% and 51%), Uttar Pradesh (67% and 53%) and Gujarat (76% and 46%). NFHS-6, 2023-24.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Awam: rehearse India's response before you book the media">
 <meta name="twitter:description" content="Simulated audiences across 34 Indian states and union territories, built on public survey data.">
-<meta name="twitter:image" content="https://awam-umber.vercel.app/og.png">
+<meta name="twitter:image" content="https://awam-umber.vercel.app/og.png?v=2">
+<meta name="twitter:image:alt" content="A chart of women with a mobile phone they use themselves, town against village, in four Indian states. NFHS-6, 2023-24.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -38,9 +39,9 @@
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2b6767"/><circle cx="16.00" cy="6.00" r="2.4" fill="#fff"/><circle cx="24.66" cy="11.00" r="2.4" fill="#a8e6df"/><circle cx="24.66" cy="21.00" r="2.4" fill="#fff"/><circle cx="16.00" cy="26.00" r="2.4" fill="#fff"/><circle cx="7.34" cy="21.00" r="2.4" fill="#fff"/><circle cx="7.34" cy="11.00" r="2.4" fill="#fff"/><circle cx="16" cy="16" r="4" fill="#fff"/></svg><span>awam</span>
     </a>
     <nav aria-label="Sections">
-      <a class="link" href="#platform">What it does</a>
+      <a class="link" href="#story">What it does</a>
       <a class="link" href="#decisions">Use cases</a>
-      <a class="link" href="#regions">The data</a>
+      <a class="link" href="#regions">The evidence</a>
       <a class="link" href="#method">Method</a>
       <a class="link" href="#scale">Cost and size</a>
       <a class="pill line-light" href="#how">How to use</a>
@@ -48,9 +49,9 @@
     </nav>
     <div class="mobile-panel" id="mobile-panel">
       <a href="#how">How to use</a>
-      <a href="#platform">What it does</a>
+      <a href="#story">What it does</a>
       <a href="#decisions">Use cases</a>
-      <a href="#regions">The data</a>
+      <a href="#regions">The evidence</a>
       <a href="#method">Method</a>
       <a href="#scale">Cost and size</a>
     </div>
@@ -66,7 +67,7 @@
       <h1><span class="ln"><span>Rehearse India's</span></span><span class="ln"><span>response before you</span></span><span class="ln"><span>book the media</span></span></h1>
       <p class="hero-lead">Awam is a free, open-source app that runs on your computer. Paste in an ad, a claim or a crisis statement, pick from 34 Indian states and union territories, and a simulated crowd reacts round by round. You read the result in plain English.</p>
       <div class="actions">
-        <a class="pill solid" href="#how">How to use Awam</a>
+        <a class="pill solid" href="#story">See what it does</a>
         <a class="pill line-light" href="https://github.com/smolvivek/chowk" rel="noopener">Get it on GitHub</a>
       </div>
     </div>
@@ -74,78 +75,56 @@
   </div>
 </section>
 
-<section id="how">
+<section class="story" id="story" aria-labelledby="story-h">
   <div class="wrap">
     <div class="sec-head">
-      <h2>How to use Awam</h2>
-      <p class="lede">Awam is an app you run on your own computer. There is no website to sign in to. These five steps take you from installing it to reading your first report.</p>
+      <h2 id="story-h">What Awam does, from one ad to one report</h2>
+      <p class="lede">Scroll through six steps. The picture on the right changes with each one, and the figures in it come from the published survey data Awam uses.</p>
     </div>
-    <ol class="how-steps">
-      <li class="how-step">
-        <div class="how-copy">
-          <span class="how-n" aria-hidden="true">1</span>
-          <h3>Install it on your computer</h3>
-          <p>You need Python 3.11, about 6 GB of free disk space and a terminal window. Paste these lines one after another. The project is called chowk on GitHub; Awam is what you see on screen.</p>
-          <p>When the last line says it is running, open <b>http://127.0.0.1:8765</b> in your browser. On Windows, use <b>.venv\Scripts\activate</b> for the fourth line.</p>
+    <div class="story-grid" id="story-grid">
+      <div class="story-stage" id="story-stage" aria-hidden="true">
+        <div class="stage-frame">
+          <div class="sp on" data-p="0" id="sp0"></div>
+          <div class="sp" data-p="1" id="sp1"></div>
+          <div class="sp" data-p="2" id="sp2"></div>
+          <div class="sp" data-p="3" id="sp3"></div>
+          <div class="sp" data-p="4" id="sp4"></div>
+          <div class="sp" data-p="5" id="sp5"></div>
         </div>
-        <div class="how-side">
-          <div class="code"><button type="button" class="copy" data-copy="git clone https://github.com/smolvivek/chowk.git&#10;cd chowk&#10;python3.11 -m venv .venv&#10;source .venv/bin/activate&#10;pip install -r requirements.txt&#10;python -m chowk">Copy</button><pre tabindex="0"><code>git clone https://github.com/smolvivek/chowk.git
-cd chowk
-python3.11 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m chowk</code></pre></div>
-        </div>
-      </li>
-      <li class="how-step">
-        <div class="how-copy">
-          <span class="how-n" aria-hidden="true">2</span>
-          <h3>Try demo mode, then connect a language model</h3>
-          <p>With no settings, Awam starts in demo mode. Reactions are dice rolls and the text is obvious placeholder, so it shows you how the screens work and tells you nothing about your ad.</p>
-          <p>For real reactions, copy the file <b>.env.example</b> to <b>.env</b>, choose a provider, add your key and restart. It works with Sarvam, Claude, OpenAI or any compatible service, including a model on your own computer through Ollama. Your campaign text goes to the provider you choose, so do not paste client work you may not send there.</p>
-        </div>
-        <div class="how-side">
-          <div class="code"><button type="button" class="copy" data-copy="CHOWK_PROVIDER=anthropic&#10;CHOWK_API_KEY=your-key-here">Copy</button><pre tabindex="0"><code>CHOWK_PROVIDER=anthropic
-CHOWK_API_KEY=your-key-here</code></pre></div>
-          <p class="how-note">Use <b>sarvam</b> or <b>openai</b> in place of <b>anthropic</b> to pick another provider.</p>
-        </div>
-      </li>
-      <li class="how-step">
-        <div class="how-copy">
-          <span class="how-n" aria-hidden="true">3</span>
-          <h3>Set up a run on the New run screen</h3>
-          <ul>
-            <li><b>The ad, script or post.</b> Write it the way people would see it. For a film, describe what happens and the lines.</li>
-            <li><b>Brief (optional).</b> Paste a brief, load a .txt, .md, .pdf or .docx file, or read a web page, then click Read the brief. Awam lists the rival brands, claims and sore points it found, with the exact words it relied on. Correct the lists before you run. This step needs a connected model.</li>
-            <li><b>States.</b> Tick any of the 34. Tamil Nadu, Maharashtra and Uttar Pradesh are ticked to begin with.</li>
-            <li><b>How many people.</b> Start with 1,000 for a quick look.</li>
-            <li><b>Run the rehearsal.</b> The first rounds play out, then you land on the Feed.</li>
-          </ul>
-        </div>
-        <figure class="shot"><img src="img/app-new-run.jpg" width="1280" height="860" loading="lazy" alt="The New run screen in Awam, with fields for brand name, the ad text and a list of states to tick."><figcaption>The New run screen, shown here in demo mode.</figcaption></figure>
-      </li>
-      <li class="how-step">
-        <div class="how-copy">
-          <span class="how-n" aria-hidden="true">4</span>
-          <h3>Read what the crowd did</h3>
-          <p>The <b>Feed</b> shows your ad with the replies, reposts and likes under it. The <b>Report</b> says in plain English how many people saw it, reacted or stayed silent, state by state, and which posts drew the most.</p>
-          <p>Ask the report a question, such as why one state turned negative, and the answer cites the numbered reactions behind it. On <b>People and data</b>, open any account to see where each of its facts came from.</p>
-        </div>
-        <figure class="shot"><img src="img/app-report.jpg" width="1280" height="720" loading="lazy" alt="The Awam report screen, with a plain-English summary and a count for each state."><figcaption>The Report screen after a demo run of 1,000 people and 3 rounds.</figcaption></figure>
-      </li>
-      <li class="how-step">
-        <div class="how-copy">
-          <span class="how-n" aria-hidden="true">5</span>
-          <h3>Answer as the brand, then run another round</h3>
-          <p>On the Feed, the <b>Brand desk</b> lets you post a statement, apologise, joke back, pull the ad or stay quiet. <b>World event</b> adds a rival move, a news story or a creator's post, and you choose what share of people see it.</p>
-          <p>Click <b>Next round</b>, <b>Run 3 rounds</b> or <b>Run 10 rounds</b>. The report then shows what happened around each move, so you can compare responses.</p>
-        </div>
-        <figure class="shot"><img src="img/app-feed.jpg" width="1280" height="720" loading="lazy" alt="The Awam feed after three rounds, with the Brand desk and World event panels on the right."><figcaption>The Feed, with the Brand desk on the right.</figcaption></figure>
-      </li>
-    </ol>
-    <div class="how-foot">
-      <div><b>How long and how much?</b><p>Demo mode costs nothing. With a model, 1,000 people for 3 rounds is roughly 180 model calls, about Rs 6 at Sarvam's introductory price. See <a href="#scale">Cost and size</a> for larger crowds.</p></div>
-      <div><b>What it is not</b><p>It is a rehearsal, not a forecast. It does not score your ad, and no real person said anything it shows. It has not yet been checked against how real people reacted.</p></div>
+        <ol class="stage-track" id="stage-track">
+          <li class="on">Ad</li><li>States</li><li>People</li><li>Town and village</li><li>Reaction</li><li>Report</li>
+        </ol>
+      </div>
+      <ol class="story-steps" id="story-steps">
+        <li class="sstep on" data-s="0">
+          <h3>You start with what you are about to publish</h3>
+          <p>An ad, a film script, a social post, a claim or a crisis statement. Paste it into Awam, or load the brief it came from.</p>
+        </li>
+        <li class="sstep" data-s="1">
+          <h3>You choose where it will run</h3>
+          <p>Tick any of the 34 Indian states and union territories. Tamil Nadu, Maharashtra and Uttar Pradesh are ticked to begin with, and a run can use one state or all of them.</p>
+        </li>
+        <li class="sstep" data-s="2">
+          <h3>Awam builds the people who would see it</h3>
+          <p id="story-p2">Each simulated person is made from published survey figures for their state. Take one of them: women with a mobile phone they use themselves, from the 2023-24 National Family Health Survey.</p>
+        </li>
+        <li class="sstep" data-s="3">
+          <h3>A town and a village in the same state are different audiences</h3>
+          <p id="story-p3">Awam keeps the town and village figures apart, so a person who lives in a village gets the village figures for their state.</p>
+        </li>
+        <li class="sstep" data-s="4">
+          <h3>The crowd reacts, round by round</h3>
+          <p>Simulated accounts read your ad, reply, repost, joke and argue. Each round the conversation moves on. You can answer as the brand and see what the answer changes.</p>
+        </li>
+        <li class="sstep" data-s="5">
+          <h3>You read the result in plain English</h3>
+          <p>The report says who saw it, who reacted and who stayed silent, state by state. Ask it a question and every answer points to the numbered reactions behind it. It is a rehearsal, not a forecast.</p>
+          <div class="actions story-cta">
+            <a class="pill solid" href="https://github.com/smolvivek/chowk" rel="noopener">Get Awam on GitHub</a>
+            <a class="pill line-dark" href="#how">How to use it</a>
+          </div>
+        </li>
+      </ol>
     </div>
   </div>
 </section>
@@ -332,8 +311,8 @@ CHOWK_API_KEY=your-key-here</code></pre></div>
 <section id="regions">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Where the simulated people come from</h2>
-      <p class="lede">Each simulated person is built from published survey figures for the state they live in: who has a phone, who has been online, how long people stay in school, what a household spends. Every figure links to its source. This section shows that data for all 34 states and union territories we cover.</p>
+      <h2>The figures behind the story</h2>
+      <p class="lede">The story at the top of the page used one survey figure. This section holds all of them, for all 34 states and union territories: who has a phone, who has been online, how long people stay in school and what a household spends. Pick a measure, compare any states, and open the table to see each figure with its survey and link.</p>
     </div>
     <div class="india" id="india">
       <h3>How far apart are the states?</h3>
@@ -460,6 +439,82 @@ CHOWK_API_KEY=your-key-here</code></pre></div>
   </div>
 </section>
 
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>How to use Awam</h2>
+      <p class="lede">Awam is an app you run on your own computer. There is no website to sign in to. These five steps take you from installing it to reading your first report.</p>
+    </div>
+    <ol class="how-steps">
+      <li class="how-step">
+        <div class="how-copy">
+          <span class="how-n" aria-hidden="true">1</span>
+          <h3>Install it on your computer</h3>
+          <p>You need Python 3.11, about 6 GB of free disk space and a terminal window. Paste these lines one after another. The project is called chowk on GitHub; Awam is what you see on screen.</p>
+          <p>When the last line says it is running, open <b>http://127.0.0.1:8765</b> in your browser. On Windows, use <b>.venv\Scripts\activate</b> for the fourth line.</p>
+        </div>
+        <div class="how-side">
+          <div class="code"><button type="button" class="copy" data-copy="git clone https://github.com/smolvivek/chowk.git&#10;cd chowk&#10;python3.11 -m venv .venv&#10;source .venv/bin/activate&#10;pip install -r requirements.txt&#10;python -m chowk">Copy</button><pre tabindex="0"><code>git clone https://github.com/smolvivek/chowk.git
+cd chowk
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m chowk</code></pre></div>
+        </div>
+      </li>
+      <li class="how-step">
+        <div class="how-copy">
+          <span class="how-n" aria-hidden="true">2</span>
+          <h3>Try demo mode, then connect a language model</h3>
+          <p>With no settings, Awam starts in demo mode. Reactions are dice rolls and the text is obvious placeholder, so it shows you how the screens work and tells you nothing about your ad.</p>
+          <p>For real reactions, copy the file <b>.env.example</b> to <b>.env</b>, choose a provider, add your key and restart. It works with Sarvam, Claude, OpenAI or any compatible service, including a model on your own computer through Ollama. Your campaign text goes to the provider you choose, so do not paste client work you may not send there.</p>
+        </div>
+        <div class="how-side">
+          <div class="code"><button type="button" class="copy" data-copy="CHOWK_PROVIDER=anthropic&#10;CHOWK_API_KEY=your-key-here">Copy</button><pre tabindex="0"><code>CHOWK_PROVIDER=anthropic
+CHOWK_API_KEY=your-key-here</code></pre></div>
+          <p class="how-note">Use <b>sarvam</b> or <b>openai</b> in place of <b>anthropic</b> to pick another provider.</p>
+        </div>
+      </li>
+      <li class="how-step">
+        <div class="how-copy">
+          <span class="how-n" aria-hidden="true">3</span>
+          <h3>Set up a run on the New run screen</h3>
+          <ul>
+            <li><b>The ad, script or post.</b> Write it the way people would see it. For a film, describe what happens and the lines.</li>
+            <li><b>Brief (optional).</b> Paste a brief, load a .txt, .md, .pdf or .docx file, or read a web page, then click Read the brief. Awam lists the rival brands, claims and sore points it found, with the exact words it relied on. Correct the lists before you run. This step needs a connected model.</li>
+            <li><b>States.</b> Tick any of the 34. Tamil Nadu, Maharashtra and Uttar Pradesh are ticked to begin with.</li>
+            <li><b>How many people.</b> Start with 1,000 for a quick look.</li>
+            <li><b>Run the rehearsal.</b> The first rounds play out, then you land on the Feed.</li>
+          </ul>
+        </div>
+        <figure class="shot"><img src="img/app-new-run.jpg" width="1280" height="860" loading="lazy" alt="The New run screen in Awam, with fields for brand name, the ad text and a list of states to tick."><figcaption>The New run screen, shown here in demo mode.</figcaption></figure>
+      </li>
+      <li class="how-step">
+        <div class="how-copy">
+          <span class="how-n" aria-hidden="true">4</span>
+          <h3>Read what the crowd did</h3>
+          <p>The <b>Feed</b> shows your ad with the replies, reposts and likes under it. The <b>Report</b> says in plain English how many people saw it, reacted or stayed silent, state by state, and which posts drew the most.</p>
+          <p>Ask the report a question, such as why one state turned negative, and the answer cites the numbered reactions behind it. On <b>People and data</b>, open any account to see where each of its facts came from.</p>
+        </div>
+        <figure class="shot"><img src="img/app-report.jpg" width="1280" height="720" loading="lazy" alt="The Awam report screen, with a plain-English summary and a count for each state."><figcaption>The Report screen after a demo run of 1,000 people and 3 rounds.</figcaption></figure>
+      </li>
+      <li class="how-step">
+        <div class="how-copy">
+          <span class="how-n" aria-hidden="true">5</span>
+          <h3>Answer as the brand, then run another round</h3>
+          <p>On the Feed, the <b>Brand desk</b> lets you post a statement, apologise, joke back, pull the ad or stay quiet. <b>World event</b> adds a rival move, a news story or a creator's post, and you choose what share of people see it.</p>
+          <p>Click <b>Next round</b>, <b>Run 3 rounds</b> or <b>Run 10 rounds</b>. The report then shows what happened around each move, so you can compare responses.</p>
+        </div>
+        <figure class="shot"><img src="img/app-feed.jpg" width="1280" height="720" loading="lazy" alt="The Awam feed after three rounds, with the Brand desk and World event panels on the right."><figcaption>The Feed, with the Brand desk on the right.</figcaption></figure>
+      </li>
+    </ol>
+    <div class="how-foot">
+      <div><b>How long and how much?</b><p>Demo mode costs nothing. With a model, 1,000 people for 3 rounds is roughly 180 model calls, about Rs 6 at Sarvam's introductory price. See <a href="#scale">Cost and size</a> for larger crowds.</p></div>
+      <div><b>What it is not</b><p>It is a rehearsal, not a forecast. It does not score your ad, and no real person said anything it shows. It has not yet been checked against how real people reacted.</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="closing" id="start">
   <div class="wrap">
     <h2>Ready to try it?</h2>
@@ -483,7 +538,7 @@ CHOWK_API_KEY=your-key-here</code></pre></div>
       <nav aria-label="Footer">
         <a href="#platform">Platform</a>
         <a href="#decisions">Use cases</a>
-        <a href="#regions">Regions</a>
+        <a href="#regions">Evidence</a>
         <a href="#method">Method</a>
         <a href="#scale">Scale</a>
         <a href="https://github.com/smolvivek/chowk" rel="noopener">GitHub</a>
@@ -498,6 +553,7 @@ CHOWK_API_KEY=your-key-here</code></pre></div>
 </footer>
 <script src="app.js"></script>
 <script src="scenes.js"></script>
+<script src="story.js"></script>
 <script src="motion.js"></script>
 </body>
 </html>
