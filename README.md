@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/smolvivek/chowk/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/smolvivek/chowk/actions/workflows/tests.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/smolvivek/mentat-research/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/smolvivek/mentat-research/actions/workflows/tests.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="licence" src="https://img.shields.io/badge/licence-Apache--2.0-2b6767"></a>
   <img alt="python" src="https://img.shields.io/badge/python-3.11-2b6767">
   <img alt="states" src="https://img.shields.io/badge/states%20and%20UTs-34-2b6767">
@@ -65,8 +65,8 @@ shows where it came from.
 You need Python 3.11, about 6 GB of free disk (the engine pulls in PyTorch) and a terminal.
 
 ```bash
-git clone https://github.com/smolvivek/chowk.git
-cd chowk
+git clone https://github.com/smolvivek/mentat-research.git
+cd mentat-research
 python3.11 -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
