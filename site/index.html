@@ -232,7 +232,7 @@ CHOWK_API_KEY=your-key-here</code></pre></div>
         <div class="step-panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
           <div class="step-copy">
           <h3>Build the crowd</h3>
-          <p>Up to 100,000 simulated accounts across 34 states and union territories, starting with Tamil Nadu, Maharashtra and Uttar Pradesh. Each carries a fact sheet drawn from NFHS-6, HCES, TRAI and Census figures, with the source attached. Scripted accounts, such as a meme page, a reporter, a nitpicker and a rival's fan, stir the feed.</p>
+          <p>Up to 100,000 simulated accounts across the states and union territories you tick, out of 34. Each carries a fact sheet drawn from NFHS-6, HCES, TRAI and Census figures, with the source attached. Scripted accounts, such as a meme page, a reporter, a nitpicker and a rival's fan, stir the feed.</p>
           <div class="out"><b>What you get</b><p>A crowd you can inspect, down to the facts behind each account.</p></div></div>
           <figure class="panel step-art"><svg data-scene="st3" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet"></svg><figcaption>Illustration</figcaption></figure>
         </div>
@@ -303,22 +303,18 @@ CHOWK_API_KEY=your-key-here</code></pre></div>
   </svg>
   <div class="wrap">
     <h2>Campaigns are approved in one room. India reacts in thousands.</h2>
-    <p class="field-lead">It is then read by people in a village in Uttar Pradesh, a town in Tamil Nadu and a suburb of Mumbai, who do not share a feed or a mood.</p>
-    <p class="field-lead">Each dot below is a simulated account. Select one to see the published figures behind it.</p>
+    <p class="field-lead">It is then read by people in a village in Bihar, a town in Kerala and a suburb of Mumbai, who do not share a feed or a mood.</p>
+    <p class="field-lead">Each dot below is a simulated account, grouped by region. Select one to see which state it lives in and the published figures behind it.</p>
     <div class="plaza">
       <div class="plaza-canvas">
-        <canvas id="plaza" role="img" aria-label="A visualisation of about a thousand simulated accounts in three groups, one for each state. Hovering over a dot shows published figures for its group."></canvas>
+        <canvas id="plaza" role="img" aria-label="A visualisation of simulated accounts from all 34 states and union territories, in six regional groups. Selecting a dot shows its state and the published figures for its group."></canvas>
       </div>
-      <div class="plaza-states">
-        <div><b>Tamil Nadu</b><span>48.4% urban</span></div>
-        <div><b>Maharashtra</b><span>45.2% urban</span></div>
-        <div><b>Uttar Pradesh</b><span>22.3% urban</span></div>
-      </div>
+      <div class="plaza-states" id="plaza-zones"></div>
       <div class="readout" id="readout" aria-live="polite">
         <b>Select a dot</b>
         See the published figures behind a simulated account: the survey, the year and the number. They describe the group the account stands for.
       </div>
-      <p class="truth">Illustrative visualisation. Each dot is a simulated account, coloured by whether it lives in a town or a village, in proportion to each state's urban share (Census 2011).</p>
+      <p class="truth">Illustrative visualisation. Each state has the same number of dots, coloured by town or village in proportion to its urban share (Census 2011). Regions follow India's zonal councils.</p>
       <div class="legend" aria-hidden="true">
         <span><i class="u"></i>Town or city</span>
         <span><i class="r"></i>Village</span>
@@ -327,7 +323,7 @@ CHOWK_API_KEY=your-key-here</code></pre></div>
     </div>
     <div class="stats">
       <div class="stat"><b><span data-stat="facts">51</span> figures</b><span>published, each with its survey, year and link</span></div>
-      <div class="stat"><b>34 states and UTs</b><span>with sourced figures, starting with Tamil Nadu, Maharashtra and Uttar Pradesh</span></div>
+      <div class="stat"><b>34 states and UTs</b><span>with sourced figures. A new run starts with three, and you can tick any of the 34</span></div>
       <div class="stat"><b>100,000</b><span>simulated accounts in the largest crowd</span></div>
     </div>
   </div>
@@ -336,8 +332,8 @@ CHOWK_API_KEY=your-key-here</code></pre></div>
 <section id="regions">
   <div class="wrap">
     <div class="sec-head">
-      <h2>The real numbers behind every simulated person</h2>
-      <p class="lede">Awam does not invent its audiences. Each simulated account is drawn from published figures for its state: who has a phone, who has been online, what a household spends. Every figure links to its source. Rehearse on a single India average and you would miss the gaps below.</p>
+      <h2>Where the simulated people come from</h2>
+      <p class="lede">Each simulated person is built from published survey figures for the state they live in: who has a phone, who has been online, how long people stay in school, what a household spends. Every figure links to its source. This section shows that data for all 34 states and union territories we cover.</p>
     </div>
     <div class="india" id="india">
       <h3>How far apart are the states?</h3>
@@ -355,6 +351,12 @@ CHOWK_API_KEY=your-key-here</code></pre></div>
     <div class="gap" id="gap">
       <h3>Inside one state, town and village are far apart</h3>
       <p class="gap-lead" id="gap-lead"></p>
+      <div class="gap-pick">
+        <label for="gap-add">Compare states <select id="gap-add"></select></label>
+        <div class="pchips" id="gap-chips" aria-label="States being compared"></div>
+        <button type="button" class="linkbtn" id="gap-widest">Show the five widest gaps</button>
+        <button type="button" class="linkbtn" id="gap-reset">Reset</button>
+      </div>
       <div class="gap-tools">
         <div class="seg" id="gap-seg" role="group" aria-label="Chart view">
           <button type="button" aria-pressed="true" data-view="access">Access and schooling</button>
@@ -496,5 +498,6 @@ CHOWK_API_KEY=your-key-here</code></pre></div>
 </footer>
 <script src="app.js"></script>
 <script src="scenes.js"></script>
+<script src="motion.js"></script>
 </body>
 </html>

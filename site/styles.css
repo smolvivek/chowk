@@ -492,3 +492,35 @@ html.js .scene.in .draw { stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce) { .mk { transition: none; } .spread.pre .mk { opacity: .62; left: calc(var(--x, 0) * 1%); } }
 .india-key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 6px; vertical-align: -1px; }
 @media (max-width: 640px) { .mk.c-TN i { top: calc(100% + 17px); } .mk.c-UP i { top: calc(100% + 30px); } .lane { margin-bottom: 48px; } .spread { padding-bottom: 38px; } }
+
+.gap-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 18px 0 4px; }
+.gap-pick label { font-size: 15px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 10px; }
+.gap-pick select { font: 300 15px/1.2 var(--text); padding: 9px 12px; border-radius: 10px; border: 1px solid #b5b5b5; background: #fff; color: var(--ink); min-width: 210px; max-width: 100%; }
+.pchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pchip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 6px 5px 12px; border-radius: 16px; background: #eef3f3; color: var(--ink); font-size: 13.5px; }
+.pchip button { border: 0; background: none; font-size: 17px; line-height: 1; padding: 2px 7px; cursor: pointer; color: var(--ink-2); border-radius: 12px; }
+.pchip button:hover { background: #dbe5e5; }
+.linkbtn { border: 0; background: none; color: var(--accent-text); font: 400 14.5px/1.2 var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px 2px; }
+@media (pointer: coarse) { .linkbtn { min-height: 44px; } .pchip button { min-width: 32px; min-height: 32px; } }
+
+/* scroll motion */
+.progress { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 70; pointer-events: none; }
+.progress i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+html.js .rv { opacity: 0; transform: translateY(22px); transition: opacity .7s ease calc(var(--rd, 0) * 90ms), transform .8s cubic-bezier(.2, .7, .2, 1) calc(var(--rd, 0) * 90ms); }
+html.js .rv.big { transform: translateY(34px) scale(.985); }
+html.js .rv.in { opacity: 1; transform: none; }
+/* how-to timeline */
+.how-steps { position: relative; --hl: 0px; --hp: 0; }
+.how-steps::before, .how-steps::after { content: ""; position: absolute; left: 16px; top: 17px; width: 2px; height: var(--hl); border-radius: 1px; }
+.how-steps::before { background: var(--line); }
+.how-steps::after { background: var(--accent); transform-origin: top; transform: scaleY(var(--hp)); }
+.how-step { position: relative; padding-left: 62px; }
+.how-n { position: absolute; left: 0; top: 0; z-index: 1; background: #fff; color: var(--accent); border: 2px solid var(--line); transition: background-color .35s ease, color .35s ease, border-color .35s ease, transform .35s cubic-bezier(.2, .7, .2, 1); }
+.how-step.reached .how-n { background: var(--accent); color: #fff; border-color: var(--accent); transform: scale(1.08); }
+.how-copy h3 { margin-top: 2px; min-height: 34px; display: flex; align-items: center; }
+@media (max-width: 640px) { .how-step { padding-left: 50px; } .how-n { width: 30px; height: 30px; } .how-steps::before, .how-steps::after { left: 14px; top: 15px; } }
+/* charts draw when reached */
+html.js .conn .conn-bar i { transform: scaleX(0); transform-origin: left; transition: transform .9s cubic-bezier(.2, .7, .2, 1) calc(var(--k, 0) * 70ms); }
+html.js .conn.in .conn-bar i { transform: none; }
+@media (prefers-reduced-motion: reduce) { html.js .rv, html.js .rv.big { opacity: 1; transform: none; transition: none; } .how-n { transition: none; } html.js .conn .conn-bar i { transform: none; transition: none; } }
+@media (max-width: 640px) { .gap-pick label { width: 100%; flex-wrap: wrap; } .gap-pick select { flex: 1; min-width: 0; } }

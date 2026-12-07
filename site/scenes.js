@@ -27,17 +27,18 @@
       s.setAttribute("viewBox", "0 0 520 290");
       var id = "gw" + (++gid), df = mk("defs", {}, s), g = mk("linearGradient", { id: id, x1: 0, x2: 1, y1: 0, y2: 0 }, df);
       mk("stop", { offset: 0, "stop-color": C.lite, "stop-opacity": .1 }, g); mk("stop", { offset: 1, "stop-color": C.lite, "stop-opacity": .95 }, g);
-      var cols = ["Tamil Nadu", "Maharashtra", "Uttar Pradesh"], xs = [170, 278, 386];
-      var val = [[.18, .34, .26], [.42, .22, .55], [.3, .62, .96]];
-      cols.forEach(function (c, k) { label(s, xs[k] + 50, 24, c); });
+      var cols = ["KL", "TN", "MH", "UP", "WB", "AS"], xs = [110, 168, 226, 284, 342, 400], cw = 54;
+      var val = [[.2, .15, .32, .44, .3, .38], [.3, .42, .18, .5, .62, .34], [.26, .4, .55, .94, .46, .3]];
+      cols.forEach(function (c, k) { label(s, xs[k] + cw / 2, 24, c); });
       val.forEach(function (row, r) {
         var y = 40 + r * 62;
         label(s, 28, y + 33, "Claim " + (r + 1), { a: "start", m: 1 });
-        row.forEach(function (v, k) { box(s, xs[k], y, 100, 54, 8, { fill: C.lite, "fill-opacity": (.1 + v * .85).toFixed(2), "class": "d" }, r * 3 + k); });
+        row.forEach(function (v, k) { box(s, xs[k], y, cw, 54, 8, { fill: C.lite, "fill-opacity": (.1 + v * .85).toFixed(2), "class": "d" }, r * 6 + k); });
       });
-      box(s, xs[2] - 3, 40 + 124 - 3, 106, 60, 11, { fill: "none", stroke: "#fff", "stroke-width": 2.2, "class": "ln" });
-      box(s, 170, 246, 200, 8, 4, { fill: "url(#" + id + ")" });
-      label(s, 170, 274, "Less doubt", { a: "start", m: 1 }); label(s, 370, 274, "More doubt", { a: "end", m: 1 });
+      box(s, xs[3] - 3, 40 + 124 - 3, cw + 6, 60, 11, { fill: "none", stroke: "#fff", "stroke-width": 2.2, "class": "ln" });
+      label(s, 468, 24, "+28", { m: 1 }); label(s, 468, 100, "more", { m: 1 });
+      box(s, 110, 246, 344, 8, 4, { fill: "url(#" + id + ")" });
+      label(s, 110, 274, "Less doubt", { a: "start", m: 1 }); label(s, 454, 274, "More doubt", { a: "end", m: 1 });
     },
     /* ---- why 2: a decision tree with an outcome bar on each branch ---- */
     why2: function (s) {
@@ -137,7 +138,7 @@
     /* build the crowd: one simulated person, each fact tagged with where it came from */
     st3: function (s) {
       s.setAttribute("viewBox", "0 0 420 300");
-      var pills = [["Tamil Nadu", 20, 84, 1], ["Maharashtra", 112, 96, 0], ["Uttar Pradesh", 216, 104, 0], ["+31 more", 328, 72, 0]];
+      var pills = [["Kerala", 20, 66, 1], ["Punjab", 94, 66, 0], ["Assam", 168, 62, 0], ["Odisha", 238, 66, 0], ["+30 more", 312, 88, 0]];
       pills.forEach(function (p, k) {
         var g = idx(mk("g", { "class": "d" }, s), k * 2);
         box(g, p[1], 16, p[2], 28, 14, { fill: p[3] ? C.lite : "none", stroke: C.lite, "stroke-width": 1.3 });
@@ -146,7 +147,7 @@
       var card = idx(mk("g", { "class": "d" }, s), 8);
       box(card, 20, 58, 380, 222, 12, { fill: "#f5f3f4" });
       mk("text", { x: 38, y: 86, "class": "tx ink b" }, card, "One simulated person");
-      mk("text", { x: 382, y: 86, "text-anchor": "end", "class": "tx ink", style: "opacity:.6" }, card, "Tamil Nadu");
+      mk("text", { x: 382, y: 86, "text-anchor": "end", "class": "tx ink", style: "opacity:.6" }, card, "Kerala");
       var facts = [["Lives in a town or city", "published figure", 1], ["Has used the internet", "published figure", 1], ["Has a mobile phone of their own", "published figure", 1], ["Main language", "assumed", 0]];
       facts.forEach(function (f, k) {
         var y = 108 + k * 40, fg = idx(mk("g", { "class": "d" }, s), 12 + k * 4);
@@ -218,7 +219,7 @@
         if (k) { var pw = st[k - 1][1]; mk("path", { d: "M" + (280 - pw / 2) + " " + (yy - 22) + "H" + (280 + pw / 2) + "L" + (280 + w / 2) + " " + yy + "H" + x + "Z", fill: C.lite, "fill-opacity": .14 }, g); }
         var r = box(g, x, yy, w, 50, 10, { fill: k ? C.dot : C.lite, "class": "grow c" }, k); mk("text", { x: 280, y: yy + 30, "text-anchor": "middle", "class": "tx ink b" }, g, q[0]);
       });
-      ["Tamil Nadu", "Maharashtra", "Uttar Pradesh"].forEach(function (n, k) { var x = 100 + k * 180; box(g, x - 70, 332, 140, 30, 15, { fill: "none", stroke: C.lite, "stroke-width": 1.3, opacity: .8 }); label(g, x, 352, n); });
+      box(g, 140, 332, 280, 30, 15, { fill: "none", stroke: C.lite, "stroke-width": 1.3, opacity: .8 }); label(g, 280, 352, "Compared across all 34 states and UTs");
     },
     /* claim stress-test: pressure on a claim, read on a gauge */
     function (g) {
