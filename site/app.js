@@ -55,15 +55,34 @@
     var cv = $("#hero-dots"); if (!cv) return;
     var ctx = cv.getContext("2d"), W = 0, H = 0, dots = [], t0 = 0, raf = 0, visible = true;
     var palette = ["#6fb5b1", "#6fb5b1", "#6fb5b1", "#d9d9d9", "#9a9a9a"];
+    /* the field parts around the words: dots fade out within a margin of the headline, lead, buttons and note */
+    function keepClear() {
+      var cr = cv.getBoundingClientRect(), out = [];
+      ["h1", ".hero-lead", ".hero .actions", ".hero-note"].forEach(function (q) {
+        var el = document.querySelector(".hero " + q) || document.querySelector(q); if (!el) return;
+        var r = el.getBoundingClientRect();
+        var w = q === "h1" ? Math.min(r.width, 500) : r.width;
+        out.push({ l: r.left - cr.left - 22, r: r.left - cr.left + w + 22, t: r.top - cr.top - 18, b: r.bottom - cr.top + 18 });
+      });
+      return out;
+    }
+    function clearance(x, y, boxes) {
+      var m = 1e9;
+      for (var i = 0; i < boxes.length; i++) {
+        var b = boxes[i], dx = Math.max(b.l - x, 0, x - b.r), dy = Math.max(b.t - y, 0, y - b.b);
+        m = Math.min(m, Math.sqrt(dx * dx + dy * dy));
+      }
+      return m;
+    }
     function build() {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = cv.clientWidth; H = cv.clientHeight;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      dots = []; var step = W <= 760 ? 40 : 48, x0 = 50, y0 = W <= 760 ? 250 : 130;
-      for (var x = x0; x < W - 10; x += step) for (var y = y0; y < H - 40; y += step) {
+      dots = []; var step = W <= 760 ? 40 : 48, x0 = 50, boxes = keepClear();
+      for (var x = x0; x < W - 10; x += step) for (var y = 50; y < H - 24; y += step) {
+        var gap = clearance(x, y, boxes), calm = Math.min(1, Math.max(0, (gap - 8) / 70));
+        if (calm <= 0.02) continue;
         var c = palette[(Math.floor(x / step) * 7 + Math.floor(y / step) * 13) % palette.length];
-        /* quieter behind the headline so the words stay easy to read */
-        var calm = W > 760 && x < 600 ? 0.55 : 1;
         dots.push({ x: x, y: y, c: c, calm: calm, ph: (x * 0.013 + y * 0.021) % 6.2832, delay: (x - x0) / Math.max(1, W - x0) * 1200 });
       }
     }
@@ -71,8 +90,8 @@
       raf = 0; if (!t0) t0 = now; var el = now - t0;
       ctx.clearRect(0, 0, W, H);
       for (var i = 0; i < dots.length; i++) {
-        var d = dots[i], a = 0.5 * d.calm;
-        if (!reduced) { var t = Math.min(1, Math.max(0, (el - d.delay) / 120)); if (t <= 0) continue; a = t * (0.42 + 0.14 * Math.sin(el * 0.0018 + d.ph)) * d.calm; }
+        var d = dots[i], a = 0.55 * d.calm;
+        if (!reduced) { var t = Math.min(1, Math.max(0, (el - d.delay) / 120)); if (t <= 0) continue; a = t * (0.46 + 0.14 * Math.sin(el * 0.0018 + d.ph)) * d.calm; }
         ctx.globalAlpha = a; ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(d.x, d.y, 8, 0, 6.2832); ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -80,6 +99,7 @@
     }
     function kick() { if (!raf) raf = requestAnimationFrame(draw); }
     build(); kick();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { build(); if (reduced) draw(performance.now()); });
     var lw = W; window.addEventListener("resize", function () { if (Math.abs(cv.clientWidth - lw) < 2) return; lw = cv.clientWidth; build(); if (reduced) draw(performance.now()); else kick(); });
     document.addEventListener("visibilitychange", kick);
     if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) kick(); }).observe(cv);

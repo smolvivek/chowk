@@ -98,7 +98,7 @@ header.top .pill.line-light:hover { background: var(--accent-hover); }
 
 /* hero */
 .hero { position: relative; padding: 0; margin-top: 64px; height: clamp(600px, calc(100svh - 64px), 740px); background: var(--hero-ground); color: #fff; overflow: hidden; }
-.hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(28, 24, 21, .62) 0%, rgba(28, 24, 21, .3) 50%, rgba(28, 24, 21, .08) 100%); pointer-events: none; }
+.hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(28, 24, 21, .7) 0%, rgba(28, 24, 21, .42) 45%, rgba(28, 24, 21, .1) 100%); pointer-events: none; }
 #hero-dots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hero .wrap { position: relative; height: 100%; }
 .hero-copy { padding-top: clamp(120px, 17vh, 168px); max-width: 520px; }
@@ -112,7 +112,7 @@ h1 .ln:nth-child(1) > span { animation-delay: .15s; } h1 .ln:nth-child(2) > span
 @keyframes rise { to { transform: translateY(0); } }
 @keyframes fade { to { opacity: 1; } }
 @media (max-width: 1140px) { h1 { font-size: 52px; line-height: 54px; } }
-@media (max-width: 760px) { h1 { font-size: 43px; line-height: 46px; } .hero { height: clamp(620px, 92svh, 720px); } .hero-scrim { background: linear-gradient(180deg, rgba(28, 24, 21, .5), rgba(28, 24, 21, .4)); } }
+@media (max-width: 760px) { h1 { font-size: 39px; line-height: 43px; } .hero { height: clamp(620px, 92svh, 720px); } .hero-scrim { background: linear-gradient(180deg, rgba(28, 24, 21, .5), rgba(28, 24, 21, .4)); } }
 
 /* built-for band */
 .audience { background: var(--band); padding-block: clamp(56px, 8vw, 92px); }
