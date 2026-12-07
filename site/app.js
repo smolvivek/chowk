@@ -24,7 +24,8 @@
   function get(url) {
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(url); return r.json(); });
   }
-  var inr = function (n) { return Math.round(n).toLocaleString("en-IN"); };
+  var NF_IN = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }), NF_US = new Intl.NumberFormat("en-US");
+  var inr = function (n) { return NF_IN.format(Math.round(n)); };
 
 
   /* ---------------------------------------------------------------- page chrome */
@@ -46,16 +47,6 @@
         });
       }, { threshold: 0.2 });
       cards.forEach(function (c) { io.observe(c); });
-    }
-
-    /* photograph moves at 85% of scroll speed */
-    var bg = $("#decisions-bg"), sec = $("#decisions");
-    if (bg && sec && !reduced) {
-      var tick = false;
-      window.addEventListener("scroll", function () {
-        if (tick) return; tick = true;
-        requestAnimationFrame(function () { bg.style.transform = "translateY(" + (sec.getBoundingClientRect().top * -0.15).toFixed(1) + "px)"; tick = false; });
-      }, { passive: true });
     }
   })();
 
@@ -348,6 +339,9 @@
     });
     window.addEventListener("scroll", hideTip, { passive: true });
     render("access");
+    var box = $("#gap");
+    if (reduced || !("IntersectionObserver" in window)) box.classList.add("in");
+    else new IntersectionObserver(function (es, io) { if (es[0].isIntersecting) { box.classList.add("in"); io.disconnect(); } }, { threshold: 0.15 }).observe(box);
   }
 
   /* ---------------------------------------------------------------- plaza */
@@ -519,13 +513,13 @@
     function paint() {
       var r = est.rows.filter(function (x) { return x.crowd === state.crowd && x.rounds === state.rounds; })[0];
       var k = state.twin ? 2 : 1, tokens = (r.tokens_in + r.tokens_out) * k, calls = r.calls * k;
-      $("#o-calls").textContent = calls.toLocaleString("en-US");
+      $("#o-calls").textContent = NF_US.format(calls);
       $("#o-tokens").textContent = (tokens / 1e6).toFixed(tokens < 1e7 ? 1 : 0) + " million";
       $("#o-rs").textContent = "Rs " + inr(tokens / 1e6 * est.rupees_per_million_tokens);
       var m = Math.ceil(calls / est.calls_per_minute);
       $("#o-time").textContent = m < 90 ? m + " min" : (m / 60).toFixed(1) + " hours";
     }
-    seg("#crowd-seg", crowds, "crowd", function (v) { return v.toLocaleString("en-US"); });
+    seg("#crowd-seg", crowds, "crowd", function (v) { return NF_US.format(v); });
     seg("#rounds-seg", rounds, "rounds", function (v) { return String(v); });
     $("#twin").addEventListener("change", function (e) { state.twin = e.target.checked; paint(); });
     paint();
@@ -563,9 +557,9 @@
     stats.fact_sheets.forEach(function (r) {
       var f = el("div", { "class": "fill" }); f.style.width = (r.sheets / r.crowd * 100) + "%";
       box.appendChild(el("div", { "class": "drow" }, [
-        el("span", { text: r.crowd.toLocaleString("en-US") + " people" }),
+        el("span", { text: NF_US.format(r.crowd) + " people" }),
         el("div", { "class": "track", "aria-hidden": "true" }, [f]),
-        el("span", { "class": "v", text: r.sheets.toLocaleString("en-US") + " different" })
+        el("span", { "class": "v", text: NF_US.format(r.sheets) + " different" })
       ]));
     });
   }
