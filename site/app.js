@@ -30,8 +30,6 @@
   /* ---------------------------------------------------------------- page chrome */
   (function () {
     var bar = $("#top-bar"), btn = $("#menu-btn"), panel = $("#mobile-panel");
-    function onScroll() { bar.classList.toggle("solid", window.scrollY > 60); }
-    onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
     btn.addEventListener("click", function () {
       var open = panel.classList.toggle("open"); btn.setAttribute("aria-expanded", open ? "true" : "false");
     });
@@ -216,6 +214,140 @@
       ]));
     });
     t.appendChild(body);
+  }
+
+
+  /* ---------------------------------------------------------------- town versus village */
+  function gapChart(rows) {
+    var body = $("#gap-body"), lead = $("#gap-lead"), srcEl = $("#gap-src"), tip = $("#gap-tip"), seg = $("#gap-seg");
+    if (!body) return;
+    var VIEWS = {
+      access: { min: 30, max: 100, ticks: [30, 50, 70, 90], tickLabel: function (t) { return t + "%"; }, unit: "pct",
+        groups: [
+          ["women_with_mobile_they_use", "Women with a mobile phone they use themselves"],
+          ["women_ever_used_internet", "Women who have ever used the internet"],
+          ["men_ever_used_internet", "Men who have ever used the internet"],
+          ["women_10plus_years_schooling", "Women with 10 or more years of schooling"]
+        ] },
+      spend: { min: 2000, max: 9000, ticks: [2000, 4000, 6000, 8000], tickLabel: function (t) { return inr(t); }, unit: "inr",
+        groups: [["monthly_per_capita_consumption_without_imputation", "Rupees spent per person per month"]] }
+    };
+    var ORDER = STATES.concat(["All India"]);
+    function pair(measure, region) {
+      var u = null, r = null, src = null, period = "";
+      rows.forEach(function (x) {
+        if (x.measure !== measure || x.region !== region) return;
+        if (x.area === "urban") u = x.value; if (x.area === "rural") r = x.value;
+        src = x.source_url; period = x.period;
+      });
+      return u == null || r == null ? null : { u: u, r: r, src: src, period: period };
+    }
+    function num(unit, v) { return unit === "pct" ? v.toFixed(1) + "%" : "Rs " + inr(v); }
+    function short(unit, v) { return unit === "pct" ? v.toFixed(1) + "%" : inr(v); }
+    function b(t) { return el("b", { text: t }); }
+
+    function writeLead(view) {
+      var all = [], msg;
+      VIEWS[view].groups.forEach(function (g) {
+        ORDER.forEach(function (st) { var p = pair(g[0], st); if (p) all.push({ st: st, g: g, p: p, gap: p.u - p.r, ratio: p.u / p.r }); });
+      });
+      lead.replaceChildren();
+      if (view === "access") {
+        all.sort(function (x, y) { return y.gap - x.gap; });
+        var hi = all[0], lo = all[all.length - 1];
+        lead.appendChild(document.createTextNode("The widest gap is in " + hi.st + ", for " + hi.g[1].toLowerCase() + ": "));
+        lead.appendChild(b(hi.p.u.toFixed(1) + "%")); lead.appendChild(document.createTextNode(" in towns against "));
+        lead.appendChild(b(hi.p.r.toFixed(1) + "%")); lead.appendChild(document.createTextNode(" in villages, " + hi.gap.toFixed(1) + " points. The narrowest is in " + lo.st + ", for " + lo.g[1].toLowerCase() + ": " + lo.gap.toFixed(1) + " points. An audience built from the state average would hide both."));
+      } else {
+        var st3 = all.filter(function (x) { return x.st !== "All India"; }).sort(function (x, y) { return y.ratio - x.ratio; });
+        var a = st3[0], z = st3[st3.length - 1];
+        lead.appendChild(document.createTextNode("In " + a.st + " a person in a town spends "));
+        lead.appendChild(b(a.ratio.toFixed(1) + " times")); lead.appendChild(document.createTextNode(" what a person in a village does. In " + z.st + " the ratio is "));
+        lead.appendChild(b(z.ratio.toFixed(1))); lead.appendChild(document.createTextNode(". The same price point lands differently in each."));
+      }
+    }
+
+    function showTip(row, ev) {
+      tip.innerHTML = "";
+      tip.appendChild(el("div", {}, [b(row.getAttribute("data-place")), " · " + row.getAttribute("data-measure")]));
+      tip.appendChild(el("div", { text: "Town or city: " + row.getAttribute("data-u") }));
+      tip.appendChild(el("div", { text: "Village: " + row.getAttribute("data-r") }));
+      tip.appendChild(el("div", { text: row.getAttribute("data-gap") }));
+      tip.hidden = false;
+      var rc = row.getBoundingClientRect(), x = ev && ev.clientX != null ? ev.clientX + 14 : rc.left + rc.width / 2, y = rc.top - tip.offsetHeight - 6;
+      if (ev && ev.clientY != null) y = ev.clientY + 16;
+      x = Math.min(x, window.innerWidth - tip.offsetWidth - 12); x = Math.max(12, x);
+      if (y + tip.offsetHeight > window.innerHeight - 8) y = rc.top - tip.offsetHeight - 6;
+      tip.style.left = x + "px"; tip.style.top = Math.max(8, y) + "px";
+    }
+    function hideTip() { tip.hidden = true; }
+
+    function drawRow(view, g, st) {
+      var V = VIEWS[view], p = pair(g[0], st);
+      if (!p) return null;
+      var pos = function (v) { return (v - V.min) / (V.max - V.min) * 100; };
+      var xu = pos(p.u), xr = pos(p.r), lo = Math.min(xu, xr), hi = Math.max(xu, xr);
+      var s = svg("svg", { "aria-hidden": "true", focusable: "false" });
+      V.ticks.forEach(function (t) { s.appendChild(svg("line", { "class": "gl", x1: pos(t) + "%", x2: pos(t) + "%", y1: 0, y2: 44 })); });
+      s.appendChild(svg("line", { "class": "lk", x1: lo + "%", x2: hi + "%", y1: 22, y2: 22 }));
+      s.appendChild(svg("circle", { "class": "dt", cx: xr + "%", cy: 22, r: 7, fill: "var(--village)" }));
+      s.appendChild(svg("circle", { "class": "dt", cx: xu + "%", cy: 22, r: 7, fill: "var(--town)" }));
+      var leftV = xu < xr ? p.u : p.r, rightV = xu < xr ? p.r : p.u;
+      s.appendChild(svg("text", { "class": "vt", x: lo + "%", y: 26, dx: -13, "text-anchor": "end" }, short(V.unit, leftV)));
+      s.appendChild(svg("text", { "class": "vt", x: hi + "%", y: 26, dx: 13, "text-anchor": "start" }, short(V.unit, rightV)));
+
+      var gapMain, gapSmall = "", gapSentence;
+      if (V.unit === "pct") { gapMain = (p.u - p.r).toFixed(1) + " pts"; gapSentence = "Gap: " + (p.u - p.r).toFixed(1) + " percentage points"; }
+      else { gapMain = (p.u / p.r).toFixed(2).replace(/0$/, "") + "×"; gapSmall = "+Rs " + inr(p.u - p.r); gapSentence = "Towns spend " + (p.u / p.r).toFixed(2) + " times as much, Rs " + inr(p.u - p.r) + " more a month"; }
+      var label = st + ", " + g[1].toLowerCase() + ". Town or city " + num(V.unit, p.u) + ", village " + num(V.unit, p.r) + ". " + gapSentence + ".";
+      var row = el("div", { "class": "gap-row", role: "listitem", tabindex: "0", "aria-label": label,
+        "data-place": st, "data-measure": g[1], "data-u": num(V.unit, p.u), "data-r": num(V.unit, p.r), "data-gap": gapSentence });
+      row.appendChild(el("span", { "class": "nm", text: st }));
+      row.appendChild(el("div", { "class": "gap-plot" }, [s]));
+      var gp = el("span", { "class": "gp", text: gapMain });
+      if (gapSmall) gp.appendChild(el("small", { text: gapSmall }));
+      row.appendChild(gp);
+      row.addEventListener("mouseenter", function (e) { row.classList.add("on"); showTip(row, e); });
+      row.addEventListener("mousemove", function (e) { showTip(row, e); });
+      row.addEventListener("mouseleave", function () { row.classList.remove("on"); hideTip(); });
+      row.addEventListener("focus", function () { showTip(row); });
+      row.addEventListener("blur", hideTip);
+      return { node: row, src: p.src, period: p.period };
+    }
+
+    function render(view) {
+      var V = VIEWS[view], urls = {}, periods = {}, list = el("div", { "aria-label": "Town and village values by state" });
+      V.groups.forEach(function (g) {
+        var grp = el("div", { "class": "gap-grp", role: "group", "aria-label": g[1] }), rl = el("div", { role: "list", "aria-label": g[1] });
+        grp.appendChild(el("h4", { text: g[1] })); grp.appendChild(rl);
+        ORDER.forEach(function (st) {
+          var r = drawRow(view, g, st);
+          if (!r) return;
+          urls[r.src] = 1; periods[r.period] = 1; rl.appendChild(r.node);
+        });
+        list.appendChild(grp);
+      });
+      var axis = el("div", { "class": "gap-axis", "aria-hidden": "true" }, [el("span"), el("div"), el("span")]);
+      V.ticks.forEach(function (t) {
+        var s = el("span", { text: V.tickLabel(t) }); s.style.left = (t - V.min) / (V.max - V.min) * 100 + "%"; axis.children[1].appendChild(s);
+      });
+      body.replaceChildren(list, axis);
+      writeLead(view);
+      srcEl.replaceChildren(document.createTextNode("Source: "));
+      Object.keys(urls).forEach(function (u, i) {
+        if (i) srcEl.appendChild(document.createTextNode(", "));
+        srcEl.appendChild(el("a", { href: u, text: sourceName(u) }));
+      });
+      srcEl.appendChild(document.createTextNode(" (" + Object.keys(periods).join(", ") + "). The scale starts at " + (view === "access" ? "30%" : "Rs 2,000") + ", not zero, because each dot marks a position. Hover or focus a row for the exact figures."));
+    }
+    $$("button", seg).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        $$("button", seg).forEach(function (x) { x.setAttribute("aria-pressed", x === btn ? "true" : "false"); });
+        hideTip(); render(btn.getAttribute("data-view"));
+      });
+    });
+    window.addEventListener("scroll", hideTip, { passive: true });
+    render("access");
   }
 
   /* ---------------------------------------------------------------- plaza */
@@ -445,5 +577,5 @@
     var tz; window.addEventListener("resize", function () { clearTimeout(tz); tz = setTimeout(function () { timing(s); }, 150); });
   }).catch(function () {});
   get("data/estimates.json").then(cost).catch(function () {});
-  get("data/facts.json").then(function (rows) { renderAudiences(rows); plaza(rows); }).catch(function () {});
+  get("data/facts.json").then(function (rows) { renderAudiences(rows); gapChart(rows); plaza(rows); }).catch(function () {});
 })();
