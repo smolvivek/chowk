@@ -1,11 +1,13 @@
-/* Awam story. One pinned picture on the right, six steps on the left. Scrolling changes the step, and the
-   picture changes with it. Steps three and four are drawn from site/data/facts.json (NFHS-6, 2023-24):
-   the figures are read at load time, never typed in, so they cannot drift from the source.
-   Everything is static when the visitor asks for reduced motion; the steps still read on their own. */
+/* Awam story. A map of India stays fixed behind the page and a camera moves over it as you scroll:
+   all of India, then into Uttar Pradesh, Maharashtra and Tamil Nadu, then back out. Outlines draw on in
+   dashes. Each stop is one screen tall with a card beside the map, and a tracker runs along the bottom.
+   Outlines come from data/india-map.json (scripts/site_map.py). The figures come from data/facts.json
+   (NFHS-6, 2023-24) and are read at load, never typed in. With reduced motion the camera jumps from stop
+   to stop and nothing animates; with no script the cards still read as plain text. */
 (function () {
   "use strict";
-  var grid = document.getElementById("story-grid");
-  if (!grid) return;
+  var pin = document.getElementById("story-map");
+  if (!pin) return;
   var NS = "http://www.w3.org/2000/svg";
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -15,242 +17,210 @@
     if (text != null) n.textContent = text;
     return n;
   }
-  function svgBox(host, w, h) {
-    var s = S("svg", { viewBox: "0 0 " + w + " " + h, preserveAspectRatio: "xMidYMid meet", focusable: "false", "class": "sp-svg" });
-    host.appendChild(s); return s;
-  }
-  function html(host, markup) { host.insertAdjacentHTML("beforeend", markup); }
-
-  var DEFAULT = { "Tamil Nadu": "TN", "Maharashtra": "MH", "Uttar Pradesh": "UP" };
-  var ZONES = [
-    ["North", ["Jammu and Kashmir", "Ladakh", "Himachal Pradesh", "Punjab", "Haryana", "Delhi", "Rajasthan"]],
-    ["Central", ["Uttar Pradesh", "Uttarakhand", "Madhya Pradesh", "Chhattisgarh"]],
-    ["East", ["Bihar", "Jharkhand", "Odisha", "West Bengal"]],
-    ["North-east", ["Sikkim", "Arunachal Pradesh", "Assam", "Meghalaya", "Nagaland", "Tripura", "Mizoram"]],
-    ["West", ["Gujarat", "Maharashtra", "Goa", "Dadra and Nagar Haveli and Daman and Diu"]],
-    ["South", ["Andhra Pradesh", "Telangana", "Karnataka", "Kerala", "Tamil Nadu", "Puducherry", "Andaman and Nicobar Islands", "Lakshadweep"]]
-  ];
   var MEASURE = "women_with_mobile_they_use";
+  var CODE = { "Andaman and Nicobar Islands": "AN", "Andhra Pradesh": "AP", "Arunachal Pradesh": "AR", "Assam": "AS", "Bihar": "BR", "Chandigarh": "CH", "Chhattisgarh": "CG", "Delhi": "DL", "Dadra and Nagar Haveli and Daman and Diu": "DD", "Goa": "GA", "Gujarat": "GJ", "Haryana": "HR", "Himachal Pradesh": "HP", "Jammu and Kashmir": "JK", "Jharkhand": "JH", "Karnataka": "KA", "Kerala": "KL", "Ladakh": "LA", "Lakshadweep": "LD", "Madhya Pradesh": "MP", "Maharashtra": "MH", "Manipur": "MN", "Meghalaya": "ML", "Mizoram": "MZ", "Nagaland": "NL", "Odisha": "OD", "Puducherry": "PY", "Punjab": "PB", "Rajasthan": "RJ", "Sikkim": "SK", "Tamil Nadu": "TN", "Telangana": "TS", "Tripura": "TR", "Uttar Pradesh": "UP", "Uttarakhand": "UK", "West Bengal": "WB" };
+  /* what each stop shows: the camera target, the map's mode, which of the three chosen states is in focus */
+  var STOPS = [
+    { cam: "india", mode: "outline" },
+    { cam: "india", mode: "pick" },
+    { cam: "india", mode: "chor" },
+    { cam: "slot0", mode: "focus", slot: 0 },
+    { cam: "slot1", mode: "focus", slot: 1 },
+    { cam: "slot2", mode: "focus", slot: 2 },
+    { cam: "india", mode: "react" },
+    { cam: "india", mode: "report" }
+  ];
+  var N = STOPS.length;
 
-  /* ---------------------------------------------------------------- panel 0: the ad (static drawing) */
-  function panelAd() {
-    html(document.getElementById("sp0"),
-      '<div class="ad"><span class="ad-tag">Your ad, script or statement</span>' +
-      '<div class="ad-pic"><svg viewBox="0 0 120 70" aria-hidden="true" focusable="false"><path d="M0 70 L38 28 L62 52 L84 20 L120 70 Z"/><circle cx="92" cy="16" r="7"/></svg></div>' +
-      '<div class="ad-lines"><i style="--w:88%"></i><i style="--w:66%"></i><i style="--w:76%"></i></div>' +
-      '<span class="ad-btn"></span></div>' +
-      '<p class="sp-cap">Illustration. Awam reads whatever you paste in.</p>');
-  }
+  Promise.all([fetch("data/india-map.json"), fetch("data/facts.json")].map(function (p) { return p.then(function (r) { if (!r.ok) throw new Error(r.url); return r.json(); }); }))
+    .then(function (res) { start(res[0], res[1]); })
+    .catch(function () { document.querySelector(".story-pin").style.display = "none"; document.querySelector(".stops").style.marginTop = "0"; });
 
-  /* ---------------------------------------------------------------- panel 1: 34 states in six regions, as a ruler */
-  function isNarrow() { return window.matchMedia("(max-width: 900px)").matches; }
-  function panelStates(names, nar) {
-    var host = document.getElementById("sp1"), W = nar ? 400 : 640, H = nar ? 380 : 480, step = nar ? 9 : 14, gap = nar ? 12 : 24;
-    var groups = ZONES.map(function (z) { return [z[0], z[1].filter(function (n) { return names.indexOf(n) >= 0; })]; });
-    var total = 0; groups.forEach(function (g) { total += g[1].length; });
-    var width = total * step + (groups.length - 1) * gap, x = (W - width) / 2, base = Math.round(H * 0.66), k = 0, hd = nar ? 120 : 170, hs = nar ? 56 : 80;
-    var s = svgBox(host, W, H);
-    s.appendChild(S("text", { x: W / 2, y: nar ? 40 : 54, "text-anchor": "middle", "class": "t-big" }, total + " states and union territories"));
-    s.appendChild(S("text", { x: W / 2, y: nar ? 62 : 80, "text-anchor": "middle", "class": "t-sm" }, "in six regions, one tick for each"));
-    groups.forEach(function (g) {
-      var x0 = x;
-      g[1].forEach(function (n) {
-        var def = !!DEFAULT[n], h = def ? hd : hs, cx = x + step / 2;
-        var r = S("rect", { x: cx - (nar ? 1.6 : 2.2), y: base - h, width: nar ? 3.2 : 4.4, height: h, rx: 1.5, "class": "tick" + (def ? " def" : "") });
-        r.style.setProperty("--k", k++);
-        s.appendChild(r);
-        if (def) {
-          var lx = Math.max(nar ? 40 : 54, Math.min(W - (nar ? 40 : 54), cx));
-          s.appendChild(S("text", { x: lx, y: base - h - 10, "text-anchor": "middle", "class": "t-lab def" }, n));
-        }
-        x += step;
-      });
-      s.appendChild(S("line", { x1: x0, x2: x, y1: base + 12, y2: base + 12, "class": "zl" }));
-      s.appendChild(S("text", { x: (x0 + x) / 2, y: base + 34, "text-anchor": "middle", "class": "t-sm" }, g[0]));
-      x += gap;
-    });
-    s.appendChild(S("text", { x: W / 2, y: H - 30, "text-anchor": "middle", "class": "t-sm" }, "Highlighted: the three states a new run starts with"));
-  }
-
-  /* ---------------------------------------------------------------- panel 2: one figure, every state, town and village */
-  function nice(lo, hi) { return [Math.floor(lo / 10) * 10, Math.ceil(hi / 10) * 10]; }
-  function panelReach(data, nar) {
-    var host = document.getElementById("sp2"), W = nar ? 400 : 640, H = nar ? 380 : 480, X0 = nar ? 26 : 40, X1 = W - X0;
-    var s = svgBox(host, W, H), all = [];
-    ["urban", "rural"].forEach(function (a) { data.names.forEach(function (n) { var v = data.val(n, a); if (v != null) all.push(v); }); });
-    var sc = nice(Math.min.apply(null, all), Math.max.apply(null, all));
-    function px(v) { return X0 + (v - sc[0]) / (sc[1] - sc[0]) * (X1 - X0); }
-    if (nar) {
-      s.appendChild(S("text", { x: X0, y: 24, "class": "t-big" }, "Women with a mobile phone"));
-      s.appendChild(S("text", { x: X0, y: 44, "class": "t-big" }, "they use themselves"));
-    } else s.appendChild(S("text", { x: X0, y: 34, "class": "t-big" }, "Women with a mobile phone they use themselves"));
-    var lanes = [["urban", "Town or city", nar ? 150 : 200, "town"], ["rural", "Village", nar ? 285 : 372, "vil"]], k = 0, lv = nar ? 15 : 17;
-    lanes.forEach(function (L) {
-      var y = L[2];
-      s.appendChild(S("text", { x: X0, y: y - (nar ? 66 : 70), "class": "t-sm" }, L[1]));
-      s.appendChild(S("line", { x1: X0, x2: X1, y1: y, y2: y, "class": "lane-line" }));
-      var rows = data.names.map(function (n) { var v = data.val(n, L[0]); return v == null ? null : { n: n, v: v }; }).filter(Boolean).sort(function (a, b) { return a.v - b.v; });
-      var lo = rows[0], hi = rows[rows.length - 1], lab = [], below = [lo, hi].filter(function (r) { return !DEFAULT[r.n]; });
-      rows.forEach(function (r) {
-        var def = !!DEFAULT[r.n], t = S("rect", { x: X0 - 1.5, y: y - (def ? 20 : 12), width: 3, height: def ? 40 : 24, rx: 1.2, "class": "mk2 " + L[3] + (def ? " def" : "") });
-        t.style.setProperty("--dx", (px(r.v) - X0) + "px"); t.style.setProperty("--k", k++ % 34);
-        s.appendChild(t);
-        if (def) lab.push(r);
-      });
-      lab.sort(function (a, b) { return a.v - b.v; });
-      lab.forEach(function (r, i) {
-        var cx = px(r.v), level = i % 3, ly = y - 32 - level * lv;
-        var anchor = cx < X0 + 70 ? "start" : cx > X1 - 70 ? "end" : "middle";
-        var lx = anchor === "start" ? Math.max(X0 - 8, cx - 4) : anchor === "end" ? Math.min(X1 + 8, cx + 4) : cx;
-        s.appendChild(S("line", { x1: cx, x2: cx, y1: ly + 3, y2: y - 22, "class": "leader" }));
-        s.appendChild(S("text", { x: lx, y: ly, "text-anchor": anchor, "class": "t-lab" + (DEFAULT[r.n] ? " def" : "") }, (DEFAULT[r.n] || r.n) + " " + r.v.toFixed(0) + "%"));
-      });
-      below.forEach(function (r) {
-        var cx = px(r.v), ly = y + 40, anchor = cx < X0 + 70 ? "start" : cx > X1 - 70 ? "end" : "middle";
-        var lx = anchor === "start" ? Math.max(X0 - 8, cx - 4) : anchor === "end" ? Math.min(X1 + 8, cx + 4) : cx;
-        s.appendChild(S("line", { x1: cx, x2: cx, y1: y + 14, y2: ly - 12, "class": "leader" }));
-        s.appendChild(S("text", { x: lx, y: ly, "text-anchor": anchor, "class": "t-lab" }, r.n + " " + r.v.toFixed(0) + "%"));
-      });
-    });
-    for (var v = sc[0]; v <= sc[1]; v += 10) {
-      s.appendChild(S("text", { x: px(v), y: H - 14, "text-anchor": "middle", "class": "t-axis" }, v + "%"));
-    }
-    return sc;
-  }
-
-  /* ---------------------------------------------------------------- panel 3: town against village, inside one state */
-  function lines(s, text, x, y, cls) {
-    var parts = [text];
-    if (text.length > 15 && text.indexOf(" ") > 0) {
-      var mid = text.length / 2, best = -1, i = -1;
-      while ((i = text.indexOf(" ", i + 1)) >= 0) if (best < 0 || Math.abs(i - mid) < Math.abs(best - mid)) best = i;
-      parts = [text.slice(0, best), text.slice(best + 1)];
-    }
-    parts.forEach(function (t, j) { s.appendChild(S("text", { x: x, y: y + j * 15, "class": cls }, t)); });
-    return parts.length;
-  }
-  function panelGap(data, pick, nar) {
-    var host = document.getElementById("sp3"), W = nar ? 400 : 640, H = nar ? 380 : 480, X0 = nar ? 128 : 160, X1 = W - (nar ? 28 : 46), sc = data.sc;
-    var s = svgBox(host, W, H);
-    function px(v) { return X0 + (v - sc[0]) / (sc[1] - sc[0]) * (X1 - X0); }
-    s.appendChild(S("text", { x: nar ? 14 : 20, y: nar ? 30 : 38, "class": "t-big" }, "Town and village, same state"));
-    var y0 = nar ? 100 : 130, dy = nar ? 62 : 80;
-    pick.forEach(function (n, i) {
-      var y = y0 + i * dy, t = data.val(n, "urban"), v = data.val(n, "rural"), lx = nar ? 14 : 20;
-      var nl = lines(s, n, lx, y - 6, "t-lab" + (DEFAULT[n] ? " def" : ""));
-      s.appendChild(S("text", { x: lx, y: y - 6 + nl * 15 + 2, "class": "t-sm" }, Math.abs(t - v).toFixed(0) + " points apart"));
-      var a = Math.min(px(t), px(v)), b = Math.max(px(t), px(v));
-      var ln = S("rect", { x: a, y: y - 2, width: Math.max(2, b - a), height: 4, rx: 2, "class": "dumb-line" });
-      ln.style.setProperty("--i", i); s.appendChild(ln);
-      var c = S("circle", { cx: px(t), cy: y, r: 8, "class": "dm town" }), q = S("rect", { x: px(v) - 7, y: y - 7, width: 14, height: 14, rx: 2, "class": "dm vil" });
-      c.style.setProperty("--i", i); q.style.setProperty("--i", i); s.appendChild(c); s.appendChild(q);
-      var tl = S("text", { x: px(t), y: y - 16, "text-anchor": "middle", "class": "t-val" }, t.toFixed(0) + "%");
-      var vl = S("text", { x: px(v), y: y + 29, "text-anchor": "middle", "class": "t-val" }, v.toFixed(0) + "%");
-      tl.style.setProperty("--i", i); vl.style.setProperty("--i", i); s.appendChild(tl); s.appendChild(vl);
-    });
-    var ky = H - 20, kx = nar ? 14 : 20;
-    s.appendChild(S("circle", { cx: kx + 6, cy: ky - 4, r: 6, "class": "dm town static" })); s.appendChild(S("text", { x: kx + 18, y: ky, "class": "t-sm" }, "Town or city"));
-    s.appendChild(S("rect", { x: kx + 124, y: ky - 10, width: 12, height: 12, rx: 2, "class": "dm vil static" })); s.appendChild(S("text", { x: kx + 142, y: ky, "class": "t-sm" }, "Village"));
-  }
-
-  /* ---------------------------------------------------------------- panel 4: a few rounds of reaction (drawing) */
-  function panelThread() {
-    html(document.getElementById("sp4"),
-      '<div class="thread">' +
-      '<div class="post"><span class="av brand"></span><div><b>Brand post</b><i style="--w:92%"></i><i style="--w:64%"></i></div></div>' +
-      '<div class="rnd"><span>Round 1</span></div>' +
-      rep("MH", "Shares it", 58, 0) + rep("UP", "Doubts a claim", 82, 1) +
-      '<div class="rnd"><span>Round 2</span></div>' +
-      rep("TN", "Jokes about it", 46, 2) + rep("UP", "Replies to the doubt", 70, 3) +
-      '<div class="rnd"><span>Round 3, after the brand answers</span></div>' +
-      rep("MH", "Asks a question", 64, 4) +
-      '</div><p class="sp-cap">Illustration. No real person said any of this.</p>');
-    function rep(code, kind, w, i) {
-      return '<div class="rep" style="--i:' + i + '"><span class="av"></span><span class="chip">' + code + '</span><span class="kind">' + kind + '</span><i style="--w:' + w + '%"></i></div>';
-    }
-  }
-
-  /* ---------------------------------------------------------------- panel 5: a report answer that cites reactions (drawing) */
-  function panelReport() {
-    html(document.getElementById("sp5"),
-      '<div class="report"><div class="q"><span>Ask the report</span>Why did Uttar Pradesh turn doubtful?</div>' +
-      '<div class="ans"><i style="--w:96%"></i><i style="--w:88%"></i><i style="--w:54%"></i>' +
-      '<p class="cites"><span style="--i:0">12</span><span style="--i:1">31</span><span style="--i:2">47</span><em>Numbered reactions behind the answer</em></p></div>' +
-      '<div class="rows"><div><b>Tamil Nadu</b><span class="bar"><i style="--a:52%;--b:30%"></i></span></div>' +
-      '<div><b>Maharashtra</b><span class="bar"><i style="--a:44%;--b:36%"></i></span></div>' +
-      '<div><b>Uttar Pradesh</b><span class="bar"><i style="--a:38%;--b:46%"></i></span></div>' +
-      '<p class="rkey"><span class="k1"></span>Reacted <span class="k2"></span>Stayed silent</p></div></div>' +
-      '<p class="sp-cap">Illustration, not results.</p>');
-  }
-
-  /* ---------------------------------------------------------------- scroll: which step is current */
-  var steps = $$(".sstep"), panels = $$(".sp"), track = $$("#stage-track li"), stage = document.getElementById("story-stage"), cur = -1, ticking = false;
-  function set(a) {
-    if (a === cur) return; cur = a;
-    steps.forEach(function (s, i) { s.classList.toggle("on", i === a); });
-    panels.forEach(function (p, i) { p.classList.toggle("on", i === a); });
-    track.forEach(function (t, i) { t.classList.toggle("on", i === a); t.classList.toggle("done", i < a); });
-  }
-  function line() {
-    var narrow = window.matchMedia("(max-width: 900px)").matches;
-    return narrow ? stage.getBoundingClientRect().bottom + 90 : window.innerHeight * 0.55;
-  }
-  function update() {
-    ticking = false; var L = line(), a = 0;
-    steps.forEach(function (s, i) { if (s.getBoundingClientRect().top < L) a = i; });
-    set(a);
-  }
-  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
-
-  /* ---------------------------------------------------------------- data */
-  panelAd(); panelThread(); panelReport();
-  fetch("data/facts.json").then(function (r) { if (!r.ok) throw new Error("facts"); return r.json(); }).then(function (rows) {
-    var idx = {}, names = {}, src = "";
-    rows.forEach(function (r) {
-      if (r.measure === "urban_population_share") names[r.region] = 1;
+  function start(map, facts) {
+    var stops = $$(".stop"), trackLis = $$("#story-track li"), bar = document.getElementById("story-bar"), pinBox = pin.parentNode;
+    var idx = {}, cNames = {}, src = "";
+    facts.forEach(function (r) {
+      if (r.measure === "urban_population_share") cNames[r.region] = 1;
       if (r.measure === MEASURE) { idx[r.region + "|" + r.area] = r; src = r.source_url; }
     });
-    var list = Object.keys(names).filter(function (n) { return idx[n + "|urban"] && idx[n + "|rural"]; }).sort();
-    var all = Object.keys(names);
-    var data = { names: list, val: function (n, a) { var r = idx[n + "|" + a]; return r ? r.value : null; } };
-    var narrow = null, pickList = null;
-    function draw() {
-      var nar = isNarrow(); if (nar === narrow) return; narrow = nar;
-      ["sp1", "sp2", "sp3"].forEach(function (id) { var h = document.getElementById(id); while (h.firstChild) h.removeChild(h.firstChild); });
-      panelStates(all, nar);
-      data.sc = panelReach(data, nar);
-      if (pickList) panelGap(data, pickList, nar);
-    }
-    draw();
-    window.addEventListener("resize", function () { if (pickList) draw(); else draw(); });
+    function val(n, a) { var r = idx[n + "|" + a]; return r ? r.value : null; }
+    var have = Object.keys(map.states).filter(function (n) { return val(n, "urban") != null && val(n, "rural") != null; });
 
-    /* step 3 text: the spread across states, from the data */
-    function ext(area) {
-      var rs = list.map(function (n) { return { n: n, v: data.val(n, area) }; }).sort(function (a, b) { return a.v - b.v; });
-      return [rs[0], rs[rs.length - 1]];
-    }
-    var tw = ext("urban"), vl = ext("rural"), p2 = document.getElementById("story-p2");
-    p2.textContent += " In towns it runs from " + tw[0].v.toFixed(0) + "% in " + tw[0].n + " to " + tw[1].v.toFixed(0) + "% in " + tw[1].n +
-      ". In villages it runs from " + vl[0].v.toFixed(0) + "% in " + vl[0].n + " to " + vl[1].v.toFixed(0) + "% in " + vl[1].n +
-      ". An ad made for a phone screen starts with a different audience in every state. Source: ";
+    /* ---- figures for the cards ---- */
+    var vill = have.map(function (n) { return { n: n, v: val(n, "rural") }; }).sort(function (a, b) { return a.v - b.v; });
+    var lo = vill[0], hi = vill[vill.length - 1];
+    var towns = have.map(function (n) { return { n: n, v: val(n, "urban") }; }).sort(function (a, b) { return a.v - b.v; });
+    var p2 = document.getElementById("story-p2");
+    p2.textContent += " In villages it runs from " + lo.v.toFixed(0) + "% in " + lo.n + " to " + hi.v.toFixed(0) + "% in " + hi.n +
+      "; in towns, from " + towns[0].v.toFixed(0) + "% in " + towns[0].n + " to " + towns[towns.length - 1].v.toFixed(0) + "% in " + towns[towns.length - 1].n +
+      ". An ad made for a phone screen starts with a different audience in every state. Manipur and Chandigarh have no figure in this survey release. Source: ";
     var a = document.createElement("a"); a.href = src; a.rel = "noopener"; a.target = "_blank"; a.textContent = "NFHS-6 fact sheets"; p2.appendChild(a); p2.appendChild(document.createTextNode("."));
+    document.getElementById("ramp-lo").textContent = lo.v.toFixed(0) + "% " + lo.n; document.getElementById("ramp-hi").textContent = hi.v.toFixed(0) + "% " + hi.n;
+    var gaps = have.map(function (n) { return { n: n, g: Math.abs(val(n, "urban") - val(n, "rural")) }; }).sort(function (a, b) { return b.g - a.g; });
+    function sentence(n) {
+      return "In " + n + ", " + val(n, "urban").toFixed(0) + "% of women in towns use a phone of their own, against " + val(n, "rural").toFixed(0) + "% in villages: " + Math.abs(val(n, "urban") - val(n, "rural")).toFixed(0) + " points apart.";
+    }
+    document.getElementById("story-wide").textContent = "The widest gap of the " + have.length + " states with both figures is in " + gaps[0].n + ", " + gaps[0].g.toFixed(0) + " points.";
+    var lows = 40, highs = 100;
+    function mini(host, t, v) {
+      var W = 360, H = 100, x0 = 14, x1 = W - 14, s = S("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-hidden": "true", focusable: "false" });
+      function px(q) { return x0 + (q - lows) / (highs - lows) * (x1 - x0); }
+      var y = 42; s.appendChild(S("line", { x1: px(Math.min(t, v)), x2: px(Math.max(t, v)), y1: y, y2: y, "class": "lane" }));
+      s.appendChild(S("circle", { cx: px(t), cy: y, r: 8, "class": "dm town" })); s.appendChild(S("rect", { x: px(v) - 7, y: y - 7, width: 14, height: 14, rx: 2, "class": "dm vil" }));
+      s.appendChild(S("text", { x: px(t), y: y - 16, "text-anchor": "middle", "class": "t-val" }, t.toFixed(0) + "%"));
+      s.appendChild(S("text", { x: px(v), y: y + 26, "text-anchor": "middle", "class": "t-val" }, v.toFixed(0) + "%"));
+      s.appendChild(S("circle", { cx: 16, cy: H - 6, r: 4.5, "class": "dm town" })); s.appendChild(S("text", { x: 26, y: H - 2, "class": "t-sm" }, "Town or city"));
+      s.appendChild(S("rect", { x: 118, y: H - 11, width: 9, height: 9, rx: 1.5, "class": "dm vil" })); s.appendChild(S("text", { x: 132, y: H - 2, "class": "t-sm" }, "Village"));
+      while (host.firstChild) host.removeChild(host.firstChild);
+      host.appendChild(s);
+    }
 
-    /* step 4: the three default states, plus the state where town and village are furthest apart */
-    var gaps = list.map(function (n) { return { n: n, g: Math.abs(data.val(n, "urban") - data.val(n, "rural")), c: !!((idx[n + "|urban"].caution) || (idx[n + "|rural"].caution)) }; }).sort(function (a, b) { return b.g - a.g; });
-    var wide = gaps[0], pick = Object.keys(DEFAULT).filter(function (n) { return list.indexOf(n) >= 0; });
-    if (pick.indexOf(wide.n) < 0) pick.push(wide.n);
-    pickList = pick; narrow = null; draw();
-    var gm = {}; gaps.forEach(function (x) { gm[x.n] = x.g; });
-    var others = pick.filter(function (n) { return n !== wide.n; }).map(function (n) { return n + " " + gm[n].toFixed(0); });
-    document.getElementById("story-p3").textContent += " The widest gap of the " + list.length + " states with both figures is in " + wide.n + ": " +
-      data.val(wide.n, "urban").toFixed(0) + "% in towns against " + data.val(wide.n, "rural").toFixed(0) + "% in villages, " + wide.g.toFixed(0) + " points" + (wide.c ? " (a small sample)" : "") +
-      ". Elsewhere: " + others.join(", ") + " points.";
+    /* ---- the map ---- */
+    var names = Object.keys(map.states);
+    var order = names.slice().sort(function (p, q) { return map.states[p].pt[0] - map.states[q].pt[0]; });
+    var defs = S("defs"), pat = S("pattern", { id: "nodata", width: 46, height: 46, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    pat.appendChild(S("rect", { width: 46, height: 46, fill: "#f1f1f2" })); pat.appendChild(S("rect", { width: 9, height: 46, fill: "#d3d3d8" })); defs.appendChild(pat); pin.appendChild(defs);
+    function ramp(v) {   /* one hue, light to dark */
+      var t = (v - lo.v) / (hi.v - lo.v), c0 = [236, 228, 244], c1 = [91, 45, 122];
+      return "rgb(" + c0.map(function (c, k) { return Math.round(c + (c1[k] - c) * (1 - t) * 0 + (c1[k] - c) * t * 0); }).join(",") + ")";
+    }
+    function rampColor(v) {  /* low value = light, high value = dark? the other way round: more phones = darker */
+      var t = Math.max(0, Math.min(1, (v - lo.v) / (hi.v - lo.v))), c0 = [236, 228, 244], c1 = [91, 45, 122];
+      return "rgb(" + c0.map(function (c, k) { return Math.round(c + (c1[k] - c) * t); }).join(",") + ")";
+    }
+    var gStates = S("g"), gRings = S("g"), gLabs = S("g"), paths = {}, rings = {}, labs = [];
+    order.forEach(function (n, k) {
+      var p = S("path", { d: map.states[n].d, pathLength: 1, "class": "st" + (have.indexOf(n) < 0 ? " none" : "") });
+      p.style.setProperty("--k", k);
+      if (have.indexOf(n) >= 0) p.style.setProperty("--c", rampColor(val(n, "rural")));
+      gStates.appendChild(p); paths[n] = p;
+    });
+    var slots = [null, null, null], ringEl = [], labPlain = [], labBig = [];
+    for (var q = 0; q < 3; q++) {
+      ringEl[q] = S("path", { d: "M0 0", pathLength: 1, "class": "ring" }); gRings.appendChild(ringEl[q]);
+      labPlain[q] = S("text", { x: 0, y: 0, "class": "lab" }); labBig[q] = S("text", { x: 0, y: 0, "class": "lab big" });
+      gLabs.appendChild(labPlain[q]); gLabs.appendChild(labBig[q]);
+      labs.push({ el: labPlain[q], slot: q, modes: ["pick", "react", "report"] }, { el: labBig[q], slot: q, modes: ["focus"], focusOnly: true });
+    }
+    [lo.n, hi.n].forEach(function (n) { var t = S("text", { x: map.states[n].pt[0], y: map.states[n].pt[1], "class": "lab" }, n); gLabs.appendChild(t); labs.push({ el: t, n: n, modes: ["chor"] }); });
+    pin.appendChild(gStates); pin.appendChild(gRings); pin.appendChild(gLabs);
+
+    /* ---- camera ---- */
+    var W = 0, H = 0, kf = [], cur = null, tgt = null, raf = 0, tNow = 0, mode = "", focus = -1;
+    function boxOf(n) { return map.states[n].box; }
+    function indiaBox() {
+      var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      names.forEach(function (n) { if (n === "Andaman and Nicobar Islands" || n === "Lakshadweep") return; var b = boxOf(n); x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[0] + b[2]); y1 = Math.max(y1, b[1] + b[3]); });
+      return [x0, y0, x1 - x0, y1 - y0];
+    }
+    function layout() {
+      W = pin.clientWidth || window.innerWidth; H = pin.clientHeight || window.innerHeight;
+      var narrow = W <= 900, rx0 = narrow ? 10 : W * 0.40, rx1 = W - (narrow ? 10 : 28), ry0 = 78, ry1 = narrow ? H * 0.46 : H - 92;
+      var rw = rx1 - rx0, rh = ry1 - ry0, rcx = (rx0 + rx1) / 2, rcy = (ry0 + ry1) / 2;
+      var ib = indiaBox();
+      function fit(b, pad) { var s = Math.min(rw / (b[2] * (1 + pad)), rh / (b[3] * (1 + pad))); return { s: s, cx: b[0] + b[2] / 2, cy: b[1] + b[3] / 2 }; }
+      var cams = { india: fit(ib, 0.06) };
+      for (var q = 0; q < 3; q++) if (slots[q]) {
+        var b = boxOf(slots[q]), cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2, bw = Math.max(b[2], 420), bh = Math.max(b[3], 420);
+        cams["slot" + q] = fit([cx - bw / 2, cy - bh / 2, bw, bh], narrow ? 0.7 : 0.8);
+      }
+      kf = STOPS.map(function (st) { return cams[st.cam]; });
+      layout.rcx = rcx; layout.rcy = rcy;
+      pin.setAttribute("width", W); pin.setAttribute("height", H);
+    }
+    function ease(f) { var g = Math.max(0, Math.min(1, (f - 0.18) / 0.64)); return g * g * (3 - 2 * g); }
+    function targetAt(t) {
+      var i = Math.max(0, Math.min(N - 1, Math.floor(t))), f = t - i;
+      if (i >= N - 1) return { s: kf[N - 1].s, cx: kf[N - 1].cx, cy: kf[N - 1].cy };
+      var a = kf[i], b = kf[i + 1], e = ease(f);
+      return { s: Math.exp(Math.log(a.s) + (Math.log(b.s) - Math.log(a.s)) * e), cx: a.cx + (b.cx - a.cx) * e, cy: a.cy + (b.cy - a.cy) * e };
+    }
+    function apply(c) {
+      pin.setAttribute("viewBox", (c.cx - layout.rcx / c.s).toFixed(2) + " " + (c.cy - layout.rcy / c.s).toFixed(2) + " " + (W / c.s).toFixed(2) + " " + (H / c.s).toFixed(2));
+      pin.style.setProperty("--px", (1 / c.s).toFixed(4));
+    }
+    function frame() {
+      raf = 0;
+      var k = reduced ? 1 : 0.14, dl = Math.abs(Math.log(tgt.s / cur.s)) + (Math.abs(tgt.cx - cur.cx) + Math.abs(tgt.cy - cur.cy)) * cur.s / 400;
+      cur = { s: Math.exp(Math.log(cur.s) + (Math.log(tgt.s) - Math.log(cur.s)) * k), cx: cur.cx + (tgt.cx - cur.cx) * k, cy: cur.cy + (tgt.cy - cur.cy) * k };
+      apply(cur);
+      if (dl > 0.0015) raf = requestAnimationFrame(frame); else { cur = tgt; apply(cur); }
+    }
+
+    /* ---- scroll: where are we between stops ---- */
+    function tFromScroll() {
+      var vc = window.innerHeight / 2, t = 0;
+      for (var i = 0; i < stops.length; i++) {
+        var r = stops[i].getBoundingClientRect(), u = (vc - (r.top + r.height / 2)) / r.height;
+        if (u >= 0) t = i + Math.min(u, 1); else break;
+      }
+      return Math.max(0, Math.min(N - 1, t));
+    }
+    function setMode(a) {
+      var st = STOPS[a], fs = st.mode === "focus" ? st.slot : -1; if (st.mode === mode && fs === focus) return; mode = st.mode; focus = fs;
+      pin.setAttribute("data-mode", mode);
+      for (var q = 0; q < 3; q++) (function (q) {
+        var r = ringEl[q], on = mode === "pick" || mode === "report" || mode === "react" || (mode === "focus" && focus === q);
+        r.classList.remove("march");
+        if (on) { r.classList.remove("on"); void r.getBoundingClientRect(); r.classList.add("on"); if (mode === "react") setTimeout(function () { if (mode === "react") r.classList.add("march"); }, reduced ? 0 : 1500); }
+        else r.classList.remove("on");
+        paths[slots[q]].classList.toggle("on", mode === "focus" && focus === q);
+      })(q);
+      labs.forEach(function (l) { l.el.classList.toggle("on", l.modes.indexOf(mode) >= 0 && (l.slot == null || !l.focusOnly || l.slot === focus)); });
+      trackLis.forEach(function (li, i) { li.classList.toggle("on", i === a); li.classList.toggle("done", i < a); });
+    }
+
+    /* ---- the three states are the visitor's to choose ---- */
+    var alpha = have.slice().sort();
+    function setSlot(q, n) {
+      slots[q] = n;
+      Object.keys(paths).forEach(function (k) { paths[k].classList.toggle("def", slots.indexOf(k) >= 0); });
+      ringEl[q].setAttribute("d", map.states[n].d);
+      [labPlain[q], labBig[q]].forEach(function (t) { t.setAttribute("x", map.states[n].pt[0]); t.setAttribute("y", map.states[n].pt[1]); t.textContent = n; });
+      document.getElementById("sname" + q).textContent = n;
+      document.getElementById("pick" + q).value = n;
+      document.getElementById("story-s" + q).textContent = sentence(n);
+      mini(document.getElementById("mini-s" + q), val(n, "urban"), val(n, "rural"));
+      if (trackLis[3 + q]) trackLis[3 + q].textContent = CODE[n] ? n : n;
+      var chip = document.querySelector('[data-chip="' + q + '"]'); if (chip) chip.textContent = CODE[n] || n.slice(0, 2).toUpperCase();
+      if (kf.length) { layout(); mode = ""; focus = -1; update(); }
+    }
+    function others(q) { return slots.filter(function (x, k) { return k !== q && x; }); }
+    function nextFor(q) { var i = alpha.indexOf(slots[q]), t = others(q); for (var k = 1; k <= alpha.length; k++) { var c = alpha[(i + k) % alpha.length]; if (t.indexOf(c) < 0) return c; } return slots[q]; }
+    var pool = alpha.slice(); /* three at random, so the tour is not about the same three states every visit */
+    for (var q2 = 0; q2 < 3; q2++) { var j = Math.floor(Math.random() * pool.length); slots[q2] = pool.splice(j, 1)[0]; }
+    var firstSlots = slots.slice(); slots = [null, null, null];
+    for (var q3 = 0; q3 < 3; q3++) (function (q) {
+      var sel = document.getElementById("pick" + q);
+      alpha.forEach(function (n) { var o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
+      sel.addEventListener("change", function () { var n = sel.value; if (others(q).indexOf(n) >= 0) { /* swap with the card that had it */ var k = slots.indexOf(n), mine = slots[q]; setSlot(k, mine); setSlot(q, n); } else setSlot(q, n); });
+      document.getElementById("next" + q).addEventListener("click", function () { setSlot(q, nextFor(q)); });
+    })(q3);
+    var currentStopSlot = function () { return mode === "focus" ? focus : -1; };
+    gStates.addEventListener("click", function (e) {
+      var q = currentStopSlot(); if (q < 0) return;
+      var n = Object.keys(paths).filter(function (k) { return paths[k] === e.target; })[0];
+      if (n && have.indexOf(n) >= 0 && others(q).indexOf(n) < 0) setSlot(q, n);
+    });
+    function update() {
+      var t = tFromScroll(); tNow = t;
+      tgt = targetAt(reduced ? Math.round(t) : t);
+      bar.style.transform = "scaleX(" + (t / (N - 1)).toFixed(4) + ")";
+      setMode(Math.round(t));
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+    var ticking = false;
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; update(); }); } }
+    firstSlots.forEach(function (n, q) { setSlot(q, n); });
+    layout(); tgt = targetAt(0); cur = tgt; apply(cur); setMode(0);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", function () { layout(); cur = tgt = targetAt(reduced ? Math.round(tNow) : tNow); apply(cur); update(); });
+    /* the outlines draw once the story is about to come into view */
+    function maybeDraw() {
+      if (pin.classList.contains("drawn")) return;
+      if (document.querySelector(".story").getBoundingClientRect().top < window.innerHeight * 0.85) pin.classList.add("drawn");
+    }
+    maybeDraw(); window.addEventListener("scroll", maybeDraw, { passive: true });
     update();
-  }).catch(function () {
-    /* without the data the steps still read; the two data panels simply stay empty */
-    document.getElementById("sp1").classList.add("empty"); document.getElementById("sp2").classList.add("empty"); document.getElementById("sp3").classList.add("empty");
-  });
-  update();
+  }
 })();

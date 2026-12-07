@@ -272,7 +272,9 @@ python -m unittest discover -s tests
 (under the working name Awam), with the sourced figures and the cost estimate. Its numbers are read from
 `site/data/`, which `python scripts/site_data.py` rebuilds from `data/state_facts.csv` and the
 engine; a test fails if they drift. The social preview image `site/og.png` is drawn from the same data by
-`python scripts/og_image.py` (needs Playwright). To preview it: `python -m http.server -d site 8800`. To
+`python scripts/og_image.py` (needs Playwright). The state outlines in the scrolling map come from
+`python scripts/site_map.py <india-maps-data>` (Census 2011 districts, with later state changes; the page labels the map
+as for orientation only). To preview it: `python -m http.server -d site 8800`. To
 host it on Vercel, import the repository and set the root directory to `site`. The two fonts
 (Roboto, Libre Baskerville) are served from `site/fonts` under the SIL Open Font Licence.
 

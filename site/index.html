@@ -76,56 +76,96 @@
 </section>
 
 <section class="story" id="story" aria-labelledby="story-h">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 id="story-h">What Awam does, from one ad to one report</h2>
-      <p class="lede">Scroll through six steps. The picture on the right changes with each one, and the figures in it come from the published survey data Awam uses.</p>
-    </div>
-    <div class="story-grid" id="story-grid">
-      <div class="story-stage" id="story-stage" aria-hidden="true">
-        <div class="stage-frame">
-          <div class="sp on" data-p="0" id="sp0"></div>
-          <div class="sp" data-p="1" id="sp1"></div>
-          <div class="sp" data-p="2" id="sp2"></div>
-          <div class="sp" data-p="3" id="sp3"></div>
-          <div class="sp" data-p="4" id="sp4"></div>
-          <div class="sp" data-p="5" id="sp5"></div>
-        </div>
-        <ol class="stage-track" id="stage-track">
-          <li class="on">Ad</li><li>States</li><li>People</li><li>Town and village</li><li>Reaction</li><li>Report</li>
-        </ol>
-      </div>
-      <ol class="story-steps" id="story-steps">
-        <li class="sstep on" data-s="0">
-          <h3>You start with what you are about to publish</h3>
-          <p>An ad, a film script, a social post, a claim or a crisis statement. Paste it into Awam, or load the brief it came from.</p>
-        </li>
-        <li class="sstep" data-s="1">
-          <h3>You choose where it will run</h3>
-          <p>Tick any of the 34 Indian states and union territories. Tamil Nadu, Maharashtra and Uttar Pradesh are ticked to begin with, and a run can use one state or all of them.</p>
-        </li>
-        <li class="sstep" data-s="2">
-          <h3>Awam builds the people who would see it</h3>
-          <p id="story-p2">Each simulated person is made from published survey figures for their state. Take one of them: women with a mobile phone they use themselves, from the 2023-24 National Family Health Survey.</p>
-        </li>
-        <li class="sstep" data-s="3">
-          <h3>A town and a village in the same state are different audiences</h3>
-          <p id="story-p3">Awam keeps the town and village figures apart, so a person who lives in a village gets the village figures for their state.</p>
-        </li>
-        <li class="sstep" data-s="4">
-          <h3>The crowd reacts, round by round</h3>
-          <p>Simulated accounts read your ad, reply, repost, joke and argue. Each round the conversation moves on. You can answer as the brand and see what the answer changes.</p>
-        </li>
-        <li class="sstep" data-s="5">
-          <h3>You read the result in plain English</h3>
-          <p>The report says who saw it, who reacted and who stayed silent, state by state. Ask it a question and every answer points to the numbered reactions behind it. It is a rehearsal, not a forecast.</p>
-          <div class="actions story-cta">
-            <a class="pill solid" href="https://github.com/smolvivek/chowk" rel="noopener">Get Awam on GitHub</a>
-            <a class="pill line-dark" href="#how">How to use it</a>
-          </div>
-        </li>
+  <div class="story-pin" aria-hidden="true">
+    <svg class="story-map" id="story-map" focusable="false"></svg>
+    <div class="story-track" id="story-track">
+      <i class="bar"><b id="story-bar"></b></i>
+      <ol>
+        <li>Ad</li><li>Where</li><li>People</li><li>Uttar Pradesh</li><li>Maharashtra</li><li>Tamil Nadu</li><li>Reaction</li><li>Report</li>
       </ol>
     </div>
+    <p class="story-note">Map for orientation only. Outlines from Census 2011 districts with later state changes.</p>
+  </div>
+  <div class="stops" id="stops">
+    <article class="stop">
+      <div class="card">
+        <h2 id="story-h">What Awam does, from one ad to one report</h2>
+        <p class="sk">Step 1 of 8</p>
+        <h3>You start with what you are about to publish</h3>
+        <p>An ad, a film script, a social post, a claim or a crisis statement. Paste it into Awam, or load the brief it came from.</p>
+        <p class="hint">Keep scrolling. The map follows each step.</p>
+      </div>
+    </article>
+    <article class="stop">
+      <div class="card">
+        <p class="sk">Step 2 of 8</p>
+        <h3>You choose where it will run</h3>
+        <p>Tick any of the 34 Indian states and union territories. A run can use one state or all of them. The three outlined on the map are picked at random for this tour, and the next three steps let you swap them for any state you like.</p>
+      </div>
+    </article>
+    <article class="stop">
+      <div class="card">
+        <p class="sk">Step 3 of 8</p>
+        <h3>Awam builds the people who would see it</h3>
+        <p id="story-p2">Each simulated person is made from published survey figures for their state. The map shows one of them: women in villages with a mobile phone they use themselves, from the 2023-24 National Family Health Survey.</p>
+        <div class="ramp" aria-hidden="true"><i></i><span class="lo" id="ramp-lo"></span><span class="hi" id="ramp-hi"></span></div>
+      </div>
+    </article>
+    <article class="stop" data-slot="0">
+      <div class="card">
+        <p class="sk">Step 4 of 8</p>
+        <div class="picker"><label for="pick0">State</label><select id="pick0"></select><button type="button" id="next0">Next state</button></div>
+        <h3 id="sname0"></h3>
+        <p class="hint-line" id="story-hint">A town and a village in the same state are different audiences. Awam keeps the two apart, so a person who lives in a village gets the village figures for their state.</p>
+        <p id="story-s0"></p>
+        <div class="mini" id="mini-s0" aria-hidden="true"></div>
+      </div>
+    </article>
+    <article class="stop" data-slot="1">
+      <div class="card">
+        <p class="sk">Step 5 of 8</p>
+        <div class="picker"><label for="pick1">State</label><select id="pick1"></select><button type="button" id="next1">Next state</button></div>
+        <h3 id="sname1"></h3>
+        <p id="story-s1"></p>
+        <div class="mini" id="mini-s1" aria-hidden="true"></div>
+      </div>
+    </article>
+    <article class="stop" data-slot="2">
+      <div class="card">
+        <p class="sk">Step 6 of 8</p>
+        <div class="picker"><label for="pick2">State</label><select id="pick2"></select><button type="button" id="next2">Next state</button></div>
+        <h3 id="sname2"></h3>
+        <p id="story-s2"></p>
+        <div class="mini" id="mini-s2" aria-hidden="true"></div>
+        <p id="story-wide"></p>
+      </div>
+    </article>
+    <article class="stop">
+      <div class="card">
+        <p class="sk">Step 7 of 8</p>
+        <h3>The crowd reacts, round by round</h3>
+        <p>Simulated accounts read your ad, reply, repost, joke and argue. Each round the conversation moves on. You can answer as the brand and see what the answer changes.</p>
+        <div class="thread" aria-hidden="true">
+          <div class="rnd"><span>Round 1</span></div>
+          <div class="rep"><span class="av"></span><span class="chip" data-chip="1">MH</span><span class="kind">Shares it</span><i style="--w:58%"></i></div>
+          <div class="rep"><span class="av"></span><span class="chip" data-chip="0">UP</span><span class="kind">Doubts a claim</span><i style="--w:82%"></i></div>
+          <div class="rnd"><span>Round 2</span></div>
+          <div class="rep"><span class="av"></span><span class="chip" data-chip="2">TN</span><span class="kind">Jokes about it</span><i style="--w:46%"></i></div>
+        </div>
+        <p class="sp-cap">Illustration. No real person said any of this.</p>
+      </div>
+    </article>
+    <article class="stop">
+      <div class="card">
+        <p class="sk">Step 8 of 8</p>
+        <h3>You read the result in plain English</h3>
+        <p>The report says who saw it, who reacted and who stayed silent, state by state. Ask it a question and every answer points to the numbered reactions behind it. It is a rehearsal, not a forecast.</p>
+        <div class="actions story-cta">
+          <a class="pill solid" href="https://github.com/smolvivek/chowk" rel="noopener">Get Awam on GitHub</a>
+          <a class="pill line-dark" href="#how">How to use it</a>
+        </div>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -311,8 +351,8 @@
 <section id="regions">
   <div class="wrap">
     <div class="sec-head">
-      <h2>The figures behind the story</h2>
-      <p class="lede">The story at the top of the page used one survey figure. This section holds all of them, for all 34 states and union territories: who has a phone, who has been online, how long people stay in school and what a household spends. Pick a measure, compare any states, and open the table to see each figure with its survey and link.</p>
+      <h2>The public data Awam is built on</h2>
+      <p class="lede">Awam builds every simulated person from public survey figures for their state. This is that data for all 34 states and union territories: phone ownership, internet use, years in school and household spending. Choose a measure, compare states, or open the table to see each figure with its survey and a link to it.</p>
     </div>
     <div class="india" id="india">
       <h3>How far apart are the states?</h3>
