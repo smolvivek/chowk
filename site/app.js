@@ -1,4 +1,4 @@
-/* chowk site. Everything shown from data comes from site/data/*.json, which scripts/site_data.py
+/* Awam site. Everything shown from data comes from site/data/*.json, which scripts/site_data.py
    builds from the repo's own CSV, engine and README measurements. */
 (function () {
   "use strict";
@@ -25,6 +25,76 @@
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(url); return r.json(); });
   }
   var inr = function (n) { return Math.round(n).toLocaleString("en-IN"); };
+
+
+  /* ---------------------------------------------------------------- page chrome */
+  (function () {
+    var bar = $("#top-bar"), btn = $("#menu-btn"), panel = $("#mobile-panel");
+    function onScroll() { bar.classList.toggle("solid", window.scrollY > 60); }
+    onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
+    btn.addEventListener("click", function () {
+      var open = panel.classList.toggle("open"); btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    $$("a", panel).forEach(function (a) { a.addEventListener("click", function () { panel.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }); });
+
+    /* cards fade in once */
+    var cards = $$(".reveal");
+    if (reduced || !("IntersectionObserver" in window)) { cards.forEach(function (c) { c.classList.add("in"); }); }
+    else {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var i = cards.indexOf(e.target); setTimeout(function () { e.target.classList.add("in"); }, (i % 3) * 80); io.unobserve(e.target);
+        });
+      }, { threshold: 0.2 });
+      cards.forEach(function (c) { io.observe(c); });
+    }
+
+    /* photograph moves at 85% of scroll speed */
+    var bg = $("#decisions-bg"), sec = $("#decisions");
+    if (bg && sec && !reduced) {
+      var tick = false;
+      window.addEventListener("scroll", function () {
+        if (tick) return; tick = true;
+        requestAnimationFrame(function () { bg.style.transform = "translateY(" + (sec.getBoundingClientRect().top * -0.15).toFixed(1) + "px)"; tick = false; });
+      }, { passive: true });
+    }
+  })();
+
+  /* ---------------------------------------------------------------- hero dot field (decorative) */
+  (function () {
+    var cv = $("#hero-dots"); if (!cv) return;
+    var ctx = cv.getContext("2d"), W = 0, H = 0, dots = [], t0 = 0, raf = 0, visible = true;
+    var palette = ["#6fb5b1", "#6fb5b1", "#6fb5b1", "#d9d9d9", "#9a9a9a"];
+    function build() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dots = []; var step = W <= 760 ? 40 : 48, x0 = 50, y0 = W <= 760 ? 250 : 130;
+      for (var x = x0; x < W - 10; x += step) for (var y = y0; y < H - 40; y += step) {
+        var c = palette[(Math.floor(x / step) * 7 + Math.floor(y / step) * 13) % palette.length];
+        /* quieter behind the headline so the words stay easy to read */
+        var calm = W > 760 && x < 600 ? 0.55 : 1;
+        dots.push({ x: x, y: y, c: c, calm: calm, ph: (x * 0.013 + y * 0.021) % 6.2832, delay: (x - x0) / Math.max(1, W - x0) * 1200 });
+      }
+    }
+    function draw(now) {
+      raf = 0; if (!t0) t0 = now; var el = now - t0;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i], a = 0.5 * d.calm;
+        if (!reduced) { var t = Math.min(1, Math.max(0, (el - d.delay) / 120)); if (t <= 0) continue; a = t * (0.42 + 0.14 * Math.sin(el * 0.0018 + d.ph)) * d.calm; }
+        ctx.globalAlpha = a; ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(d.x, d.y, 8, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (!reduced && visible && !document.hidden) raf = requestAnimationFrame(draw);
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(draw); }
+    build(); kick();
+    var lw = W; window.addEventListener("resize", function () { if (Math.abs(cv.clientWidth - lw) < 2) return; lw = cv.clientWidth; build(); if (reduced) draw(performance.now()); else kick(); });
+    document.addEventListener("visibilitychange", kick);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) kick(); }).observe(cv);
+  })();
 
   /* ---------------------------------------------------------------- steps */
   (function () {
@@ -161,7 +231,7 @@
 
     function readColors() {
       var cs = getComputedStyle(document.documentElement);
-      ["--dot-urban", "--dot-rural", "--ring", "--accent", "--canvas-soft"].forEach(function (k) { colors[k] = cs.getPropertyValue(k).trim(); });
+      ["--dot-urban", "--dot-rural", "--ring", "--canvas-accent", "--canvas-soft"].forEach(function (k) { colors[k] = cs.getPropertyValue(k).trim(); });
     }
     function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
@@ -208,14 +278,14 @@
         ctx.arc(p[0], p[1], i === hover || i === pinned ? 4.6 : 2.7, 0, 6.2832);
         ctx.fill();
         if (age >= 0 && age < 1) {
-          ctx.globalAlpha = 1 - age; ctx.strokeStyle = colors["--accent"]; ctx.lineWidth = 2;
+          ctx.globalAlpha = 1 - age; ctx.strokeStyle = colors["--canvas-accent"]; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(p[0], p[1], 4 + age * 9, 0, 6.2832); ctx.stroke();
         }
       }
       ctx.globalAlpha = 1;
       if (ripple) {
         r = (now - ripple.t0) / 1000 * W * 0.34;
-        ctx.strokeStyle = colors["--accent"]; ctx.lineWidth = 2; ctx.globalAlpha = Math.max(0, 1 - r / (W * 0.8));
+        ctx.strokeStyle = colors["--canvas-accent"]; ctx.lineWidth = 2; ctx.globalAlpha = Math.max(0, 1 - r / (W * 0.8));
         ctx.beginPath(); ctx.arc(brand.x, brand.y, r, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1;
         for (i = 0; i < dots.length; i++) {
           d = dots[i];
@@ -226,9 +296,9 @@
         }
         if (r > W * 0.8) ripple = null;
       }
-      ctx.fillStyle = colors["--accent"];
+      ctx.fillStyle = colors["--canvas-accent"];
       ctx.fillRect(brand.x - 6, brand.y - 6, 12, 12);
-      ctx.fillStyle = colors["--canvas-soft"]; ctx.font = "500 12px 'DM Sans', system-ui, sans-serif"; ctx.textAlign = "left";
+      ctx.fillStyle = colors["--canvas-soft"]; ctx.font = "400 12px Roboto, system-ui, sans-serif"; ctx.textAlign = "left";
       ctx.fillText("the brand's post", brand.x + 14, brand.y + 4);
       var pick = pinned >= 0 ? pinned : hover;
       if (pick >= 0) {

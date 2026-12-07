@@ -249,7 +249,7 @@ python -m unittest discover -s tests
 `site/data/`, which `python scripts/site_data.py` rebuilds from `data/state_facts.csv` and the
 engine; a test fails if they drift. To preview it: `python -m http.server -d site 8800`. To
 host it on Vercel, import the repository and set the root directory to `site`. The two fonts
-(Schibsted Grotesk, Inter) are served from `site/fonts` under the SIL Open Font Licence.
+(Roboto, Libre Baskerville) are served from `site/fonts` under the SIL Open Font Licence.
 
 ## Licence and credits
 

@@ -8,87 +8,86 @@
 <meta property="og:title" content="Awam">
 <meta property="og:description" content="Rehearse India's response before you book the media.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0a2540">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a2540'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23f5a524'/%3E%3Ccircle cx='7.5' cy='9' r='2.3' fill='%23dcebff'/%3E%3Ccircle cx='24.5' cy='10' r='2.3' fill='%23dcebff'/%3E%3Ccircle cx='9' cy='24' r='2.3' fill='%23dcebff'/%3E%3Ccircle cx='24' cy='23.5' r='2.3' fill='%23dcebff'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/schibsted.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#81756b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b6767'/%3E%3Cpath d='M7 20a9 9 0 0 1 12.5-8.3M25 12a9 9 0 0 1-12.5 8.3' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/roboto-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 
-<header class="top">
+<header class="top" id="top-bar">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="Awam, back to the top"><span class="mark" aria-hidden="true"></span>Awam</a>
+    <a class="brand" href="#top" aria-label="Awam, back to the top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15a8 8 0 0 1 11-7.4"/><path d="M20 9a8 8 0 0 1-11 7.4"/></svg>awam
+    </a>
     <nav aria-label="Sections">
+      <a class="link" href="#platform">Platform</a>
+      <a class="link" href="#decisions">Use cases</a>
+      <a class="link" href="#regions">Regions</a>
+      <a class="link" href="#method">Method</a>
+      <a class="link" href="#scale">Scale</a>
+      <a class="pill line-light" href="#pilot">Request a pilot</a>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mobile-panel">Menu</button>
+    </nav>
+    <div class="mobile-panel" id="mobile-panel">
       <a href="#platform">Platform</a>
-      <a href="#use-cases">Use cases</a>
+      <a href="#decisions">Use cases</a>
       <a href="#regions">Regions</a>
       <a href="#method">Method</a>
       <a href="#scale">Scale</a>
-      <a class="cta" href="#pilot">Request a pilot</a>
-    </nav>
+      <a href="#pilot">Request a pilot</a>
+    </div>
   </div>
 </header>
 
 <main id="main">
 <section class="hero" id="top">
+  <img class="hero-bg" src="img/hero.jpg" alt="" onerror="this.remove()">
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <canvas id="hero-dots" aria-hidden="true"></canvas>
   <div class="wrap">
-    <h1>Rehearse India's response before you book the media.</h1>
-    <p class="lede">Awam simulates audiences in Tamil Nadu, Maharashtra and Uttar Pradesh, so brand, agency and communications teams can pressure-test a campaign, a claim or a crisis response before it goes public.</p>
-    <div class="actions">
-      <a class="btn solid" href="#pilot">Request a pilot</a>
-      <a class="btn ghost" href="#platform">See how it works</a>
-    </div>
-    <div class="proof">
-      <p><b>Regional audiences</b>Built from published national surveys, with the source on every fact.</p>
-      <p><b>Evidence in every report</b>Answers cite the simulated reactions behind them.</p>
-      <p><b>Your infrastructure, your model</b>Runs privately with the language model you choose.</p>
-    </div>
-
-    <div class="plaza">
-      <div class="plaza-canvas">
-        <canvas id="plaza" role="img" aria-label="A visualisation of about a thousand simulated accounts in three groups, one for each state. Hovering over a dot shows published figures for its group."></canvas>
-      </div>
-      <div class="plaza-states">
-        <div><b>Tamil Nadu</b><span>48.4% urban</span></div>
-        <div><b>Maharashtra</b><span>45.2% urban</span></div>
-        <div><b>Uttar Pradesh</b><span>22.3% urban</span></div>
-      </div>
-      <div class="readout" id="readout" aria-live="polite">
-        <b>Select a dot</b>
-        See the published figures behind a simulated account: the survey, the year and the number. They describe the group the account stands for.
-      </div>
-      <p class="truth">Illustrative visualisation. Each dot is a simulated account, coloured by whether it lives in a town or a village, in proportion to each state's urban share (Census 2011).</p>
-      <div class="legend" aria-hidden="true">
-        <span><i class="u"></i>Town or city</span>
-        <span><i class="r"></i>Village</span>
-        <span><i class="ring"></i>Reacts to the brand's post</span>
+    <div class="hero-copy">
+      <h1><span class="ln"><span>Rehearse India's</span></span><span class="ln"><span>response before you</span></span><span class="ln"><span>book the media</span></span></h1>
+      <p class="hero-lead">Awam simulates audiences in Tamil Nadu, Maharashtra and Uttar Pradesh, so brand, agency and communications teams can pressure-test a campaign, a claim or a crisis response before it goes public.</p>
+      <div class="actions">
+        <a class="pill solid" href="#pilot">Request a pilot</a>
+        <a class="pill line-light" href="#platform">See how it works</a>
       </div>
     </div>
+    <p class="hero-note">Illustration. Each dot stands for a simulated account.</p>
   </div>
 </section>
 
-<section class="builtfor" aria-label="Who Awam is for">
+<section class="audience" aria-label="Who Awam is for">
   <div class="wrap">
-    <p class="label">Built for</p>
-    <ul>
-      <li><b>Brand and marketing teams</b>who approve campaigns for more than one Indian market.</li>
-      <li><b>Creative and strategy agencies</b>who need to defend an idea with more than instinct.</li>
-      <li><b>Corporate communications and public affairs</b>who have to be ready before a statement goes out.</li>
-    </ul>
+    <div class="cards3">
+      <article class="who reveal">
+        <header><span>Brand and marketing teams</span><span class="badge" aria-hidden="true">BM</span></header>
+        <p>Approve campaigns for more than one Indian market, with a view of how each region may read them.</p>
+        <span class="src">Regional audiences from NFHS-6, HCES, TRAI and Census 2011</span>
+      </article>
+      <article class="who reveal">
+        <header><span>Creative and strategy agencies</span><span class="badge" aria-hidden="true">CS</span></header>
+        <p>Defend an idea in the room with more than instinct, and bring the evidence behind it.</p>
+        <span class="src">Every answer cites the simulated reactions behind it</span>
+      </article>
+      <article class="who reveal">
+        <header><span>Corporate communications</span><span class="badge" aria-hidden="true">CC</span></header>
+        <p>Be ready before a statement goes out, and rehearse the response to what comes back.</p>
+        <span class="src">Runs privately with the language model you choose</span>
+      </article>
+    </div>
   </div>
 </section>
 
 <section id="why">
-  <div class="wrap two">
-    <h2>Campaigns are approved in one room. India reacts in thousands.</h2>
-    <div class="prose">
-      <p>A campaign is usually signed off by a handful of people, in one city, in one language. It is then read by people in a village in Uttar Pradesh, a town in Tamil Nadu and a suburb of Mumbai, who do not share a feed or a mood.</p>
-      <p>Awam lets the room hear a rehearsal of that conversation, region by region, while changes are still cheap to make.</p>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>What a rehearsal gives your team</h2>
+      <p class="lede">A campaign is usually signed off by a handful of people, in one city, in one language. Awam lets the room hear a rehearsal of the wider conversation, region by region, while changes are still cheap to make.</p>
     </div>
-  </div>
-  <div class="wrap" style="margin-top: clamp(32px, 5vw, 64px)">
     <div class="gets">
       <div><h3>Find the objection before the public does</h3><p>A simulated crowd from three states reads your ad, shares it, jokes about it or argues with it. See which claims draw doubt and which regions push back.</p></div>
       <div><h3>Rehearse the response</h3><p>Reply, apologise, joke back, pull the ad or stay quiet. Run the next round and see what each move did to the conversation.</p></div>
@@ -146,7 +145,7 @@
       </div>
     </div>
     <div class="shots">
-      <figure class="wide">
+      <figure>
         <img src="img/product-report.png" width="1920" height="1182" loading="lazy" alt="The Awam report: a plain-English summary and a card for each state.">
         <figcaption>The report. Sample output.</figcaption>
       </figure>
@@ -158,31 +157,73 @@
   </div>
 </section>
 
-<section id="use-cases">
+<section class="decisions" id="decisions">
+  <img class="decisions-bg" id="decisions-bg" src="img/decisions.jpg" alt="" onerror="this.remove()">
+  <div class="decisions-scrim" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="sec-head">
+    <div class="decisions-copy">
       <h2>Decisions Awam is built for</h2>
-    </div>
-    <div class="cases">
-      <div><h3>Campaign pre-flight</h3><p>Put a film, script or post in front of a simulated crowd before it is approved. See who responds, who ignores it and what spreads between states.</p></div>
-      <div><h3>Claim stress-testing</h3><p>See which claims draw doubt in the simulation, and which rival and fact-checking accounts press on them.</p></div>
-      <div><h3>Crisis and reputation rehearsal</h3><p>Rehearse an apology, a statement or silence, and compare how each plays out over the following rounds.</p></div>
-      <div><h3>Competitive response</h3><p>Add a rival's launch to a run in progress, then test how the conversation shifts and how your reply lands.</p></div>
+      <ul class="decisions-list">
+        <li><b>Campaign pre-flight</b>Put a film, script or post in front of a simulated crowd before it is approved. See who responds, who ignores it and what spreads between states.</li>
+        <li><b>Claim stress-testing</b>See which claims draw doubt in the simulation, and which rival and fact-checking accounts press on them.</li>
+        <li><b>Crisis and reputation rehearsal</b>Rehearse an apology, a statement or silence, and compare how each plays out over the following rounds.</li>
+        <li><b>Competitive response</b>Add a rival's launch to a run in progress, then test how the conversation shifts and how your reply lands.</li>
+      </ul>
     </div>
   </div>
 </section>
 
-<section class="alt" id="regions">
+<section class="field on-dark" id="crowd">
+  <svg class="field-art" viewBox="0 0 1440 792" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><pattern id="stipple" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#152934"/></pattern></defs>
+    <rect width="1440" height="792" fill="url(#stipple)"/>
+    <path d="M -80 760 C 260 520, 680 340, 1520 60" fill="none" stroke="#18313e" stroke-width="1.5"/>
+    <path d="M -40 820 C 340 580, 780 410, 1540 160" fill="none" stroke="#18313e" stroke-width="1.5"/>
+    <ellipse cx="1180" cy="120" rx="220" ry="135" fill="none" stroke="#a0b5c0" stroke-width="1.2" opacity=".5"/>
+  </svg>
+  <div class="wrap">
+    <h2>Campaigns are approved in one room. India reacts in thousands.</h2>
+    <p class="field-lead">It is then read by people in a village in Uttar Pradesh, a town in Tamil Nadu and a suburb of Mumbai, who do not share a feed or a mood.</p>
+    <p class="field-lead">Each dot below is a simulated account. Select one to see the published figures behind it.</p>
+    <div class="plaza">
+      <div class="plaza-canvas">
+        <canvas id="plaza" role="img" aria-label="A visualisation of about a thousand simulated accounts in three groups, one for each state. Hovering over a dot shows published figures for its group."></canvas>
+      </div>
+      <div class="plaza-states">
+        <div><b>Tamil Nadu</b><span>48.4% urban</span></div>
+        <div><b>Maharashtra</b><span>45.2% urban</span></div>
+        <div><b>Uttar Pradesh</b><span>22.3% urban</span></div>
+      </div>
+      <div class="readout" id="readout" aria-live="polite">
+        <b>Select a dot</b>
+        See the published figures behind a simulated account: the survey, the year and the number. They describe the group the account stands for.
+      </div>
+      <p class="truth">Illustrative visualisation. Each dot is a simulated account, coloured by whether it lives in a town or a village, in proportion to each state's urban share (Census 2011).</p>
+      <div class="legend" aria-hidden="true">
+        <span><i class="u"></i>Town or city</span>
+        <span><i class="r"></i>Village</span>
+        <span><i class="ring"></i>Reacts to the brand's post</span>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b><span data-stat="facts">51</span> figures</b><span>published, each with its survey, year and link</span></div>
+      <div class="stat"><b>3 states</b><span>Tamil Nadu, Maharashtra and Uttar Pradesh</span></div>
+      <div class="stat"><b>100,000</b><span>simulated accounts in the largest crowd</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="regions">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Audiences built from published data, region by region</h2>
+      <h2>Sourced from <span class="accent">public data</span></h2>
       <p class="lede">Every simulated account carries facts from national surveys, with the source and year attached. Choose a measure to compare the three states.</p>
     </div>
     <div class="chips" id="measure-chips" role="group" aria-label="Measure"></div>
     <div class="measure">
       <div>
         <h3 id="measure-title"></h3>
-        <p id="measure-note" class="soft"></p>
+        <p id="measure-note" class="muted"></p>
         <p class="srcline" id="measure-src"></p>
       </div>
       <div class="bars" id="bars" aria-live="polite"></div>
@@ -194,10 +235,10 @@
   </div>
 </section>
 
-<section class="band" id="method">
+<section class="alt" id="method">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Built for accountability</h2>
+      <h2>Built on a method you can inspect</h2>
       <p class="lede">A team that acts on a simulation needs to know where each number and claim came from. Awam keeps the trail.</p>
     </div>
     <div class="rules">
@@ -239,20 +280,20 @@
       </div>
       <div class="chart">
         <h3>Engine speed at 10,000 people</h3>
-        <p class="small soft">Seconds per round, by round number, measured with the simulation engine alone. Rounds take longer as posts accumulate.</p>
+        <p class="small muted">Seconds per round, by round number, measured with the simulation engine alone. Rounds take longer as posts accumulate.</p>
         <svg id="timing" viewBox="0 0 520 300" role="img"></svg>
         <p class="read" id="timing-read">Hover or focus a point to read it.</p>
-        <p class="small soft" id="timing-note"></p>
+        <p class="small muted" id="timing-note"></p>
       </div>
     </div>
     <div class="distinct">
       <div>
         <h3>Transparent coverage</h3>
-        <p class="soft" style="margin-top:10px">Awam reports how many distinct audience profiles each crowd contains. A larger crowd adds volume; distinct profiles grow more slowly unless the optional persona dataset is loaded.</p>
+        <p class="muted" style="margin-top:10px">Awam reports how many distinct audience profiles each crowd contains. A larger crowd adds volume; distinct profiles grow more slowly unless the optional persona dataset is loaded.</p>
       </div>
       <div>
         <div id="distinct" aria-label="Distinct audience profiles by crowd size"></div>
-        <p class="small soft">Distinct profiles as a share of the people in the crowd.</p>
+        <p class="small muted">Distinct profiles as a share of the people in the crowd.</p>
       </div>
     </div>
   </div>
@@ -263,7 +304,7 @@
     <div class="sec-head">
       <h2>Your data, your model</h2>
     </div>
-    <div class="cases three">
+    <div class="cols3">
       <div><h3>Private by design</h3><p>Awam runs on your own computer or server. Your campaign text goes only to the model provider you choose.</p></div>
       <div><h3>The model you prefer</h3><p>Sarvam for Indian languages, Claude, OpenAI or any compatible service, or a model hosted on your own machine.</p></div>
       <div><h3>An open record</h3><p>Reports and the full data behind each run download in one click, so your team and your clients can check the work.</p></div>
@@ -271,12 +312,13 @@
   </div>
 </section>
 
-<section class="band pilot" id="pilot">
+<section class="closing" id="pilot">
   <div class="wrap">
-    <h2>Rehearse your next campaign.</h2>
+    <h2>See Awam on your <span class="accent">next decision</span></h2>
     <p class="lede">Bring a live brief and run a pilot study on it.</p>
     <div class="actions">
-      <a class="btn solid" href="https://www.linkedin.com/in/vivek-mangipudi-b348835b">Request a pilot</a>
+      <a class="pill solid" href="https://www.linkedin.com/in/vivek-mangipudi-b348835b">Request a pilot</a>
+      <a class="pill line-dark" href="#platform">See how it works</a>
     </div>
   </div>
 </section>
@@ -286,12 +328,12 @@
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="logo" href="#top"><span class="mark" aria-hidden="true"></span>Awam</a>
-        <p style="margin-top:14px;max-width:46ch">Audience rehearsal for Indian brands, agencies and communications teams.</p>
+        <a class="brand" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15a8 8 0 0 1 11-7.4"/><path d="M20 9a8 8 0 0 1-11 7.4"/></svg>awam</a>
+        <p class="tag">Audience rehearsal for Indian brands, agencies and communications teams.</p>
       </div>
       <nav aria-label="Footer">
         <a href="#platform">Platform</a>
-        <a href="#use-cases">Use cases</a>
+        <a href="#decisions">Use cases</a>
         <a href="#regions">Regions</a>
         <a href="#method">Method</a>
         <a href="#scale">Scale</a>
