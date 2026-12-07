@@ -54,7 +54,7 @@
   (function () {
     var cv = $("#hero-dots"); if (!cv) return;
     var ctx = cv.getContext("2d"), W = 0, H = 0, dots = [], t0 = 0, raf = 0, visible = true;
-    var palette = ["#6fb5b1", "#6fb5b1", "#6fb5b1", "#d9d9d9", "#9a9a9a"];
+    var palette = ["#7cc4bf", "#7cc4bf", "#7cc4bf", "#e3ecec", "#a9bcbc"], SETTLE = 6500;
     /* the field parts around the words: dots fade out within a margin of the headline, lead, buttons and note */
     function keepClear() {
       var cr = cv.getBoundingClientRect(), out = [];
@@ -62,7 +62,7 @@
         var el = document.querySelector(".hero " + q) || document.querySelector(q); if (!el) return;
         var r = el.getBoundingClientRect();
         var w = q === "h1" ? Math.min(r.width, 500) : r.width;
-        out.push({ l: r.left - cr.left - 22, r: r.left - cr.left + w + 22, t: r.top - cr.top - 18, b: r.bottom - cr.top + 18 });
+        var pad = W <= 760 ? 12 : 22; out.push({ l: r.left - cr.left - pad, r: r.left - cr.left + w + pad, t: r.top - cr.top - 14, b: r.bottom - cr.top + 14 });
       });
       return out;
     }
@@ -80,7 +80,7 @@
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       dots = []; var step = W <= 760 ? 40 : 48, x0 = 50, boxes = keepClear();
       for (var x = x0; x < W - 10; x += step) for (var y = 50; y < H - 24; y += step) {
-        var gap = clearance(x, y, boxes), calm = Math.min(1, Math.max(0, (gap - 8) / 70));
+        var gap = clearance(x, y, boxes), calm = Math.min(1, Math.max(0, (gap - 8) / (W <= 760 ? 36 : 70)));
         if (calm <= 0.02) continue;
         var c = palette[(Math.floor(x / step) * 7 + Math.floor(y / step) * 13) % palette.length];
         dots.push({ x: x, y: y, c: c, calm: calm, ph: (x * 0.013 + y * 0.021) % 6.2832, delay: (x - x0) / Math.max(1, W - x0) * 1200 });
@@ -88,19 +88,21 @@
     }
     function draw(now) {
       raf = 0; if (!t0) t0 = now; var el = now - t0;
+      /* the shimmer fades out over a few seconds, then the field is drawn once and the loop stops */
+      var calmDown = reduced ? 1 : Math.min(1, Math.max(0, (el - 1500) / SETTLE)), settled = reduced || calmDown >= 1;
       ctx.clearRect(0, 0, W, H);
       for (var i = 0; i < dots.length; i++) {
-        var d = dots[i], a = 0.55 * d.calm;
-        if (!reduced) { var t = Math.min(1, Math.max(0, (el - d.delay) / 120)); if (t <= 0) continue; a = t * (0.46 + 0.14 * Math.sin(el * 0.0018 + d.ph)) * d.calm; }
-        ctx.globalAlpha = a; ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(d.x, d.y, 8, 0, 6.2832); ctx.fill();
+        var d = dots[i], a = 0.55;
+        if (!settled) { var t = Math.min(1, Math.max(0, (el - d.delay) / 120)); if (t <= 0) continue; a = t * (0.55 + 0.16 * (1 - calmDown) * Math.sin(el * 0.0022 + d.ph)); }
+        ctx.globalAlpha = Math.min(1, a * d.calm * (W <= 760 ? 1.25 : 1)); ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(d.x, d.y, 8, 0, 6.2832); ctx.fill();
       }
       ctx.globalAlpha = 1;
-      if (!reduced && visible && !document.hidden) raf = requestAnimationFrame(draw);
+      if (!settled && visible && !document.hidden) raf = requestAnimationFrame(draw);
     }
     function kick() { if (!raf) raf = requestAnimationFrame(draw); }
     build(); kick();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { build(); if (reduced) draw(performance.now()); });
-    var lw = W; window.addEventListener("resize", function () { if (Math.abs(cv.clientWidth - lw) < 2) return; lw = cv.clientWidth; build(); if (reduced) draw(performance.now()); else kick(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { build(); kick(); });
+    var lw = W; window.addEventListener("resize", function () { if (Math.abs(cv.clientWidth - lw) < 2) return; lw = cv.clientWidth; build(); t0 = 0; kick(); });
     document.addEventListener("visibilitychange", kick);
     if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) kick(); }).observe(cv);
   })();
@@ -364,6 +366,44 @@
     else new IntersectionObserver(function (es, io) { if (es[0].isIntersecting) { box.classList.add("in"); io.disconnect(); } }, { threshold: 0.15 }).observe(box);
   }
 
+  /* ---------------------------------------------------------------- phones by telecom circle */
+  function monthName(p) { var m = /^(\d{4})-(\d{2})$/.exec(p || ""); return m ? ["January","February","March","April","May","June","July","August","September","October","November","December"][+m[2] - 1] + " " + m[1] : p; }
+  function connChart(rows) {
+    var body = $("#conn-body"); if (!body) return;
+    var list = rows.filter(function (r) { return r.measure === "wireless_connections"; }).sort(function (a, b) { return b.value - a.value; });
+    if (!list.length) return;
+    var max = list[0].value, total = list.reduce(function (n, r) { return n + r.value; }, 0);
+    var up = list.filter(function (r) { return r.region.indexOf("UP ") === 0; }).reduce(function (n, r) { return n + r.value; }, 0);
+    var mh = list.filter(function (r) { return r.region === "Maharashtra circle"; })[0], tn = list.filter(function (r) { return r.region === "Tamil Nadu circle"; })[0];
+    function mil(v) { return (v / 1e6).toFixed(1); }
+    var lead = $("#conn-lead"); lead.replaceChildren();
+    if (mh && tn && up) {
+      lead.appendChild(document.createTextNode("Uttar Pradesh is served by two circles, East and West, which together hold "));
+      lead.appendChild(el("b", { text: mil(up) + " million" }));
+      lead.appendChild(document.createTextNode(" connections, against " + mil(mh.value) + " million in Maharashtra and " + mil(tn.value) + " million in Tamil Nadu."));
+    }
+    list.forEach(function (r) {
+      var name = r.region.replace(" circle", ""), pct = r.value / max * 100, share = Math.round(r.value / total * 100);
+      var row = el("div", { "class": "conn-row", role: "listitem", tabindex: "0",
+        "aria-label": name + ": " + mil(r.value) + " million wireless connections, " + share + " percent of the four circles shown." });
+      row.appendChild(el("span", { "class": "nm", text: name }));
+      var bar = el("div", { "class": "conn-bar", "aria-hidden": "true" });
+      var fill = el("i", {}); fill.style.width = pct + "%"; bar.appendChild(fill);
+      row.appendChild(bar);
+      var v = el("span", { "class": "cv", text: mil(r.value) + " M" });
+      v.appendChild(el("small", { text: share + "% of four" }));
+      row.appendChild(v);
+      body.appendChild(row);
+    });
+    $("#conn-src").replaceChildren(
+      document.createTextNode("Wireless connections, " + monthName(list[0].period) + ". Connections, not people: one person can hold more than one. Source: "),
+      el("a", { href: list[0].source_url, rel: "noopener", target: "_blank", text: "TRAI subscription release" }),
+      document.createTextNode(". Bars start at zero."));
+    var box = $("#conn");
+    if (reduced || !("IntersectionObserver" in window)) box.classList.add("in");
+    else new IntersectionObserver(function (es, io) { if (es[0].isIntersecting) { box.classList.add("in"); io.disconnect(); } }, { threshold: 0.2 }).observe(box);
+  }
+
   /* ---------------------------------------------------------------- plaza */
   function plaza(rows) {
     var cv = $("#plaza"), ctx = cv.getContext("2d");
@@ -591,5 +631,5 @@
     var tz; window.addEventListener("resize", function () { clearTimeout(tz); tz = setTimeout(function () { timing(s); }, 150); });
   }).catch(function () {});
   get("data/estimates.json").then(cost).catch(function () {});
-  get("data/facts.json").then(function (rows) { renderAudiences(rows); gapChart(rows); plaza(rows); }).catch(function () {});
+  get("data/facts.json").then(function (rows) { renderAudiences(rows); gapChart(rows); connChart(rows); plaza(rows); }).catch(function () {});
 })();
