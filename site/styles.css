@@ -1,4 +1,4 @@
-/* Bellwether. Art direction taken from a Juice design: light Roboto headlines, Libre Baskerville for key figures,
+/* Mentat Research. Art direction taken from a Juice design: light Roboto headlines, Libre Baskerville for key figures,
    warm photographic grounds, one slate-teal accent, pill controls and a dot field. */
 @font-face { font-family: "Roboto"; src: url("fonts/roboto-300.woff2") format("woff2"); font-weight: 300; font-display: swap; }
 @font-face { font-family: "Roboto"; src: url("fonts/roboto-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -81,7 +81,7 @@ section { padding-block: clamp(64px, 9vw, 108px); }
 /* header: always a solid white bar with a shadow, so it never blends into the section under it */
 header.top { position: fixed; inset: 0 0 auto; z-index: 40; background: #fff; color: var(--ink); box-shadow: 0 1px 0 var(--line), 0 8px 24px rgba(20, 20, 20, .08); }
 header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 300 25px/1 var(--text); letter-spacing: -.03em; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 400 25px/1 var(--text); letter-spacing: -.025em; }
 .brand .mark { width: 30px; height: 30px; flex: none; }
 .brand b { font-weight: 300; color: var(--muted); }
 @media (max-width: 460px) { .brand b { display: none; } }
@@ -465,7 +465,7 @@ html.js .scene.in .draw { stroke-dashoffset: 0; }
 .how-foot a { color: var(--accent-text); }
 @media (max-width: 860px) { .how-step { grid-template-columns: minmax(0, 1fr); } .how-foot { grid-template-columns: minmax(0, 1fr); } }
 .how-read { margin: 6px 0 0; font-size: 15px; color: var(--muted); max-width: 62ch; }
-.contact { margin-top: 22px; max-width: 58ch; font-size: 15.5px; line-height: 1.55; color: inherit; }
+.contact { margin: 22px auto 0; max-width: 58ch; font-size: 15.5px; line-height: 1.55; color: inherit; }
 .contact a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 /* spread chart: one bar per state on a shared scale */

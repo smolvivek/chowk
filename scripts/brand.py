@@ -1,6 +1,6 @@
-"""Build the Bellwether mark and every icon the site uses, from one drawing.
+"""Build the Mentat Research mark and every icon the site uses, from one drawing.
 
-One mint dot with a ring leads a small crowd of white dots: the bellwether is the one the rest follow.
+An M: two white stems (two voices) with a mint V between them.
 Writes site/favicon.svg, favicon-32.png, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png
 docs/brand/ lockups (outlined, for the README), and prints the inline SVG used for the logo in site/index.html (kept in sync by hand).
 
@@ -21,10 +21,12 @@ FOLLOWERS = [(11.5, 15.2), (20.5, 15.2), (7, 22.4), (16, 22.4), (25, 22.4)]
 
 
 def mark(rx=8, tile=True):
-    dots = "".join(f'<circle cx="{x}" cy="{y}" r="2.2" fill="#fff"/>' for x, y in FOLLOWERS)
+    """An M. The two white stems are two voices, the mint V between them is what the
+    simulation finds in the gap."""
     bg = f'<rect width="32" height="32" rx="{rx}" fill="{TEAL}"/>' if tile else ""
-    return (f'{bg}{dots}<circle cx="16" cy="8" r="3" fill="{MINT}"/>'
-            f'<circle cx="16" cy="8" r="5.3" fill="none" stroke="{MINT}" stroke-width="1.1" opacity=".6"/>')
+    return (f'{bg}<rect x="7.4" y="8" width="3.6" height="16.5" fill="#fff"/>'
+            f'<rect x="21" y="8" width="3.6" height="16.5" fill="#fff"/>'
+            f'<path d="M11 8L16 15.2L21 8V13.2L16 20.4L11 13.2Z" fill="{MINT}"/>')
 
 
 def svg(rx=8):
@@ -45,22 +47,21 @@ def outlined(text, font_path, size, x=0.0, y=0.0, tracking=0.0):
 
 
 def lockup(ink, muted):
-    """Mark, 'Bellwether' in Roboto regular and 'Research' in Roboto light."""
+    """Mark, 'Mentat' in Roboto regular and 'Research' in Roboto light."""
     fonts = SITE / "fonts"
     r4, r3 = TTFont(fonts / "roboto-400.woff2"), TTFont(fonts / "roboto-300.woff2")
     r4.flavor = r3.flavor = None
     tmp = SITE.parent / "scripts" / "__r"
     tmp.mkdir(exist_ok=True)
     r4.save(tmp / "r4.ttf"); r3.save(tmp / "r3.ttf")
-    p1, x1 = outlined("Bellwether", tmp / "r4.ttf", 26, 44, 29, -0.2)
-    p2, x2 = outlined("Research", tmp / "r3.ttf", 26, x1 + 7, 29, -0.2)
+    p1, x1 = outlined("Mentat", tmp / "r4.ttf", 27, 43, 25.4, -0.3)
+    p2, x2 = outlined("Research", tmp / "r3.ttf", 27, x1 + 7, 25.4, -0.3)
     for f in tmp.iterdir():
         f.unlink()
     tmp.rmdir()
-    w = x2 + 4
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} 36" width="{w * 2:.0f}" height="72" role="img" aria-label="Bellwether Research">'
-            f'<g transform="translate(0 2) scale(1)">{mark()}</g>'
-            f'<path fill="{ink}" d="{p1}"/><path fill="{muted}" d="{p2}"/></svg>')
+    w = x2 + 2
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} 32" width="{w * 2:.0f}" height="64" role="img" aria-label="Mentat Research">'
+            f'<g>{mark()}</g><path fill="{ink}" d="{p1}"/><path fill="{muted}" d="{p2}"/></svg>')
 
 
 def main():
@@ -84,9 +85,11 @@ def main():
     ico[2].save(SITE / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[:2])
     out = SITE.parent / "docs" / "brand"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "bellwether-research.svg").write_text(lockup("#14262e", "#5c6b70"), encoding="utf-8")
-    (out / "bellwether-research-dark.svg").write_text(lockup("#ffffff", "#a4b8c2"), encoding="utf-8")
-    (out / "bellwether-mark.svg").write_text(svg(), encoding="utf-8")
+    for old in ("bellwether.svg", "bellwether-dark.svg", "bellwether-mark.svg", "bellwether-research.svg", "bellwether-research-dark.svg"):
+        (out / old).unlink(missing_ok=True)
+    (out / "mentat-research.svg").write_text(lockup("#14262e", "#5c6b70"), encoding="utf-8")
+    (out / "mentat-research-dark.svg").write_text(lockup("#ffffff", "#a4b8c2"), encoding="utf-8")
+    (out / "mentat-mark.svg").write_text(svg(), encoding="utf-8")
     print("inline logo:", f'<svg class="mark" viewBox="0 0 32 32" aria-hidden="true">{mark()}</svg>')
 
 

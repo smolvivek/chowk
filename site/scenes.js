@@ -1,4 +1,4 @@
-/* Bellwether site illustrations. Each one uses its own kind of drawing (heat grid, decision tree, quote cards,
+/* Mentat Research site illustrations. Each one uses its own kind of drawing (heat grid, decision tree, quote cards,
    contour map, tile cartogram, funnel, gauge, line chart, flow ribbons). They carry no figures and the page
    labels them as illustrations. The hero and the "crowd" section keep the dots. */
 (function () {

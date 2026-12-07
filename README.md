@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/bellwether-research-dark.svg">
-    <img src="docs/brand/bellwether-research.svg" alt="Bellwether Research" height="56">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/mentat-research-dark.svg">
+    <img src="docs/brand/mentat-research.svg" alt="Mentat Research" height="56">
   </picture>
 </p>
 
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://bellwether-research.vercel.app/">Website</a> &nbsp;·&nbsp;
+  <a href="https://mentat-research.vercel.app/">Website</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="#how-to-use-it">How to use it</a> &nbsp;·&nbsp;
   <a href="#how-big-can-the-crowd-be">Cost and size</a> &nbsp;·&nbsp;
@@ -30,9 +30,9 @@
 
 ![The New run screen](docs/screenshots/new-run.png)
 
-## What Bellwether Research is
+## What Mentat Research is
 
-A bellwether is the one the rest of the flock follows. Bellwether Research lets a brand, an agency or a
+Mentat Research lets a brand, an agency or a
 communications team watch a simulated crowd react to a campaign before it goes public.
 
 You post your ad, script or statement into an X-like feed. A simulated crowd from the Indian states
@@ -404,4 +404,8 @@ Built on [OASIS](https://github.com/camel-ai/oasis) by CAMEL-AI
 ([paper](https://arxiv.org/abs/2411.11581)). The idea of rehearsing public reaction with agents
 was shown by [MiroFish](https://github.com/666ghj/MiroFish); no MiroFish code is used.
 
-**Name.** Bellwether Research is the name of this open-source project. It has not been checked for trademarks, and it is not a registered company. The Python package and the command are still called `chowk` (a town square), which is why `python -m chowk` appears above.
+**Name.** The name comes from the *mentats* in Frank Herbert's *Dune*, people trained to work out what is
+likely to happen from the information in front of them. This project has no connection to that work or its
+rights holders. "Mentat Research" is the name of this open-source project; it is not a registered company, and the
+name has not been checked for trademarks. The Python package and the command are still called `chowk`
+(a town square), which is why `python -m chowk` appears above.

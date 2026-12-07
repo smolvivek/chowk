@@ -1,4 +1,4 @@
-/* Bellwether site. Everything shown from data comes from site/data/*.json, which scripts/site_data.py
+/* Mentat Research site. Everything shown from data comes from site/data/*.json, which scripts/site_data.py
    builds from the repo's own CSV, engine and README measurements. */
 (function () {
   "use strict";
@@ -210,7 +210,7 @@
       host.textContent = "";
       var s = by[n], p = list[0], t = s[p.id + "|urban"], v = s[p.id + "|rural"];
       $("#sf-sum").textContent = "In " + n + ", " + Math.round(t.value) + "% of women in towns have a phone of their own. In villages it is " + Math.round(v.value) + "%. " +
-        "Bellwether gives each simulated person the figures for the kind of place they live in.";
+        "Mentat gives each simulated person the figures for the kind of place they live in.";
       list.forEach(function (m) {
         var u = s[m.id + "|urban"], r = s[m.id + "|rural"];
         host.appendChild(el("div", { "class": "sf-row" }, [el("p", { "class": "sf-lab", text: m.label }), bar("town", "Town or city", u, m), bar("vil", "Village", r, m)]));

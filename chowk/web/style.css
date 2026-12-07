@@ -10,8 +10,9 @@ h2 { font-size: 28px; margin: 36px 0 14px; }
 h3 { font-size: 19px; margin: 0 0 8px; }
 a { color: var(--pool); }
 header { background: var(--pool); color: var(--white); display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 16px 5%; }
-.logo { font-size: 28px; font-weight: 300; letter-spacing: -.02em; }
-.logo span { color: var(--turq); }
+.logo { font-size: 28px; font-weight: 400; letter-spacing: -.02em; display: inline-flex; align-items: center; gap: 10px; }
+.logo span { font-weight: 300; color: var(--turq); margin-left: -6px; }
+.logo svg { width: 34px; height: 34px; flex: none; }
 nav { display: flex; flex-wrap: wrap; gap: 6px; }
 nav button { background: none; border: 0; color: var(--white); padding: 10px 14px; border-radius: 999px; }
 nav button.on { background: var(--white); color: var(--pool); }
