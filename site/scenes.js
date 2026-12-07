@@ -1,5 +1,6 @@
-/* Awam site illustrations. Every scene is drawn from the same dot language as the hero,
-   carries no invented figures, and is labelled as an illustration in the page. */
+/* Awam site illustrations. Each one uses its own kind of drawing (heat grid, decision tree, quote cards,
+   contour map, tile cartogram, funnel, gauge, line chart, flow ribbons). They carry no figures and the page
+   labels them as illustrations. The hero and the "crowd" section keep the dots. */
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
@@ -13,196 +14,184 @@
     if (parent) parent.appendChild(n);
     return n;
   }
+  function idx(n, i) { n.style.setProperty("--i", i); return n; }
+  function box(p, x, y, w, h, rx, attrs, i) { var a = { x: x, y: y, width: w, height: h, rx: rx }; for (var k in attrs) a[k] = attrs[k]; var n = mk("rect", a, p); if (i != null) idx(n, i); return n; }
+  function label(parent, x, y, t, o) { return mk("text", { x: x, y: y, "text-anchor": (o && o.a) || "middle", "class": "tx" + (o && o.m ? " mute" : "") + (o && o.k ? " " + o.k : "") }, parent, t); }
   function hash(i, seed) { var x = Math.sin(i * 127.1 + seed * 311.7) * 43758.5453; return x - Math.floor(x); }
-  /* sunflower packing: an even, deliberate-looking cluster of n dots */
-  function cluster(cx, cy, R, n) {
-    var pts = [], ga = 2.399963;
-    for (var i = 0; i < n; i++) { var r = R * Math.sqrt((i + .5) / n), a = i * ga; pts.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a), i: i }); }
-    return pts;
-  }
   var C = { dot: "#7cc4bf", lite: "#e3ecec", mute: "#a9bcbc", ink: "#17363a" };
+  var gid = 0;
 
-  /* one cluster; doubtful(i) marks the accounts that carry a white ring */
-  function drawCluster(g, pts, r, doubtful, delayBase) {
-    pts.forEach(function (p, k) {
-      var d = doubtful && doubtful(p.i);
-      var c = mk("circle", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: r, "class": "d" + (d ? " dbt" : "") }, g);
-      c.style.setProperty("--i", (delayBase || 0) + k);
-      if (d) { c.setAttribute("fill", "none"); c.setAttribute("stroke", C.lite); c.setAttribute("stroke-width", "2"); c.setAttribute("r", r + 0.5); }
-      else c.setAttribute("fill", p.i % 5 === 0 ? C.lite : p.i % 7 === 0 ? C.mute : C.dot);
-    });
-  }
-  function label(parent, x, y, t, o) { var n = mk("text", { x: x, y: y, "text-anchor": (o && o.a) || "middle", "class": "tx" + (o && o.m ? " mute" : "") }, parent, t); return n; }
-
-  /* ------------------------------------------------------------------ section "why": three scenes */
   var SCENES = {
+    /* ---- why 1: a heat grid, claims against states ---- */
     why1: function (s) {
       s.setAttribute("viewBox", "0 0 520 290");
-      var xs = [90, 260, 430], names = ["Tamil Nadu", "Maharashtra", "Uttar Pradesh"], dbt = [5, 9, 14];
-      xs.forEach(function (x, k) {
-        var pts = cluster(x, 118, 64, 52), mark = {};
-        for (var q = 0, n = 0; n < dbt[k] && q < 200; q++) { var i = Math.floor(hash(q, k + 3) * 52); if (!mark[i]) { mark[i] = 1; n++; } }
-        drawCluster(s, pts, 5, function (i) { return mark[i]; }, k * 18);
-        label(s, x, 232, names[k]);
+      var id = "gw" + (++gid), df = mk("defs", {}, s), g = mk("linearGradient", { id: id, x1: 0, x2: 1, y1: 0, y2: 0 }, df);
+      mk("stop", { offset: 0, "stop-color": C.lite, "stop-opacity": .1 }, g); mk("stop", { offset: 1, "stop-color": C.lite, "stop-opacity": .95 }, g);
+      var cols = ["Tamil Nadu", "Maharashtra", "Uttar Pradesh"], xs = [170, 278, 386];
+      var val = [[.18, .34, .26], [.42, .22, .55], [.3, .62, .96]];
+      cols.forEach(function (c, k) { label(s, xs[k] + 50, 24, c); });
+      val.forEach(function (row, r) {
+        var y = 40 + r * 62;
+        label(s, 28, y + 33, "Claim " + (r + 1), { a: "start", m: 1 });
+        row.forEach(function (v, k) { box(s, xs[k], y, 100, 54, 8, { fill: C.lite, "fill-opacity": (.1 + v * .85).toFixed(2), "class": "d" }, r * 3 + k); });
       });
-      label(s, 260, 268, "Ringed in white: accounts that doubt a claim", { m: 1 });
+      box(s, xs[2] - 3, 40 + 124 - 3, 106, 60, 11, { fill: "none", stroke: "#fff", "stroke-width": 2.2, "class": "ln" });
+      box(s, 170, 246, 200, 8, 4, { fill: "url(#" + id + ")" });
+      label(s, 170, 274, "Less doubt", { a: "start", m: 1 }); label(s, 370, 274, "More doubt", { a: "end", m: 1 });
     },
+    /* ---- why 2: a decision tree with an outcome bar on each branch ---- */
     why2: function (s) {
       s.setAttribute("viewBox", "0 0 520 290");
-      var xs = [82, 260, 438], dbt = [16, 9, 4], names = ["Round 1", "Round 2", "Round 3"];
-      var base = cluster(0, 0, 56, 44), order = base.map(function (p) { return { i: p.i, v: hash(p.i, 9) }; }).sort(function (a, b) { return a.v - b.v; }).map(function (o) { return o.i; });
-      xs.forEach(function (x, k) {
-        var pts = cluster(x, 112, 56, 44), set = {};
-        order.slice(0, dbt[k]).forEach(function (i) { set[i] = 1; });
-        drawCluster(s, pts, 4.6, function (i) { return set[i]; }, k * 14);
-        label(s, x, 214, names[k]);
+      var moves = ["Apologise", "Joke back", "Pull the ad", "Stay quiet"], len = [.3, .82, .5, .7], ys = [18, 78, 138, 198];
+      box(s, 22, 112, 96, 44, 10, { fill: C.lite }, 0); label(s, 70, 139, "Your move", { k: "ink" });
+      moves.forEach(function (m, k) {
+        var cy = ys[k] + 20, p = mk("path", { d: "M118 134 C 170 134 162 " + cy + " 212 " + cy, fill: "none", stroke: C.dot, "stroke-width": 1.8, pathLength: 1, "class": "draw" }, s); idx(p, k);
+        box(s, 212, ys[k], 112, 40, 20, { fill: "none", stroke: C.lite, "stroke-width": 1.5, "class": "d" }, 3 + k * 2); label(s, 268, cy + 4.5, m);
+        box(s, 360, cy - 4, 140, 8, 4, { fill: "#2f5256" });
+        box(s, 360, cy - 4, 140 * len[k], 8, 4, { fill: k === 0 ? "#fff" : C.dot, "class": "grow" }, 6 + k);
       });
-      [[171, "Apologise"], [349, "Run on"]].forEach(function (a) {
-        mk("path", { d: "M" + (a[0] - 30) + " 112h60m-8 -6l8 6l-8 6", fill: "none", stroke: C.mute, "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round", "class": "ln" }, s);
-        label(s, a[0], 92, a[1], { m: 1 });
-      });
-      label(s, 260, 268, "The same crowd, after each move", { m: 1 });
+      label(s, 430, 262, "Doubt after three rounds", { m: 1 }); label(s, 190, 262, "Four moves on the same crowd", { m: 1 });
     },
+    /* ---- why 3: a report, linked to the reactions that back it ---- */
     why3: function (s) {
       s.setAttribute("viewBox", "0 0 520 290");
-      mk("rect", { x: 70, y: 22, width: 380, height: 146, rx: 10, fill: "#f5f3f4", "class": "card" }, s);
-      mk("rect", { x: 92, y: 42, width: 150, height: 9, rx: 4.5, fill: "#202020", opacity: .8 }, s);
-      var rows = [[92, 70, 250, [296, "12"], [330, "31"]], [92, 92, 220, [296, "7"]], [92, 114, 270, [336, "31"], [372, "4"]]];
-      var chips = [];
-      rows.forEach(function (r) {
-        mk("rect", { x: r[0], y: r[1], width: r[2] - 90, height: 6, rx: 3, fill: "#c9c5c5" }, s);
-        r.slice(3).forEach(function (c) { chips.push({ x: c[0] + 16, y: r[1] + 3, n: c[1] }); });
+      box(s, 28, 16, 464, 112, 10, { fill: "#f5f3f4" });
+      box(s, 48, 34, 150, 9, 4.5, { fill: "#202020", opacity: .8 });
+      var rows = [[48, 62, 300, "12", 150, 66], [48, 82, 270, "31", 260, 86], [48, 102, 330, "7", 372, 106]];
+      rows.forEach(function (r) { box(s, r[0], r[1], r[2] - 60, 6, 3, { fill: "#c9c5c5" }); });
+      var cx = [28, 187, 346], kx = [rows[0], rows[1], rows[2]];
+      kx.forEach(function (r, k) {
+        var chipX = r[4] + 14, chipY = r[5], tx = cx[k] + 73.5;
+        var p = mk("path", { d: "M" + chipX + " " + (chipY + 9) + "C" + chipX + " 150 " + tx + " 140 " + tx + " 166", fill: "none", stroke: C.dot, "stroke-width": 1.5, "stroke-dasharray": "3 4", "class": "ln" }, s);
+        box(s, chipX - 14, chipY - 8, 28, 16, 8, { fill: C.dot }); mk("text", { x: chipX, y: chipY + 4, "text-anchor": "middle", "class": "tx ink" }, s, r[3]);
+        var g = idx(mk("g", { "class": "d" }, s), 4 + k * 3);
+        box(g, cx[k], 168, 147, 92, 10, { fill: "none", stroke: C.lite, "stroke-width": 1.4 });
+        box(g, cx[k] + 12, 180, 28, 16, 8, { fill: C.lite }); mk("text", { x: cx[k] + 26, y: 192, "text-anchor": "middle", "class": "tx ink" }, g, r[3]);
+        [[12, 208, 118], [12, 222, 96], [12, 236, 70]].forEach(function (l) { box(g, cx[k] + l[0], l[1], l[2], 6, 3, { fill: C.mute, opacity: .7 }); });
+        mk("text", { x: cx[k] + 128, y: 196, "text-anchor": "middle", "class": "tx", style: "font-size:26px" }, g, "”");
       });
-      mk("rect", { x: 92, y: 138, width: 120, height: 6, rx: 3, fill: "#c9c5c5" }, s);
-      /* the numbered reactions underneath */
-      var line = [], baseY = 232, xs = [];
-      for (var i = 0; i < 20; i++) xs.push(92 + i * 18.3);
-      var pick = { "12": 2, "31": 9, "7": 14, "4": 18 };
-      chips.forEach(function (c, k) {
-        var tx = xs[pick[c.n]];
-        mk("path", { d: "M" + c.x + " " + (c.y + 9) + "C" + c.x + " " + (c.y + 60) + " " + tx + " " + (baseY - 50) + " " + tx + " " + (baseY - 9), fill: "none", stroke: C.dot, "stroke-width": 1.4, "stroke-dasharray": "3 4", "class": "ln" }, s);
-      });
-      chips.forEach(function (c) {
-        mk("rect", { x: c.x - 14, y: c.y - 8, width: 28, height: 16, rx: 8, fill: C.dot }, s);
-        mk("text", { x: c.x, y: c.y + 4, "text-anchor": "middle", "class": "tx ink" }, s, c.n);
-      });
-      xs.forEach(function (x, i) {
-        var hit = i === 2 || i === 9 || i === 14 || i === 18;
-        var d = mk("circle", { cx: x.toFixed(1), cy: baseY, r: 5.5, "class": "d", fill: hit ? C.lite : C.mute }, s); d.style.setProperty("--i", i);
-        if (hit) { var n = pick; }
-      });
-      label(s, 260, 272, "Each claim points to the numbered reactions behind it", { m: 1 });
+      label(s, 260, 280, "A reaction is a short post, with its own number", { m: 1 });
     },
 
-    /* ------------------------------------------------------------------ audience strip, small */
+    /* ---- audience strips ---- */
     aud1: function (s) {
       s.setAttribute("viewBox", "0 0 300 70");
-      [50, 150, 250].forEach(function (x, k) { drawCluster(s, cluster(x, 35, 27, 22), 3, function (i) { return k === 2 && i % 4 === 1; }, k * 8); });
+      var rows = [["TN", [.46, .22, .32]], ["MH", [.34, .26, .4]], ["UP", [.58, .14, .28]]];
+      rows.forEach(function (r, k) {
+        var y = 6 + k * 21, x = 40, W = 252;
+        mk("text", { x: 0, y: y + 11, "class": "kt" }, s, r[0]);
+        r[1].forEach(function (f, j) { var w = W * f - 2; box(s, x, y, w, 14, 3, { "class": "k" + (j + 1) + " grow" }, k * 3 + j); x += W * f; });
+      });
     },
     aud2: function (s) {
       s.setAttribute("viewBox", "0 0 300 70");
-      mk("rect", { x: 8, y: 14, width: 150, height: 7, rx: 3.5, class: "sk" }, s);
-      mk("rect", { x: 8, y: 32, width: 110, height: 7, rx: 3.5, class: "sk" }, s);
-      [["12", 172], ["31", 206], ["7", 240]].forEach(function (c, k) {
-        var g = mk("g", { "class": "d" }, s); g.style.setProperty("--i", k * 3);
-        mk("rect", { x: c[1] - 14, y: 26, width: 28, height: 16, rx: 8, class: "chip" }, g);
-        mk("text", { x: c[1], y: 38, "text-anchor": "middle", "class": "tx chiptx" }, g, c[0]);
+      mk("text", { x: 2, y: 52, "class": "k1", style: "font:700 54px Georgia,serif" }, s, "“");
+      box(s, 44, 12, 220, 7, 3.5, { "class": "k3" }); box(s, 44, 27, 170, 7, 3.5, { "class": "k3" });
+      [["12", 44], ["31", 80], ["7", 116]].forEach(function (c, k) {
+        var g = idx(mk("g", { "class": "d" }, s), k * 3);
+        box(g, c[1], 44, 30, 18, 9, { "class": "chip" }); mk("text", { x: c[1] + 15, y: 56.5, "text-anchor": "middle", "class": "tx chiptx" }, g, c[0]);
       });
-      for (var i = 0; i < 14; i++) { var d = mk("circle", { cx: 12 + i * 20, cy: 58, r: 3, "class": "d dd" }, s); d.style.setProperty("--i", i); }
+      box(s, 160, 49, 100, 6, 3, { "class": "k3" });
     },
     aud3: function (s) {
       s.setAttribute("viewBox", "0 0 300 70");
-      var src = mk("circle", { cx: 26, cy: 35, r: 7, "class": "d src" }, s);
-      [10, 20, 30].forEach(function (r, k) { mk("circle", { cx: 26, cy: 35, r: r, fill: "none", "class": "ring ln", "stroke-width": 1.4, opacity: .7 - k * .18 }, s); });
-      for (var i = 0; i < 34; i++) {
-        var col = i % 6, row = Math.floor(i / 6), x = 86 + col * 38 + (row % 2) * 8, y = 12 + row * 12, o = hash(i, 2);
-        var d = mk("circle", { cx: x, cy: y, r: 3, "class": "d dd" + (o < .3 ? " dim" : "") }, s); d.style.setProperty("--i", i);
-      }
+      var b = [[6, 4, 128, 18, "k3", 0], [158, 26, 136, 18, "k1", 1], [6, 48, 92, 16, "k3", 2]];
+      b.forEach(function (q) {
+        var g = idx(mk("g", { "class": "d" }, s), q[5] * 4);
+        box(g, q[0], q[1], q[2], q[3], q[3] / 2, { "class": q[4] });
+        box(g, q[0] + 10, q[1] + q[3] / 2 - 2.5, q[2] * .55, 5, 2.5, { "class": q[4] === "k1" ? "ib" : "ib o3" });
+      });
     },
 
-    /* ------------------------------------------------------------------ platform stages */
+    /* ---- platform stages ---- */
     st1: function (s) {
       s.setAttribute("viewBox", "0 0 420 300");
-      mk("rect", { x: 24, y: 28, width: 190, height: 244, rx: 8, fill: "#f5f3f4" }, s);
-      for (var i = 0; i < 9; i++) mk("rect", { x: 42, y: 52 + i * 22, width: i % 3 === 2 ? 100 : 154, height: 7, rx: 3.5, fill: "#cfcaca" }, s);
+      box(s, 24, 28, 190, 244, 8, { fill: "#f5f3f4" });
+      for (var i = 0; i < 9; i++) box(s, 42, 52 + i * 22, i % 3 === 2 ? 100 : 154, 7, 3.5, { fill: "#cfcaca" });
       var hl = [[42, 74, 96], [42, 140, 120], [42, 206, 70]];
-      hl.forEach(function (h) { mk("rect", { x: h[0] - 4, y: h[1] - 5, width: h[2] + 8, height: 17, rx: 4, fill: C.dot, opacity: .55 }, s); mk("rect", { x: h[0], y: h[1], width: h[2], height: 7, rx: 3.5, fill: "#202020", opacity: .7 }, s); });
+      hl.forEach(function (h) { box(s, h[0] - 4, h[1] - 5, h[2] + 8, 17, 4, { fill: C.dot, opacity: .55 }); box(s, h[0], h[1], h[2], 7, 3.5, { fill: "#202020", opacity: .7 }); });
       var tags = ["Category", "Audience", "Rival brands", "Claims", "Sore points"], ty = [44, 90, 136, 182, 228];
       tags.forEach(function (t, k) {
-        var g = mk("g", { "class": "d" }, s); g.style.setProperty("--i", k * 6);
-        mk("rect", { x: 262, y: ty[k], width: 134, height: 30, rx: 15, fill: "none", stroke: C.lite, "stroke-width": 1.4 }, g);
-        mk("text", { x: 329, y: ty[k] + 19.5, "text-anchor": "middle", "class": "tx" }, g, t);
+        var g = idx(mk("g", { "class": "d" }, s), k * 6);
+        box(g, 262, ty[k], 134, 30, 15, { fill: "none", stroke: C.lite, "stroke-width": 1.4 }); mk("text", { x: 329, y: ty[k] + 19.5, "text-anchor": "middle", "class": "tx" }, g, t);
       });
       [[0, 1], [1, 3], [2, 4]].forEach(function (l) {
         var h = hl[l[0]], y2 = ty[l[1]] + 15;
         mk("path", { d: "M" + (h[0] + h[2] + 4) + " " + (h[1] + 3) + "C 240 " + (h[1] + 3) + " 240 " + y2 + " 262 " + y2, fill: "none", stroke: C.dot, "stroke-width": 1.6, "class": "ln" }, s);
       });
     },
+    /* tension map: contour lines around three pressure points */
     st2: function (s) {
       s.setAttribute("viewBox", "0 0 420 300");
-      var R = [[70, 90], [70, 190]], Cl = [[210, 60], [210, 150], [210, 240]], W = [[350, 105], [350, 205]];
-      var L = [[R[0], Cl[0]], [R[0], Cl[1]], [R[1], Cl[1]], [R[1], Cl[2]], [W[0], Cl[0]], [W[0], Cl[1]], [W[1], Cl[2]], [R[0], W[0]], [R[1], W[1]]];
-      L.forEach(function (l, k) {
-        var dash = k >= 7;
-        mk("line", { x1: l[0][0], y1: l[0][1], x2: l[1][0], y2: l[1][1], stroke: dash ? C.mute : C.dot, "stroke-width": 1.5, "stroke-dasharray": dash ? "4 5" : "", "class": "ln", opacity: .8 }, s);
+      var peaks = [[92, 112, 50, "Rival", C.lite, 0.4], [214, 156, 62, "Claim", C.dot, 1.9], [334, 108, 48, "Weak point", C.mute, 3.3]];
+      peaks.forEach(function (p, k) {
+        for (var ring = 5; ring >= 1; ring--) {
+          var R = p[2] * ring / 5, d = "";
+          for (var a = 0; a <= 72; a++) { var th = a / 72 * 6.2832, rr = R * (1 + .1 * Math.sin(3 * th + p[5]) + .05 * Math.sin(5 * th + p[5] * 2)); d += (a ? "L" : "M") + (p[0] + rr * Math.cos(th)).toFixed(1) + " " + (p[1] + rr * 1.0 * Math.sin(th)).toFixed(1); }
+          var n = mk("path", { d: d + "Z", fill: p[4], "fill-opacity": ring === 1 ? .55 : 0, stroke: p[4], "stroke-width": ring === 5 ? 1.3 : 1.1, "stroke-opacity": .35 + (5 - ring) * .13, "class": "d" }, s); idx(n, k * 8 + (5 - ring) * 2);
+        }
+        label(s, p[0], p[1] + p[2] + 26, p[3]);
       });
-      [[R, "Rival", C.lite], [Cl, "Claim", C.dot], [W, "Weak point", C.mute]].forEach(function (grp, gi) {
-        grp[0].forEach(function (p, k) { var c = mk("circle", { cx: p[0], cy: p[1], r: 13, fill: grp[2], "class": "d" }, s); c.style.setProperty("--i", gi * 6 + k * 2); });
-        label(s, grp[0][0][0], 282, grp[1]);
-      });
+      label(s, 210, 284, "Where rivals, claims and weak points press on each other", { m: 1 });
     },
+    /* regional audiences: the tile cartogram, three states lit */
     st3: function (s) {
       s.setAttribute("viewBox", "0 0 420 300");
-      [[84, 92], [210, 92], [336, 92]].forEach(function (c, k) { drawCluster(s, cluster(c[0], c[1], 48, 34), 4.2, null, k * 10); });
-      var tip = cluster(210, 92, 48, 34)[12];
-      mk("circle", { cx: tip.x, cy: tip.y, r: 9, fill: "none", stroke: C.lite, "stroke-width": 2 }, s);
-      mk("path", { d: "M" + tip.x + " " + (tip.y + 10) + "V176", stroke: C.lite, "stroke-width": 1.4, fill: "none" }, s);
-      mk("rect", { x: 120, y: 172, width: 180, height: 108, rx: 10, fill: "#f5f3f4" }, s);
-      mk("text", { x: 138, y: 198, "class": "tx ink b" }, s, "Fact sheet");
-      [140, 100].forEach(function (w, k) { mk("rect", { x: 138, y: 210 + k * 14, width: w, height: 6, rx: 3, fill: "#c9c5c5" }, s); });
-      mk("circle", { cx: 143, cy: 255, r: 4, fill: C.dot }, s);
-      mk("text", { x: 154, y: 259, "class": "tx ink" }, s, "Source attached");
+      var G = window.AWAM_GRID || [], on = { "Tamil Nadu": 1, "Maharashtra": 1, "Uttar Pradesh": 1 }, c = 21, p = 24, x0 = 20, y0 = 22, pos = {};
+      G.forEach(function (g, k) {
+        var x = x0 + g[1] * p, y = y0 + g[2] * p, lit = on[g[0]];
+        box(s, x, y, c, c, 5, { fill: lit ? C.dot : C.lite, "fill-opacity": lit ? 1 : .16, "class": "d" }, k);
+        pos[g[0]] = [x, y];
+      });
+      var card = mk("g", { "class": "d" }, s); idx(card, 20);
+      box(card, 262, 40, 142, 150, 10, { fill: "#f5f3f4" });
+      mk("text", { x: 278, y: 66, "class": "tx ink b" }, card, "Fact sheet");
+      [[278, 80, 108], [278, 94, 86], [278, 108, 98], [278, 122, 64]].forEach(function (l) { box(card, l[0], l[1], l[2], 6, 3, { fill: "#c9c5c5" }); });
+      mk("path", { d: "M279 160l5 5l10 -11", fill: "none", stroke: "#2b6767", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round" }, card);
+      mk("text", { x: 302, y: 164, "class": "tx ink" }, card, "Source attached");
+      var m = pos["Maharashtra"]; if (m) mk("path", { d: "M" + (m[0] + c) + " " + (m[1] + c / 2) + "C 240 " + (m[1] + c / 2) + " 240 110 262 110", fill: "none", stroke: C.dot, "stroke-width": 1.6, "class": "ln" }, s);
+      label(s, 20 + 0, 252, "All 34 states and union territories, three lit", { a: "start", m: 1 });
     },
     st4: function (s) {
       s.setAttribute("viewBox", "0 0 420 300");
       [0, 1, 2].forEach(function (k) {
-        var y = 26 + k * 66, g = mk("g", { "class": "d" }, s); g.style.setProperty("--i", k * 8);
-        mk("rect", { x: 28, y: y, width: 364, height: 56, rx: 8, fill: "#f5f3f4" }, g);
-        mk("circle", { cx: 54, cy: y + 28, r: 12, fill: [C.dot, C.mute, C.dot][k] }, g);
-        mk("rect", { x: 78, y: y + 15, width: 190 - k * 20, height: 7, rx: 3.5, fill: "#cfcaca" }, g);
-        mk("rect", { x: 78, y: y + 31, width: 130 + k * 20, height: 7, rx: 3.5, fill: "#cfcaca" }, g);
-        [0, 1, 2].forEach(function (a) { mk("circle", { cx: 304 + a * 26, cy: y + 28, r: 6, fill: "none", stroke: a === k ? C.dot : "#b3aeae", "stroke-width": 1.6 }, g); });
+        var y = 26 + k * 66, g = idx(mk("g", { "class": "d" }, s), k * 8);
+        box(g, 28, y, 364, 56, 8, { fill: "#f5f3f4" });
+        box(g, 42, y + 14, 28, 28, 8, { fill: [C.dot, C.mute, C.dot][k] });
+        box(g, 82, y + 15, 190 - k * 20, 7, 3.5, { fill: "#cfcaca" }); box(g, 82, y + 31, 130 + k * 20, 7, 3.5, { fill: "#cfcaca" });
+        [0, 1, 2].forEach(function (a) { box(g, 304 + a * 26 - 6, y + 22, 12, 12, 3, { fill: a === k ? C.dot : "none", stroke: a === k ? C.dot : "#b3aeae", "stroke-width": 1.6 }); });
       });
-      mk("rect", { x: 28, y: 246, width: 364, height: 6, rx: 3, fill: "#2f5256" }, s);
-      mk("rect", { x: 28, y: 246, width: 92, height: 6, rx: 3, fill: C.dot, "class": "prog" }, s);
-      mk("circle", { cx: 120, cy: 249, r: 8, fill: C.lite }, s);
+      box(s, 28, 246, 364, 6, 3, { fill: "#2f5256" });
+      box(s, 28, 246, 92, 6, 3, { fill: C.dot, "class": "grow" }, 4);
+      box(s, 114, 241, 12, 16, 3, { fill: C.lite });
       label(s, 28, 282, "Round 1", { a: "start", m: 1 }); label(s, 392, 282, "Up to 60", { a: "end", m: 1 });
     },
     st5: function (s) {
       s.setAttribute("viewBox", "0 0 420 300");
       var moves = ["Reply", "Post statement", "Apologise", "Joke back", "Pull the ad", "Stay quiet"];
       moves.forEach(function (m, k) {
-        var x = 28 + (k % 2) * 150, y = 36 + Math.floor(k / 2) * 58, on = k === 2, g = mk("g", { "class": "d" }, s); g.style.setProperty("--i", k * 5);
-        mk("rect", { x: x, y: y, width: 138, height: 40, rx: 20, fill: on ? C.lite : "none", stroke: C.lite, "stroke-width": 1.4 }, g);
+        var x = 28 + (k % 2) * 150, y = 36 + Math.floor(k / 2) * 58, on = k === 2, g = idx(mk("g", { "class": "d" }, s), k * 5);
+        box(g, x, y, 138, 40, 20, { fill: on ? C.lite : "none", stroke: C.lite, "stroke-width": 1.4 });
         mk("text", { x: x + 69, y: y + 25, "text-anchor": "middle", "class": "tx" + (on ? " ink" : "") }, g, m);
       });
-      mk("path", { d: "M334 150h30m-8 -6l8 6l-8 6", fill: "none", stroke: C.mute, "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, s);
-      mk("rect", { x: 346, y: 118, width: 56, height: 64, rx: 10, fill: "none", stroke: C.dot, "stroke-width": 1.6 }, s);
-      mk("text", { x: 374, y: 147, "text-anchor": "middle", "class": "tx" }, s, "Next");
-      mk("text", { x: 374, y: 163, "text-anchor": "middle", "class": "tx" }, s, "round");
+      mk("path", { d: "M322 150h20m-7 -5l7 5l-7 5", fill: "none", stroke: C.mute, "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, s);
+      box(s, 346, 118, 56, 64, 10, { fill: "none", stroke: C.dot, "stroke-width": 1.6 });
+      label(s, 374, 147, "Next"); label(s, 374, 163, "round");
       label(s, 28, 244, "Each move is logged with what happened around it", { a: "start", m: 1 });
     },
+    /* reporting: a report beside two runs, compared as columns */
     st6: function (s) {
       s.setAttribute("viewBox", "0 0 420 300");
-      mk("rect", { x: 28, y: 24, width: 364, height: 160, rx: 10, fill: "#f5f3f4" }, s);
-      mk("rect", { x: 48, y: 44, width: 140, height: 9, rx: 4.5, fill: "#202020", opacity: .8 }, s);
-      [[48, 70, 296], [48, 90, 250], [48, 110, 276], [48, 130, 190]].forEach(function (r) { mk("rect", { x: r[0], y: r[1], width: r[2] - 48, height: 6, rx: 3, fill: "#cfcaca" }, s); });
-      [["3", 320, 66], ["9", 290, 106]].forEach(function (c) { mk("rect", { x: c[1] - 14, y: c[2] - 8, width: 28, height: 16, rx: 8, fill: C.dot }, s); mk("text", { x: c[1], y: c[2] + 4, "text-anchor": "middle", "class": "tx ink" }, s, c[0]); });
-      [[62, "Run A"], [226, "Run B"]].forEach(function (a, k) {
-        drawCluster(s, cluster(a[0] + 44, 236, 30, 18), 3.6, null, k * 10);
-        label(s, a[0] + 44, 284, a[1], { m: 1 });
+      box(s, 28, 24, 364, 130, 10, { fill: "#f5f3f4" });
+      box(s, 48, 42, 140, 9, 4.5, { fill: "#202020", opacity: .8 });
+      [[48, 66, 296], [48, 84, 250], [48, 102, 276], [48, 120, 190]].forEach(function (r) { box(s, r[0], r[1], r[2] - 48, 6, 3, { fill: "#cfcaca" }); });
+      [["3", 330, 64], ["9", 296, 100]].forEach(function (c) { box(s, c[1] - 14, c[2] - 8, 28, 16, 8, { fill: C.dot }); mk("text", { x: c[1], y: c[2] + 4, "text-anchor": "middle", "class": "tx ink" }, s, c[0]); });
+      var runs = [[60, "Run A", [.5, .8, .6, .35, .7]], [236, "Run B", [.3, .55, .9, .5, .4]]];
+      runs.forEach(function (r, k) {
+        r[2].forEach(function (v, j) { var h = 74 * v, x = r[0] + j * 20; box(s, x, 252 - h, 14, h, 3, { fill: k ? "#fff" : C.dot, "class": "grow y" }, k * 5 + j); });
+        mk("path", { d: "M" + (r[0] - 6) + " 254h108", stroke: C.mute, "stroke-width": 1, opacity: .6 }, s);
+        label(s, r[0] + 50, 282, r[1], { m: 1 });
       });
-      mk("path", { d: "M164 226h40m0 -8M164 242h40", stroke: C.lite, "stroke-width": 1.8, "stroke-linecap": "round", fill: "none" }, s);
     }
   };
 
@@ -215,97 +204,80 @@
     scenes.forEach(function (n) { io.observe(n); });
   }
 
-  /* ------------------------------------------------------------------ decisions: one crowd, four rehearsals */
+  /* ------------------------------------------------------------------ decisions: four different drawings */
+  var DEC = [
+    /* pre-flight: a funnel from "sees it" to "argues with it" */
+    function (g) {
+      var st = [["Sees the post", 440], ["Responds", 330], ["Shares it", 210], ["Argues with it", 118]], y = 24;
+      st.forEach(function (q, k) {
+        var w = q[1], x = 280 - w / 2, yy = y + k * 72;
+        if (k) { var pw = st[k - 1][1]; mk("path", { d: "M" + (280 - pw / 2) + " " + (yy - 22) + "H" + (280 + pw / 2) + "L" + (280 + w / 2) + " " + yy + "H" + x + "Z", fill: C.lite, "fill-opacity": .14 }, g); }
+        var r = box(g, x, yy, w, 50, 10, { fill: k ? C.dot : C.lite, "class": "grow c" }, k); mk("text", { x: 280, y: yy + 30, "text-anchor": "middle", "class": "tx ink b" }, g, q[0]);
+      });
+      ["Tamil Nadu", "Maharashtra", "Uttar Pradesh"].forEach(function (n, k) { var x = 100 + k * 180; box(g, x - 70, 332, 140, 30, 15, { fill: "none", stroke: C.lite, "stroke-width": 1.3, opacity: .8 }); label(g, x, 352, n); });
+    },
+    /* claim stress-test: pressure on a claim, read on a gauge */
+    function (g) {
+      box(g, 150, 18, 260, 52, 12, { fill: "#f5f3f4" }); box(g, 168, 32, 150, 7, 3.5, { fill: "#cfcaca" }); box(g, 168, 48, 110, 7, 3.5, { fill: "#cfcaca" }); box(g, 346, 31, 46, 18, 9, { fill: C.dot }); mk("text", { x: 369, y: 44, "text-anchor": "middle", "class": "tx ink" }, g, "Claim");
+      [[24, "Rival", "M124 114 C 150 114 160 96 172 72", C.lite], [436, "Fact-checker", "M436 114 C 410 114 400 96 388 72", "#fff"]].forEach(function (a, k) {
+        box(g, a[0], 98, 100, 32, 16, { fill: "none", stroke: a[3], "stroke-width": 1.5 }); label(g, a[0] + 50, 119, a[1]);
+        var p = mk("path", { d: a[2], fill: "none", stroke: a[3], "stroke-width": 1.6, "stroke-linecap": "round", pathLength: 1, "class": "draw c" }, g); idx(p, k);
+      });
+      mk("path", { d: "M170 340 A110 110 0 0 1 390 340", fill: "none", stroke: C.lite, "stroke-opacity": .22, "stroke-width": 26, "stroke-linecap": "round" }, g);
+      var arc = mk("path", { d: "M170 340 A110 110 0 0 1 390 340", fill: "none", stroke: "#fff", "stroke-width": 26, "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": ".62 1", "class": "gauge c" }, g);
+      label(g, 170, 372, "Low", { a: "middle", m: 1 }); label(g, 390, 372, "High", { a: "middle", m: 1 }); label(g, 280, 322, "Doubt in the simulation", { k: "b" });
+    },
+    /* crisis rehearsal: doubt over rounds under three responses */
+    function (g) {
+      [100, 180, 260].forEach(function (y) { mk("path", { d: "M70 " + y + "H420", stroke: C.lite, "stroke-opacity": .14 }, g); });
+      mk("path", { d: "M70 40V320H430", fill: "none", stroke: C.mute, "stroke-opacity": .6 }, g);
+      label(g, 70, 28, "Doubt", { a: "start", m: 1 });
+      ["Round 1", "Round 2", "Round 3", "Round 4"].forEach(function (r, k) { label(g, 90 + k * 110, 348, r, { m: 1 }); });
+      var L = [["Apologise", "#fff", 3, [250, 180, 110, 60], ""], ["Statement", C.dot, 2.6, [250, 215, 185, 160], ""], ["Silence", C.mute, 2.4, [250, 262, 280, 285], ""]];
+      L.forEach(function (l, k) {
+        var d = ""; l[3].forEach(function (v, j) { d += (j ? "L" : "M") + (90 + j * 110) + " " + (340 - v); });
+        var p = mk("path", { d: d.replace(/L/g, " L"), fill: "none", stroke: l[1], "stroke-width": l[2], "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1, "class": "draw c" }, g); idx(p, k * 2);
+        var ly = 340 - l[3][3]; box(g, 436, ly - 10, 114, 20, 10, { fill: "none", stroke: l[1], "stroke-width": 1.2, opacity: .9 }); label(g, 493, ly + 4, l[0]);
+      });
+    },
+    /* competitive response: attention splits into two ribbons */
+    function (g) {
+      label(g, 40, 50, "The crowd", { a: "start", m: 1 });
+      box(g, 40, 64, 16, 266, 5, { fill: C.lite });
+      mk("path", { d: "M56 64 C 270 64 290 40 504 40 V196 C 290 196 270 214 56 214Z", fill: C.dot, "fill-opacity": .5, "class": "rib c" }, g);
+      var r2 = mk("path", { d: "M56 214 C 270 214 290 236 504 236 V348 C 290 348 270 330 56 330Z", fill: "#fff", "fill-opacity": .38, "class": "rib2 c" }, g);
+      box(g, 504, 40, 16, 156, 5, { fill: C.dot }); box(g, 504, 236, 16, 112, 5, { fill: "#fff" });
+      label(g, 520, 28, "Your post", { a: "end" }); label(g, 520, 224, "Rival launch", { a: "end" });
+      label(g, 290, 380, "Attention shifts when the rival launches", { m: 1 });
+    }
+  ];
   function decisions() {
-    var cv = $("#dec-canvas"); if (!cv) return;
-    var ctx = cv.getContext("2d"), btns = $$("#dec-list button"), cap = $("#dec-cap");
+    var host = $("#dec-svg"); if (!host) return;
+    host.setAttribute("viewBox", "0 0 560 390");
+    var btns = $$("#dec-list button"), cap = $("#dec-cap"), groups = [], mode = 0, shown = false;
     var CAPS = [
-      "Campaign pre-flight: a post reaches the crowd. Some accounts respond, others scroll past.",
-      "Claim stress-testing: doubt gathers around a claim, pressed by a rival and a fact-checker.",
-      "Crisis rehearsal: after a statement, doubt eases round by round.",
-      "Competitive response: a rival launch pulls part of the crowd away from your post."
+      "Campaign pre-flight: a post goes in front of the crowd, and fewer people respond at each step.",
+      "Claim stress-testing: a rival and a fact-checker press on one claim, and doubt builds.",
+      "Crisis rehearsal: three responses to the same event, and what each does to doubt over the rounds.",
+      "Competitive response: a rival launch pulls part of the crowd's attention away from your post."
     ];
-    var W = 0, H = 0, dots = [], mode = 0, t0 = 0, raf = 0, shown = false, prevMode = -1;
-    var names = ["Tamil Nadu", "Maharashtra", "Uttar Pradesh"], centers = [], labels = [];
-    function build() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var R = Math.min(W * 0.17, H * 0.19), n = W < 420 ? 44 : 64;
-      centers = [[W * 0.24, H * 0.28], [W * 0.76, H * 0.28], [W * 0.5, H * 0.74]];
-      dots = [];
-      centers.forEach(function (c, k) {
-        cluster(c[0], c[1], R, n).forEach(function (p) { p.k = k; p.h = hash(p.i, k + 1); p.h2 = hash(p.i, k + 8); dots.push(p); });
-      });
-      /* source positions */
-      cv._ad = { x: W * 0.5, y: H * 0.44 }; cv._rival = { x: W * 0.86, y: H * 0.54 };
-      dots.forEach(function (d) { var a = cv._ad, dx = d.x - a.x, dy = d.y - a.y; d.dist = Math.sqrt(dx * dx + dy * dy); d.dr = Math.hypot(d.x - cv._rival.x, d.y - cv._rival.y); });
-      var mx = Math.max.apply(null, dots.map(function (d) { return d.dist; })); dots.forEach(function (d) { d.nd = d.dist / mx; });
-      /* a few rival and checker accounts per state, with the doubters near them */
-      cv._rivals = [];
-      centers.forEach(function (c, k) { var ring = dots.filter(function (d) { return d.k === k; }).sort(function (a, b) { return a.y - b.y; }); if (k !== 0) cv._rivals.push(ring[1]); });
+    DEC.forEach(function (f, k) { var g = mk("g", { "class": "m" }, host); f(g); groups.push(g); });
+    function go(m) {
+      mode = m;
+      groups.forEach(function (g, k) { g.classList.toggle("on", k === m); });
+      btns.forEach(function (b, k) { b.setAttribute("aria-pressed", k === m ? "true" : "false"); });
+      cap.textContent = CAPS[m] + " Illustration, not results.";
+      host.setAttribute("aria-label", CAPS[m]);
     }
-    function ease(x) { return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3); }
-    function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a.toFixed(3) + ")"; }
-    function draw(now) {
-      raf = 0; if (!t0) t0 = now;
-      var el = reduced ? 9999 : now - t0, T = Math.min(1, el / 1500);
-      ctx.clearRect(0, 0, W, H);
-      /* connecting lines first */
-      if (mode === 1) {
-        var la = ease((T - 0.3) / 0.5);
-        ctx.strokeStyle = rgba(C.lite, 0.5 * la); ctx.lineWidth = 1;
-        cv._rivals.forEach(function (rv) {
-          dots.filter(function (d) { return d.k === rv.k && d.h < 0.34 && d !== rv; }).slice(0, 7).forEach(function (d) { ctx.beginPath(); ctx.moveTo(rv.x, rv.y); ctx.lineTo(d.x, d.y); ctx.stroke(); });
-        });
-      }
-      dots.forEach(function (d) {
-        var a = 0.38, col = C.dot, r = 5, ring = false, rr = r;
-        if (mode === 0) {
-          var reach = ease((T - d.nd * 0.65) / 0.25), resp = d.h < 0.62;
-          a = 0.3 + (resp ? 0.65 : 0.1) * reach; col = resp ? C.dot : C.mute; if (resp && d.h < 0.18) col = C.lite;
-        } else if (mode === 1) {
-          var doubt = d.h < (d.k === 1 ? 0.3 : d.k === 2 ? 0.2 : 0.1), g = ease((T - 0.1 - d.h2 * 0.4) / 0.3);
-          a = 0.55; if (doubt) { ring = g > 0.4; a = 0.5 + 0.45 * g; }
-        } else if (mode === 2) {
-          var start = d.h < 0.34, calm = ease((T - 0.15 - d.nd * 0.55) / 0.3);
-          var stays = d.h2 > 0.72; ring = start && (stays || calm < 0.5); a = 0.55 + 0.35 * (start ? (stays ? 0.6 : calm) : 0.3); if (start && !stays && calm >= 0.5) col = C.lite;
-        } else {
-          var mine = d.dist < d.dr * (0.8 + d.h2 * 0.4), reach2 = ease((T - (mine ? d.dist : d.dr) / (W * 0.9) * 0.9) / 0.25);
-          col = mine ? C.dot : C.lite; a = 0.3 + 0.65 * reach2;
-        }
-        ctx.beginPath(); ctx.arc(d.x, d.y, rr, 0, 6.2832);
-        if (ring) { ctx.strokeStyle = rgba(C.lite, Math.min(1, a + 0.2)); ctx.lineWidth = 2; ctx.arc(d.x, d.y, rr, 0, 6.2832); ctx.stroke(); }
-        else { ctx.fillStyle = rgba(col, a); ctx.fill(); }
-      });
-      /* sources and labels */
-      ctx.font = "400 12px Roboto, system-ui, sans-serif"; ctx.textAlign = "center";
-      var ad = cv._ad;
-      function source(p, txt, fill) {
-        ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, 6.2832); ctx.fill();
-        ctx.fillStyle = C.lite; ctx.fillText(txt, p.x, p.y + 26);
-      }
-      if (mode === 0 || mode === 3) source(ad, mode === 0 ? "Your post" : "Your post", C.lite);
-      if (mode === 2) source(ad, "Your statement", C.lite);
-      if (mode === 3) source(cv._rival, "Rival launch", "#ffffff");
-      if (mode === 1) cv._rivals.forEach(function (rv, k) { ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(rv.x, rv.y, 8, 0, 6.2832); ctx.fill(); ctx.fillStyle = C.lite; ctx.fillText(k ? "Fact-checker" : "Rival", rv.x, rv.y - 16); });
-      /* ripple from the source */
-      if (!reduced && (mode === 0 || mode === 2) && T < 1) {
-        var rp = ease(T), maxR = Math.max(W, H) * 0.6; ctx.strokeStyle = rgba(C.lite, 0.5 * (1 - rp)); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ad.x, ad.y, rp * maxR, 0, 6.2832); ctx.stroke();
-      }
-      ctx.fillStyle = C.mute; centers.forEach(function (c, k) { ctx.fillText(names[k], c[0], c[1] + Math.min(W * 0.17, H * 0.19) + 22); });
-      if (T < 1 && !document.hidden) raf = requestAnimationFrame(draw);
-    }
-    function go(m, user) {
-      mode = m; t0 = 0; btns.forEach(function (b, k) { b.setAttribute("aria-pressed", k === m ? "true" : "false"); });
-      cap.textContent = CAPS[m];
-      cv.setAttribute("aria-label", "Illustration of about " + dots.length + " simulated accounts in three states. " + CAPS[m]);
-      if (!raf) raf = requestAnimationFrame(draw);
-    }
-    btns.forEach(function (b, k) { b.addEventListener("click", function () { go(k, true); }); b.addEventListener("mouseenter", function () { if (window.matchMedia("(hover: hover)").matches && mode !== k && shown) go(k, true); }); });
-    build();
-    var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { build(); t0 = 0; if (!raf) raf = requestAnimationFrame(draw); }, 150); });
-    if (reduced || !("IntersectionObserver" in window)) { shown = true; go(0); }
-    else new IntersectionObserver(function (es, io) { if (es[0].isIntersecting) { shown = true; go(0); io.disconnect(); } }, { threshold: 0.3 }).observe(cv);
+    btns.forEach(function (b, k) {
+      b.addEventListener("click", function () { go(k); });
+      b.addEventListener("mouseenter", function () { if (window.matchMedia("(hover: hover)").matches && mode !== k && shown) go(k); });
+    });
+    go(0);
+    host.classList.add("wait");
+    function start() { shown = true; host.classList.remove("wait"); }
+    if (reduced || !("IntersectionObserver" in window)) start();
+    else new IntersectionObserver(function (es, io) { if (es[0].isIntersecting) { start(); io.disconnect(); } }, { threshold: 0.3 }).observe(host);
   }
 
   buildScenes();
