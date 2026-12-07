@@ -1,0 +1,251 @@
+{
+ "rupees_per_million_tokens": 12.6,
+ "calls_per_minute": 60,
+ "rows": [
+  {
+   "crowd": 1000,
+   "rounds": 1,
+   "calls": 61,
+   "tokens_in": 67220,
+   "tokens_out": 22383
+  },
+  {
+   "crowd": 1000,
+   "rounds": 3,
+   "calls": 183,
+   "tokens_in": 375311,
+   "tokens_out": 67149
+  },
+  {
+   "crowd": 1000,
+   "rounds": 5,
+   "calls": 305,
+   "tokens_in": 718761,
+   "tokens_out": 111915
+  },
+  {
+   "crowd": 1000,
+   "rounds": 10,
+   "calls": 610,
+   "tokens_in": 1629387,
+   "tokens_out": 223830
+  },
+  {
+   "crowd": 1000,
+   "rounds": 20,
+   "calls": 1220,
+   "tokens_in": 3465744,
+   "tokens_out": 447660
+  },
+  {
+   "crowd": 1000,
+   "rounds": 40,
+   "calls": 2440,
+   "tokens_in": 7138458,
+   "tokens_out": 895320
+  },
+  {
+   "crowd": 1000,
+   "rounds": 60,
+   "calls": 3660,
+   "tokens_in": 10811172,
+   "tokens_out": 1342980
+  },
+  {
+   "crowd": 3000,
+   "rounds": 1,
+   "calls": 176,
+   "tokens_in": 198193,
+   "tokens_out": 66885
+  },
+  {
+   "crowd": 3000,
+   "rounds": 3,
+   "calls": 528,
+   "tokens_in": 1111547,
+   "tokens_out": 200657
+  },
+  {
+   "crowd": 3000,
+   "rounds": 5,
+   "calls": 880,
+   "tokens_in": 2130248,
+   "tokens_out": 334429
+  },
+  {
+   "crowd": 3000,
+   "rounds": 10,
+   "calls": 1760,
+   "tokens_in": 4832462,
+   "tokens_out": 668859
+  },
+  {
+   "crowd": 3000,
+   "rounds": 20,
+   "calls": 3520,
+   "tokens_in": 10282053,
+   "tokens_out": 1337719
+  },
+  {
+   "crowd": 3000,
+   "rounds": 40,
+   "calls": 7040,
+   "tokens_in": 21181234,
+   "tokens_out": 2675439
+  },
+  {
+   "crowd": 3000,
+   "rounds": 60,
+   "calls": 10560,
+   "tokens_in": 32080415,
+   "tokens_out": 4013159
+  },
+  {
+   "crowd": 10000,
+   "rounds": 1,
+   "calls": 579,
+   "tokens_in": 656609,
+   "tokens_out": 222535
+  },
+  {
+   "crowd": 10000,
+   "rounds": 3,
+   "calls": 1737,
+   "tokens_in": 3687711,
+   "tokens_out": 667605
+  },
+  {
+   "crowd": 10000,
+   "rounds": 5,
+   "calls": 2895,
+   "tokens_in": 7068979,
+   "tokens_out": 1112675
+  },
+  {
+   "crowd": 10000,
+   "rounds": 10,
+   "calls": 5790,
+   "tokens_in": 16039458,
+   "tokens_out": 2225350
+  },
+  {
+   "crowd": 10000,
+   "rounds": 20,
+   "calls": 11580,
+   "tokens_in": 34130697,
+   "tokens_out": 4450700
+  },
+  {
+   "crowd": 10000,
+   "rounds": 40,
+   "calls": 23160,
+   "tokens_in": 70313175,
+   "tokens_out": 8901400
+  },
+  {
+   "crowd": 10000,
+   "rounds": 60,
+   "calls": 34740,
+   "tokens_in": 106495653,
+   "tokens_out": 13352100
+  },
+  {
+   "crowd": 30000,
+   "rounds": 1,
+   "calls": 1734,
+   "tokens_in": 1968523,
+   "tokens_out": 667590
+  },
+  {
+   "crowd": 30000,
+   "rounds": 3,
+   "calls": 5202,
+   "tokens_in": 11058146,
+   "tokens_out": 2002770
+  },
+  {
+   "crowd": 30000,
+   "rounds": 5,
+   "calls": 8670,
+   "tokens_in": 21198090,
+   "tokens_out": 3337950
+  },
+  {
+   "crowd": 30000,
+   "rounds": 10,
+   "calls": 17340,
+   "tokens_in": 48099880,
+   "tokens_out": 6675900
+  },
+  {
+   "crowd": 30000,
+   "rounds": 20,
+   "calls": 34680,
+   "tokens_in": 102354301,
+   "tokens_out": 13351800
+  },
+  {
+   "crowd": 30000,
+   "rounds": 40,
+   "calls": 69360,
+   "tokens_in": 210863144,
+   "tokens_out": 26703600
+  },
+  {
+   "crowd": 30000,
+   "rounds": 60,
+   "calls": 104040,
+   "tokens_in": 319371986,
+   "tokens_out": 40055400
+  },
+  {
+   "crowd": 100000,
+   "rounds": 1,
+   "calls": 5763,
+   "tokens_in": 6541745,
+   "tokens_out": 2218374
+  },
+  {
+   "crowd": 100000,
+   "rounds": 3,
+   "calls": 17289,
+   "tokens_in": 36747359,
+   "tokens_out": 6655124
+  },
+  {
+   "crowd": 100000,
+   "rounds": 5,
+   "calls": 28815,
+   "tokens_in": 70443201,
+   "tokens_out": 11091874
+  },
+  {
+   "crowd": 100000,
+   "rounds": 10,
+   "calls": 57630,
+   "tokens_in": 159839796,
+   "tokens_out": 22183749
+  },
+  {
+   "crowd": 100000,
+   "rounds": 20,
+   "calls": 115260,
+   "tokens_in": 340131105,
+   "tokens_out": 44367499
+  },
+  {
+   "crowd": 100000,
+   "rounds": 40,
+   "calls": 230520,
+   "tokens_in": 700713724,
+   "tokens_out": 88734999
+  },
+  {
+   "crowd": 100000,
+   "rounds": 60,
+   "calls": 345780,
+   "tokens_in": 1061296343,
+   "tokens_out": 133102499
+  }
+ ]
+}

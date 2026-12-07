@@ -1,0 +1,44 @@
+{
+ "tests": 93,
+ "facts": 51,
+ "sources": 7,
+ "python_lines": 2964,
+ "commits": 6,
+ "timings_10k": [
+  {
+   "round": 1,
+   "seconds": 0.9
+  },
+  {
+   "round": 10,
+   "seconds": 2.9
+  },
+  {
+   "round": 20,
+   "seconds": 3.8
+  },
+  {
+   "round": 30,
+   "seconds": 6.4
+  },
+  {
+   "round": 40,
+   "seconds": 9.1
+  }
+ ],
+ "timings_note": "13,868 posts and 1.3 GB peak memory",
+ "fact_sheets": [
+  {
+   "crowd": 1000,
+   "sheets": 934
+  },
+  {
+   "crowd": 10000,
+   "sheets": 5717
+  },
+  {
+   "crowd": 100000,
+   "sheets": 14336
+  }
+ ]
+}

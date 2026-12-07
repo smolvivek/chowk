@@ -242,6 +242,15 @@ python -m unittest discover -s tests
 - Comparing two creatives on the same crowd and seed.
 - Testing a past campaign whose real outcome is known, to see whether the simulation points the same way.
 
+## The website
+
+`site/` is a static website (no build step) that shows what chowk is, with the sourced figures,
+the cost estimate and a plain list of what is proven and what is not. Its numbers are read from
+`site/data/`, which `python scripts/site_data.py` rebuilds from `data/state_facts.csv` and the
+engine; a test fails if they drift. To preview it: `python -m http.server -d site 8800`. To
+host it on Vercel, import the repository and set the root directory to `site`. The two fonts
+(Bricolage Grotesque, DM Sans) are served from `site/fonts` under the SIL Open Font Licence.
+
 ## Licence and credits
 
 Code: [Apache-2.0](LICENSE). Data and dependencies keep their own terms; read

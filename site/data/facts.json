@@ -1,0 +1,461 @@
+[
+ {
+  "region": "Tamil Nadu",
+  "measure": "women_10plus_years_schooling",
+  "area": "urban",
+  "value": 70.7,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "women_10plus_years_schooling",
+  "area": "rural",
+  "value": 59.2,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "women_10plus_years_schooling",
+  "area": "total",
+  "value": 64.2,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "women_ever_used_internet",
+  "area": "urban",
+  "value": 67.9,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "women_ever_used_internet",
+  "area": "rural",
+  "value": 52.8,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "women_ever_used_internet",
+  "area": "total",
+  "value": 59.5,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "men_ever_used_internet",
+  "area": "urban",
+  "value": 84.0,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "men_ever_used_internet",
+  "area": "rural",
+  "value": 80.0,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "men_ever_used_internet",
+  "area": "total",
+  "value": 81.8,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "women_with_mobile_they_use",
+  "area": "urban",
+  "value": 83.4,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "women_with_mobile_they_use",
+  "area": "rural",
+  "value": 71.6,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "women_with_mobile_they_use",
+  "area": "total",
+  "value": 76.8,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "women_10plus_years_schooling",
+  "area": "urban",
+  "value": 67.1,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "women_10plus_years_schooling",
+  "area": "rural",
+  "value": 46.5,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "women_10plus_years_schooling",
+  "area": "total",
+  "value": 55.4,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "women_ever_used_internet",
+  "area": "urban",
+  "value": 78.1,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "women_ever_used_internet",
+  "area": "rural",
+  "value": 50.8,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "women_ever_used_internet",
+  "area": "total",
+  "value": 62.6,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "men_ever_used_internet",
+  "area": "urban",
+  "value": 88.6,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "men_ever_used_internet",
+  "area": "rural",
+  "value": 78.2,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "men_ever_used_internet",
+  "area": "total",
+  "value": 82.6,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "women_with_mobile_they_use",
+  "area": "urban",
+  "value": 80.0,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "women_with_mobile_they_use",
+  "area": "rural",
+  "value": 50.8,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "women_with_mobile_they_use",
+  "area": "total",
+  "value": 63.5,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "women_10plus_years_schooling",
+  "area": "urban",
+  "value": 55.2,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "women_10plus_years_schooling",
+  "area": "rural",
+  "value": 38.6,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "women_10plus_years_schooling",
+  "area": "total",
+  "value": 42.5,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "women_ever_used_internet",
+  "area": "urban",
+  "value": 79.0,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "women_ever_used_internet",
+  "area": "rural",
+  "value": 67.3,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "women_ever_used_internet",
+  "area": "total",
+  "value": 70.0,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "men_ever_used_internet",
+  "area": "urban",
+  "value": 85.9,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "men_ever_used_internet",
+  "area": "rural",
+  "value": 79.1,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "men_ever_used_internet",
+  "area": "total",
+  "value": 81.0,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "women_with_mobile_they_use",
+  "area": "urban",
+  "value": 67.1,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "women_with_mobile_they_use",
+  "area": "rural",
+  "value": 53.1,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "women_with_mobile_they_use",
+  "area": "total",
+  "value": 56.4,
+  "unit": "percent",
+  "period": "2023-24",
+  "source_url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "monthly_per_capita_consumption_without_imputation",
+  "area": "rural",
+  "value": 5701.0,
+  "unit": "INR",
+  "period": "2023-24",
+  "source_url": "https://mospi.gov.in/sites/default/files/publication_reports/HCES%20FactSheet%202023-24.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "monthly_per_capita_consumption_without_imputation",
+  "area": "urban",
+  "value": 8165.0,
+  "unit": "INR",
+  "period": "2023-24",
+  "source_url": "https://mospi.gov.in/sites/default/files/publication_reports/HCES%20FactSheet%202023-24.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "monthly_per_capita_consumption_without_imputation",
+  "area": "rural",
+  "value": 4145.0,
+  "unit": "INR",
+  "period": "2023-24",
+  "source_url": "https://mospi.gov.in/sites/default/files/publication_reports/HCES%20FactSheet%202023-24.pdf"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "monthly_per_capita_consumption_without_imputation",
+  "area": "urban",
+  "value": 7363.0,
+  "unit": "INR",
+  "period": "2023-24",
+  "source_url": "https://mospi.gov.in/sites/default/files/publication_reports/HCES%20FactSheet%202023-24.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "monthly_per_capita_consumption_without_imputation",
+  "area": "rural",
+  "value": 3481.0,
+  "unit": "INR",
+  "period": "2023-24",
+  "source_url": "https://mospi.gov.in/sites/default/files/publication_reports/HCES%20FactSheet%202023-24.pdf"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "monthly_per_capita_consumption_without_imputation",
+  "area": "urban",
+  "value": 5395.0,
+  "unit": "INR",
+  "period": "2023-24",
+  "source_url": "https://mospi.gov.in/sites/default/files/publication_reports/HCES%20FactSheet%202023-24.pdf"
+ },
+ {
+  "region": "All India",
+  "measure": "monthly_per_capita_consumption_without_imputation",
+  "area": "rural",
+  "value": 4122.0,
+  "unit": "INR",
+  "period": "2023-24",
+  "source_url": "https://mospi.gov.in/sites/default/files/publication_reports/HCES%20FactSheet%202023-24.pdf"
+ },
+ {
+  "region": "All India",
+  "measure": "monthly_per_capita_consumption_without_imputation",
+  "area": "urban",
+  "value": 6996.0,
+  "unit": "INR",
+  "period": "2023-24",
+  "source_url": "https://mospi.gov.in/sites/default/files/publication_reports/HCES%20FactSheet%202023-24.pdf"
+ },
+ {
+  "region": "Tamil Nadu circle",
+  "measure": "wireless_connections",
+  "area": "all",
+  "value": 82061779.0,
+  "unit": "connections",
+  "period": "2026-10",
+  "source_url": "https://trai.gov.in/sites/default/files/2026-12/PR_No166of2026.pdf"
+ },
+ {
+  "region": "Maharashtra circle",
+  "measure": "wireless_connections",
+  "area": "all",
+  "value": 106067686.0,
+  "unit": "connections",
+  "period": "2026-10",
+  "source_url": "https://trai.gov.in/sites/default/files/2026-12/PR_No166of2026.pdf"
+ },
+ {
+  "region": "UP East circle",
+  "measure": "wireless_connections",
+  "area": "all",
+  "value": 113032199.0,
+  "unit": "connections",
+  "period": "2026-10",
+  "source_url": "https://trai.gov.in/sites/default/files/2026-12/PR_No166of2026.pdf"
+ },
+ {
+  "region": "UP West circle",
+  "measure": "wireless_connections",
+  "area": "all",
+  "value": 67449999.0,
+  "unit": "connections",
+  "period": "2026-10",
+  "source_url": "https://trai.gov.in/sites/default/files/2026-12/PR_No166of2026.pdf"
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "urban_population_share",
+  "area": "urban",
+  "value": 48.4,
+  "unit": "percent",
+  "period": "Census 2011",
+  "source_url": "https://openindiadata.org/india/urban-population-share"
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "urban_population_share",
+  "area": "urban",
+  "value": 45.2,
+  "unit": "percent",
+  "period": "Census 2011",
+  "source_url": "https://openindiadata.org/india/urban-population-share"
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "urban_population_share",
+  "area": "urban",
+  "value": 22.3,
+  "unit": "percent",
+  "period": "Census 2011",
+  "source_url": "https://openindiadata.org/india/urban-population-share"
+ }
+]

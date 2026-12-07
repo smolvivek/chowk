@@ -1476,6 +1476,34 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(self.request("/api/start", {"campaign": "x", "rounds": 99})[0], 400)
 
 
+class SiteTests(unittest.TestCase):
+    """The website reads numbers from site/data. They must match the repository."""
+
+    def load(self, name):
+        return json.load(open(data.ROOT / "site" / "data" / name, encoding="utf-8"))
+
+    def test_facts_match_the_csv(self):
+        import csv
+        rows = list(csv.DictReader(open(data.ROOT / "data" / "state_facts.csv", encoding="utf-8")))
+        shown = self.load("facts.json")
+        self.assertEqual(len(shown), len(rows))
+        self.assertEqual([(r["region"], r["measure"], r["area"], float(r["value"]), r["source_url"])
+                          for r in rows],
+                         [(r["region"], r["measure"], r["area"], r["value"], r["source_url"]) for r in shown])
+        self.assertEqual(self.load("stats.json")["facts"], len(rows))
+
+    def test_estimates_match_the_engine(self):
+        table = self.load("estimates.json")["rows"]
+        for row in table:
+            e = estimate(Config(campaign="x", crowd=row["crowd"]), row["rounds"])
+            self.assertEqual((row["calls"], row["tokens_in"], row["tokens_out"]),
+                             (e["calls"], e["tokens_in"], e["tokens_out"]))
+
+    def test_test_count_is_current(self):
+        text = open(data.ROOT / "tests" / "test_chowk.py", encoding="utf-8").read()
+        self.assertEqual(self.load("stats.json")["tests"], len(re.findall(r"^\s+def test_", text, flags=re.M)))
+
+
 class ScriptTests(unittest.TestCase):
     def test_sampler_filters_state_and_age(self):
         import importlib.util
