@@ -382,12 +382,12 @@
     if (mh && tn && up) {
       lead.appendChild(document.createTextNode("Uttar Pradesh is served by two circles, East and West, which together hold "));
       lead.appendChild(el("b", { text: mil(up) + " million" }));
-      lead.appendChild(document.createTextNode(" connections, against " + mil(mh.value) + " million in Maharashtra and " + mil(tn.value) + " million in Tamil Nadu."));
+      lead.appendChild(document.createTextNode(" connections, against " + mil(mh.value) + " million in the Maharashtra circle and " + mil(tn.value) + " million in the Tamil Nadu circle. Circles are telecom areas, not states."));
     }
     list.forEach(function (r) {
-      var name = r.region.replace(" circle", ""), pct = r.value / max * 100, share = Math.round(r.value / total * 100);
+      var name = r.region.replace(" circle", "").replace("Maharashtra", "Maharashtra*"), pct = r.value / max * 100, share = Math.round(r.value / total * 100);
       var row = el("div", { "class": "conn-row", role: "listitem", tabindex: "0",
-        "aria-label": name + ": " + mil(r.value) + " million wireless connections, " + share + " percent of the four circles shown." });
+        "aria-label": name.replace("*", " circle") + ": " + mil(r.value) + " million wireless connections, " + share + " percent of the four circles shown." });
       row.appendChild(el("span", { "class": "nm", text: name }));
       var bar = el("div", { "class": "conn-bar", "aria-hidden": "true" });
       var fill = el("i", {}); fill.style.width = pct + "%"; bar.appendChild(fill);
@@ -398,7 +398,7 @@
       body.appendChild(row);
     });
     $("#conn-src").replaceChildren(
-      document.createTextNode("Wireless connections, " + monthName(list[0].period) + ". Connections, not people: one person can hold more than one. Source: "),
+      document.createTextNode("Wireless connections, " + monthName(list[0].period) + ". Connections, not people: one person can hold more than one. *The Maharashtra circle covers the state and Goa but not Mumbai, which has its own circle; the Tamil Nadu circle includes Chennai. Source: "),
       el("a", { href: list[0].source_url, rel: "noopener", target: "_blank", text: "TRAI subscription release" }),
       document.createTextNode(". Bars start at zero."));
     var box = $("#conn");
