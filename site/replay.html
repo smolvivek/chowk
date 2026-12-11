@@ -16,7 +16,7 @@
   .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
   header{position:fixed;left:var(--u);right:var(--u);top:var(--u);height:38px;border-top:3px solid var(--ink);
     display:grid;grid-template-columns:20vw 1fr 1fr auto;align-items:start;padding-top:8px;pointer-events:none}
-  header b{font-size:15px;letter-spacing:-.01em}
+  header b{font-size:15px;letter-spacing:-.01em;white-space:nowrap}
   #ctl{display:flex;pointer-events:auto}
   button{background:none;color:var(--ink);border:1px solid var(--line);border-left:0;padding:5px 12px;cursor:pointer;
     font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase}
@@ -71,7 +71,7 @@
 <body>
 <canvas id="c"></canvas>
 <header>
-  <b><a href="/">Mentat</a></b>
+  <b><a href="/">Mentat Research</a></b>
   <div class="k">Audience telemetry<br><span id="mode">Simulated</span></div>
   <div class="k">T+ <span id="clock" style="color:var(--ink)">00:00.00</span><br><span id="phase">Standby</span></div>
   <div id="ctl"><button id="stop" hidden>Stop run</button><button id="play">Pause</button><button id="speed">1×</button><button id="again">Replay</button><a id="back" href="/">Back to site</a><a id="rep" href="https://github.com/smolvivek/mentat-research">GitHub</a></div>

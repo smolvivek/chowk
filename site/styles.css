@@ -648,7 +648,7 @@ h1 { line-height: .98 !important; }
 .sk, figcaption, .src, .srcline, .hero-note, .story-note, .truth, .legend, .sp-cap, legend, .story-track li {
   font-family: var(--mono) !important; font-size: 10px !important; letter-spacing: .12em; text-transform: uppercase; color: #7c7a75 !important; }
 .top { background: #0a0a0a !important; border-bottom: 3px solid #eeece6; }
-.top .brand { font-weight: 700; font-size: 20px; letter-spacing: -.02em; color: #eeece6; text-decoration: none; }
+.top .brand { white-space: nowrap; font-weight: 700; font-size: 18px; letter-spacing: -.02em; color: #eeece6; text-decoration: none; }
 .top nav a, .menu-btn { font-family: var(--mono) !important; font-size: 10px !important; letter-spacing: .12em; text-transform: uppercase; color: #eeece6 !important; }
 .pill, button, select, .seg label, .seg button { font-family: var(--mono) !important; letter-spacing: .08em; text-transform: uppercase; font-size: 11px !important; }
 .pill.solid, .pill.solid:visited { background: #eeece6 !important; color: #0a0a0a !important; border-color: #eeece6 !important; font-weight: 700; }
