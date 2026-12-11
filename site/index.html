@@ -82,6 +82,9 @@
 <section class="story" id="story" aria-labelledby="story-h">
   <div class="story-pin" aria-hidden="true">
     <svg class="story-map" id="story-map" focusable="false"></svg>
+    <figure class="story-shot" data-for="0"><img src="img/app-new-run.jpg" width="1280" height="860" loading="lazy" alt=""><figcaption>The New run screen</figcaption></figure>
+    <figure class="story-shot" data-for="6"><img src="img/app-live.jpg" width="1536" height="768" loading="lazy" alt=""><figcaption>The live screen, replaying a saved run. Invented brand and ad. A language model wrote every comment.</figcaption></figure>
+    <figure class="story-shot" data-for="7"><img src="img/app-report.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>The report screen</figcaption></figure>
     <div class="story-track" id="story-track">
       <i class="bar"><b id="story-bar"></b></i>
       <ol>
@@ -93,26 +96,27 @@
   <div class="stops" id="stops">
     <article class="stop">
       <div class="card">
-        <h2 id="story-h">What Mentat Research does, from one ad to one report</h2>
+        <h2 id="story-h">Test your ad on India before India sees it</h2>
         <p class="sk">Step 1 of 8</p>
-        <h3>You start with what you are about to publish</h3>
-        <p>An ad, a film script, a social post, a claim or a crisis statement. Paste it into Mentat Research, or load the brief it came from.</p>
-        <p class="hint">Keep scrolling. The map follows each step.</p>
+        <h3>Paste in your ad</h3>
+        <p>Or a film script, a social post, a product claim or a crisis statement. Mentat Research can also read the brief it came from.</p>
+        <p class="hint">Scroll to follow one run.</p>
       </div>
     </article>
     <article class="stop">
       <div class="card">
         <p class="sk">Step 2 of 8</p>
-        <h3>You choose where it will run</h3>
-        <p>Tick any of the 34 Indian states and union territories. A run can use one state or all of them. The three outlined on the map are picked at random for this tour, and the next three steps let you swap them for any state you like.</p>
+        <h3>Pick your states</h3>
+        <p>Choose one, several, or all 34 states and union territories. The three lit up here are examples, and you can change them in the next steps.</p>
       </div>
     </article>
     <article class="stop">
       <div class="card">
         <p class="sk">Step 3 of 8</p>
-        <h3>Mentat Research builds the people who would see it</h3>
-        <p id="story-p2">Each simulated person is made from published survey figures for their state. The map shows one of them: women in villages with a mobile phone they use themselves, from the 2023-24 National Family Health Survey.</p>
+        <h3>Meet the people who would see it</h3>
+        <p id="story-p2">Mentat Research builds each simulated person from published survey figures for where they live.</p>
         <div class="ramp" aria-hidden="true"><i></i><span class="lo" id="ramp-lo"></span><span class="hi" id="ramp-hi"></span></div>
+        <p class="sp-cap">Striped areas have no figure in this survey release.</p>
       </div>
     </article>
     <article class="stop" data-slot="0">
@@ -120,7 +124,7 @@
         <p class="sk">Step 4 of 8</p>
         <div class="picker"><label for="pick0">State</label><select id="pick0"></select><button type="button" id="next0">Next state</button></div>
         <h3 id="sname0"></h3>
-        <p class="hint-line" id="story-hint">A town and a village in the same state are different audiences. Mentat Research keeps the two apart, so a person who lives in a village gets the village figures for their state.</p>
+        <p class="hint-line" id="story-hint">Towns and villages in the same state get their own figures, because they are different audiences.</p>
         <p id="story-s0"></p>
         <div class="mini" id="mini-s0" aria-hidden="true"></div>
       </div>
@@ -147,23 +151,16 @@
     <article class="stop">
       <div class="card">
         <p class="sk">Step 7 of 8</p>
-        <h3>The crowd reacts, round by round</h3>
-        <p>Simulated accounts read your ad, reply, repost, joke and argue. Each round the conversation moves on. You can answer as the brand and see what the answer changes.</p>
-        <div class="thread" aria-hidden="true">
-          <div class="rnd"><span>Round 1</span></div>
-          <div class="rep"><span class="av"></span><span class="chip" data-chip="1">MH</span><span class="kind">Shares it</span><i style="--w:58%"></i></div>
-          <div class="rep"><span class="av"></span><span class="chip" data-chip="0">UP</span><span class="kind">Doubts a claim</span><i style="--w:82%"></i></div>
-          <div class="rnd"><span>Round 2</span></div>
-          <div class="rep"><span class="av"></span><span class="chip" data-chip="2">TN</span><span class="kind">Jokes about it</span><i style="--w:46%"></i></div>
-        </div>
-        <p class="sp-cap">Illustration. No real person said any of this.</p>
+        <h3>Watch them react</h3>
+        <p>Simulated people reply, share, joke and argue, round by round. Answer as the brand and see whether it calms things down or makes them worse.</p>
+        <div class="actions story-cta"><a class="pill solid" href="replay">▶ Watch a saved run</a></div>
       </div>
     </article>
     <article class="stop">
       <div class="card">
         <p class="sk">Step 8 of 8</p>
-        <h3>You read the result in plain English</h3>
-        <p>The report says who saw it, who reacted and who stayed silent, state by state. Ask it a question and every answer points to the numbered reactions behind it. It is a rehearsal, not a forecast.</p>
+        <h3>Read the report</h3>
+        <p>In plain English, state by state: who saw it, who reacted and who stayed silent. Ask a follow-up and the answer cites the reactions behind it. It is a rehearsal, not a forecast.</p>
         <div class="actions story-cta">
           <a class="pill solid" href="https://github.com/smolvivek/mentat-research" rel="noopener">Get Mentat Research on GitHub</a>
           <a class="pill line-dark" href="#how">How to use it</a>

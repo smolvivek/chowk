@@ -675,3 +675,21 @@ select { background: #131312; color: #eeece6; border: 1px solid #77746e; }
 footer .brand { font-weight: 700; font-size: 28px; letter-spacing: -.03em; color: #eeece6; text-decoration: none; }
 .shots img, .shot img { border: 1px solid #2a2a28; }
 .hero h1 { font-size: clamp(36px, 4.6vw, 68px) !important; }
+
+/* state names: light text with a dark halo, so they read on both lit and unlit states */
+.story-map .lab, .story-map .lab.big { fill: #eeece6; stroke: #0a0a0a; stroke-width: calc(var(--px) * 4px); }
+
+/* app screens shown over the map at the steps they belong to */
+.story-shot { position: absolute; left: 47%; right: var(--gutter); top: 64px; bottom: 90px; margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s; pointer-events: none; }
+.story-shot.on { opacity: 1; visibility: visible; }
+.story-shot img { display: block; width: auto; height: auto; max-width: 100%; min-height: 0; border: 1px solid #7c7a75; }
+.story-shot figcaption { margin: 0; text-align: center; color: #a3a099; }
+.story-map { transition: opacity .5s ease; }
+.story-pin.has-shot .story-map { opacity: .12; }
+.story-pin.has-shot .story-note { visibility: hidden; }
+@media (max-width: 900px) { .story-shot { left: 12px; right: 12px; top: 72px; bottom: 54%; } }
+@media (prefers-reduced-motion: reduce) { .story-shot, .story-map { transition: none; } }
+.story-pin.has-shot .story-map .lab { opacity: 0; }
+.story .ramp i { background: linear-gradient(90deg, rgb(32,40,36), #19e38c); }
+.story-shot img { max-height: calc(100% - 40px); }
+@media (min-width: 901px) { .story-shot { left: max(47%, 496px); } }

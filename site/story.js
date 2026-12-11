@@ -51,16 +51,14 @@
     var lo = vill[0], hi = vill[vill.length - 1];
     var towns = have.map(function (n) { return { n: n, v: val(n, "urban") }; }).sort(function (a, b) { return a.v - b.v; });
     var p2 = document.getElementById("story-p2");
-    p2.textContent += " In villages it runs from " + lo.v.toFixed(0) + "% in " + lo.n + " to " + hi.v.toFixed(0) + "% in " + hi.n +
-      "; in towns, from " + towns[0].v.toFixed(0) + "% in " + towns[0].n + " to " + towns[towns.length - 1].v.toFixed(0) + "% in " + towns[towns.length - 1].n +
-      ". An ad made for a phone screen starts with a different audience in every state. Manipur and Chandigarh have no figure in this survey release. Source: ";
-    var a = document.createElement("a"); a.href = src; a.rel = "noopener"; a.target = "_blank"; a.textContent = "NFHS-6 fact sheets"; p2.appendChild(a); p2.appendChild(document.createTextNode("."));
+    p2.textContent += " Take one figure: village women with a phone of their own. It is " + lo.v.toFixed(0) + "% in " + lo.n + " and " + hi.v.toFixed(0) + "% in " + hi.n + ", so the same phone ad meets a very different audience. Source: ";
+    var a = document.createElement("a"); a.href = src; a.rel = "noopener"; a.target = "_blank"; a.textContent = "National Family Health Survey, 2023-24"; p2.appendChild(a); p2.appendChild(document.createTextNode("."));
     document.getElementById("ramp-lo").textContent = lo.v.toFixed(0) + "% " + lo.n; document.getElementById("ramp-hi").textContent = hi.v.toFixed(0) + "% " + hi.n;
     var gaps = have.map(function (n) { return { n: n, g: Math.abs(val(n, "urban") - val(n, "rural")) }; }).sort(function (a, b) { return b.g - a.g; });
     function sentence(n) {
-      return "In " + n + ", " + val(n, "urban").toFixed(0) + "% of women in towns use a phone of their own, against " + val(n, "rural").toFixed(0) + "% in villages: " + Math.abs(val(n, "urban") - val(n, "rural")).toFixed(0) + " points apart.";
+      return val(n, "urban").toFixed(0) + "% of women in towns here have a phone of their own. In villages it is " + val(n, "rural").toFixed(0) + "%.";
     }
-    document.getElementById("story-wide").textContent = "The widest gap of the " + have.length + " states with both figures is in " + gaps[0].n + ", " + gaps[0].g.toFixed(0) + " points.";
+    document.getElementById("story-wide").textContent = "The biggest gap between towns and villages is in " + gaps[0].n + ": " + gaps[0].g.toFixed(0) + " points.";
     var lows = 40, highs = 100;
     function mini(host, t, v) {
       var W = 360, H = 100, x0 = 14, x1 = W - 14, s = S("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-hidden": "true", focusable: "false" });
@@ -159,6 +157,9 @@
     function setMode(a) {
       var st = STOPS[a], fs = st.mode === "focus" ? st.slot : -1; if (st.mode === mode && fs === focus) return; mode = st.mode; focus = fs;
       pin.setAttribute("data-mode", mode);
+      var shown = false;
+      $$(".story-shot", pinBox).forEach(function (f) { var on = +f.getAttribute("data-for") === a; f.classList.toggle("on", on); shown = shown || on; });
+      pinBox.classList.toggle("has-shot", shown);
       for (var q = 0; q < 3; q++) (function (q) {
         var r = ringEl[q], on = mode === "pick" || mode === "report" || mode === "react" || (mode === "focus" && focus === q);
         r.classList.remove("march");
@@ -181,7 +182,7 @@
       document.getElementById("pick" + q).value = n;
       document.getElementById("story-s" + q).textContent = sentence(n);
       mini(document.getElementById("mini-s" + q), val(n, "urban"), val(n, "rural"));
-      if (trackLis[3 + q]) trackLis[3 + q].textContent = CODE[n] ? n : n;
+      if (trackLis[3 + q]) trackLis[3 + q].textContent = n;
       var chip = document.querySelector('[data-chip="' + q + '"]'); if (chip) chip.textContent = CODE[n] || n.slice(0, 2).toUpperCase();
       if (kf.length) { layout(); mode = ""; focus = -1; update(); }
     }
