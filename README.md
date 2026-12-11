@@ -105,6 +105,12 @@ existing `.env` files keep working.
 The app has five screens along the top: **New run**, **Feed**, **Report**, **Past runs** and **People and data**.
 A first run takes a few minutes.
 
+There is also a **live screen**. It opens by itself when you start a run with at least one round: a map of India with one square per
+person, reactions arriving as the model answers, and the result at the end. You can replay any saved run from
+**Past runs** with **Watch**. For crowds over 2,000 the map shows an even sample.
+
+![The live screen, in demo mode](docs/screenshots/live.png)
+
 ### 1. Set up a run on New run
 
 | Field | What to put in it |
@@ -121,8 +127,8 @@ A first run takes a few minutes.
 | **Rounds to run first** | From 0 to 60. A round is one pass in which online accounts see their feeds and act |
 | **More settings** | People voiced per model call (1 to 25), the seed (same seed, same crowd), leanings on or off, and the second independent copy |
 
-The line under the form estimates the model calls and the time. Click **Run the rehearsal**. The first
-rounds play out and you land on the Feed. **Stop** halts a run part way; answers already in are kept.
+The line under the form estimates the model calls and the time. Click **Run the rehearsal**. You go to the
+live screen and watch the first rounds play out. With 0 rounds you land on the Feed. **Stop** halts a run part way; answers already in are kept.
 
 ### 2. Read the Feed
 

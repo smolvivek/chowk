@@ -1620,7 +1620,7 @@ class ServerTests(unittest.TestCase):
         self.fail("the job did not finish")
 
     def test_full_flow(self):
-        for path in ("/", "/app.js", "/style.css", "/api/meta"):
+        for path in ("/", "/app.js", "/style.css", "/api/meta", "/live", "/live.js"):
             self.assertEqual(self.request(path)[0], 200, path)
         self.assertEqual(self.request("/api/round", {})[0], 400)       # no run yet
         sample = json.loads(self.request("/api/people")[1])
@@ -1655,6 +1655,16 @@ class ServerTests(unittest.TestCase):
         folder = state["run"]["folder"]
         for name in ("people.jsonl", "events.jsonl", "summary.json", "oasis.db"):
             self.assertTrue(os.path.exists(os.path.join(folder, name)), name)
+        # The live screen: the run in memory, then only what is new, then the same run from disk.
+        name = os.path.basename(folder)
+        now = json.loads(self.request("/api/live")[1])
+        self.assertEqual((now["head"]["id"], now["head"]["total"], now["next"]), (name, 600, len(full["events"])))
+        later = json.loads(self.request(f"/api/live?have={name}&since={now['next']}")[1])
+        self.assertEqual((later.get("head"), later["events"]), (None, []))
+        saved = json.loads(self.request(f"/api/live?name={name}")[1])
+        self.assertEqual(sorted(map(json.dumps, saved["events"])), sorted(map(json.dumps, now["events"])))
+        self.assertEqual(saved["verdict"], now["verdict"])
+        self.assertEqual(self.request("/api/live?name=../..")[0], 400)
         with open(os.path.join(folder, "events.jsonl"), encoding="utf-8") as f:
             self.assertEqual(sum(1 for _ in f), len(full["events"]))
 

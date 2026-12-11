@@ -76,6 +76,9 @@ function take(data) {
 const refresh = async () => take(await api("/api/state"));
 
 let polling = false;
+// The whole run, animated. With a name, a saved run.
+const watch = (name, label) => h("a", { class: "watch", href: name ? `/live?name=${encodeURIComponent(name)}` : "/live" }, label);
+
 async function poll() {
   if (polling) return;
   polling = true;
@@ -108,7 +111,7 @@ function status() {
     let stop = box.querySelector("button");
     if (!stop) {
       stop = h("button", { onclick: () => guard(() => api("/api/stop", {})) }, "Stop");
-      box.replaceChildren(h("span", {}), h("progress", {}), stop);
+      box.replaceChildren(h("span", {}), h("progress", {}), stop, h("a", { href: "/live" }, "Watch it live ↗"));
     }
     const [label, bar] = box.children;
     label.textContent = text;
@@ -391,6 +394,8 @@ function viewNew() {
   const start = h("button", { class: "primary", disabled: S.job.busy, onclick: () => guard(async () => {
     start.disabled = true;
     await api("/api/start", formBody());
+    // With rounds to run, go straight to the live screen and watch them.
+    if (Number(S.form.rounds) > 0) { saveForm(); location.assign("/live"); return; }
     S.run = null; S.people = null; S.page = 0; S.filter = ""; S.confirmPull = false; S.tab = "feed";
     S.job = { busy: true, label: "Starting", done: 0, total: 0 };
     render();
@@ -588,7 +593,8 @@ function viewFeed() {
       h("div", { class: "row" }, h("h2", { style: "margin:0" }, `After round ${run.rounds}`),
         h("button", { class: "primary", disabled: busy, onclick: () => guard(() => runRounds(1)) }, "Next round"),
         h("button", { disabled: busy, onclick: () => guard(() => runRounds(3)) }, "Run 3 rounds"),
-        h("button", { disabled: busy, onclick: () => guard(() => runRounds(10)) }, "Run 10 rounds")),
+        h("button", { disabled: busy, onclick: () => guard(() => runRounds(10)) }, "Run 10 rounds"),
+        run.rounds > 0 && watch("", busy ? "Watch it live" : "Watch the replay")),
       h("div", { class: "muted" }, `${num(run.people)} people. ${num(run.post_total)} posts so far; the campaign, brand posts, the busiest and the newest are shown.`),
       !run.model.demo && h("div", { class: "muted" }, `${num(run.model_calls)} model calls so far. Roughly ${num(run.next_calls)} more per round.`),
       run.posts.map(postCard)),
@@ -716,9 +722,10 @@ function viewReport(run = S.run, past = null) {
   const w = r.weighted;
   return h("div", {},
     h("h1", {}, past ? `Saved report: ${run.config.brand_name}` : "Simulated report"),
-    past ? h("div", { class: "row" }, h("a", { href: `/api/run.md?name=${encodeURIComponent(past)}` }, "Download report"))
+    past ? h("div", { class: "row" }, watch(past, "Watch the replay"), h("a", { href: `/api/run.md?name=${encodeURIComponent(past)}` }, "Download report"))
     : S.job.busy ? h("p", { class: "muted" }, "Downloads open when the current work finishes.")
       : h("div", { class: "row" },
+          run.rounds > 0 && watch("", "Watch the replay"),
           h("a", { href: "/api/report.md" }, "Download report"),
           h("a", { href: "/api/report.json" }, "Download all data")),
     h("h2", {}, "In plain English"),
@@ -932,7 +939,8 @@ function viewHistory() {
       h("tbody", {}, S.history.map((x) => h("tr", {}, h("td", {}, pick(x.name)), h("td", {}, when(x.name)),
         h("td", {}, x.brand, x.demo ? [" ", h("span", { class: "chip" }, "demo")] : null),
         h("td", {}, clip(x.campaign, 70)), h("td", {}, num(x.people)), h("td", {}, num(x.states)), h("td", {}, num(x.rounds)),
-        h("td", {}, h("button", { onclick: () => openRun(x.name) }, "Open"))))))));
+        h("td", {}, h("div", { class: "row" }, h("button", { onclick: () => openRun(x.name) }, "Open"),
+          x.rounds > 0 && watch(x.name, "Watch")))))))));
 }
 
 // ------------------------------------------------------------------ shell
@@ -965,5 +973,9 @@ guard(async () => {
   document.addEventListener("change", saveForm);
   await refresh();
   if (S.run || S.job.busy) S.tab = "feed";
+  // Links back from the live screen name the tab they want.
+  const wanted = location.hash.slice(1);
+  if (["new", "feed", "report", "history"].includes(wanted)) S.tab = wanted;
+  if (S.tab === "history") await loadHistory();
   if (S.job.busy) { render(); await poll(); }
 });

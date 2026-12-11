@@ -9,12 +9,13 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import brief, data, graph, ontology, personas, report, sources
+from . import brief, data, graph, live, ontology, personas, report, sources
 from .engine import MAX_CROWD, Config, Run, build_members, estimate
 from .llm import LLMError
 
 WEB = Path(__file__).resolve().parent / "web"
 PAGES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+         "/live": ("live.html", "text/html"), "/live.js": ("live.js", "text/javascript"),
          "/style.css": ("style.css", "text/css")}
 MAX_BODY = 96 * 1024
 MAX_ROUNDS = 60
@@ -45,6 +46,7 @@ class App:
         self.twin_skipped = 0        # replies to specific posts that could not be copied
         self.saved_twin_events = 0
         self.stopping = False
+        self.starting = False        # a new run is being built; the old one is no longer current
         self.job = {"busy": False, "label": "", "done": 0, "total": 0, "error": ""}
         self._sample = None
         self.loop = asyncio.new_event_loop()
@@ -137,6 +139,19 @@ class App:
             return (self.runs_dir / name / file).read_text(encoding="utf-8")
         except OSError:
             raise ValueError("That run has nothing saved to show") from None
+
+    def live(self, name="", have="", since=0):
+        """For the live screen. Safe from any thread, so it can follow a round while it runs."""
+        if name:
+            if not RUN_NAME.fullmatch(name):
+                raise ValueError("No such run")
+            return live.saved(self.runs_dir / name)
+        job = dict(self.job)         # read first: if it says finished, every event is already in
+        run, folder, view = self.run, self.folder, self.view
+        if self.starting or not run or not folder:
+            return {"waiting": True, "job": job}
+        out = live.current(run, folder.name, have, max(0, since))
+        return {**out, "job": job, "verdict": None if job["busy"] or not view else live.verdict(view["report"])}
 
     # ------------------------------------------------------------ operations
     async def meta(self):
@@ -239,6 +254,7 @@ class App:
         if not 0 <= rounds <= MAX_ROUNDS:
             raise ValueError(f"Run at most {MAX_ROUNDS} rounds at a time")
         self._claim("Building the crowd")
+        self.starting = True
         asyncio.get_running_loop().create_task(self._do_start(config, rounds))
         return {"started": True}
 
@@ -281,7 +297,9 @@ class App:
                 for m in members:
                     f.write(json.dumps(m.as_dict(), ensure_ascii=False) + "\n")
             self._save()
+            self.starting = False
         except Exception as err:             # shown to the user, never swallowed
+            self.starting = False
             self._release(str(err) or type(err).__name__)
             return
         await self._do_rounds(rounds)
@@ -485,6 +503,9 @@ def make_handler(app):
                     self._send(200, app.call(app.meta()))
                 elif path == "/api/state":
                     self._send(200, app.snapshot())
+                elif path == "/api/live":
+                    self._send(200, app.live(query.get("name", ""), query.get("have", ""),
+                                             int(query.get("since", 0))))
                 elif path == "/api/runs":
                     self._send(200, app.past_runs())
                 elif path == "/api/run":

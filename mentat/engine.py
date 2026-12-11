@@ -211,6 +211,7 @@ class Run:
         self.partial = []            # rounds that were cut short
         self.stop_requested = False
         self.events = []
+        self.stream = []              # (event, author of its target), added as answers arrive
         self.moves = []
         self.calls = 0
         self.campaign_id = None
@@ -425,7 +426,10 @@ class Run:
                              for m, f in batch]
                 else:
                     in_a_row, answered = 0, answered + 1
-                    new_events += await self._apply(batch, reply)
+                    got = await self._apply(batch, reply)
+                    new_events += got
+                    authors = {p["id"]: p["author"] for _, feed in batch for p in feed}
+                    self.stream += [(e, authors.get(e["target"])) for e in got]
                 if answered:
                     new_events, held = new_events + held, []
                 finished += len(batch)
