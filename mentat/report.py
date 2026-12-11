@@ -68,11 +68,29 @@ def weighted_total(states, facts=None):
     total = sum(size.values())
     weights = {name: n / total for name, n in size.items()}
     reacted = sum(weights[s["state"]] * s["reacted"] / s["reached"] for s in seen)
-    per_person = {k: sum(weights[s["state"]] * s["mood"][k] / s["reached"] for s in seen)
-                  for k in ("positive", "neutral", "negative")}
-    labelled = sum(per_person.values())
-    mood = {k: v / labelled for k, v in per_person.items()} if labelled else None
-    return {"states": len(seen), "weights": weights, "reacted": reacted, "mood": mood}
+
+    def shares(key):
+        per_person = {k: sum(weights[s["state"]] * s.get(key, s["mood"])[k] / s["reached"] for s in seen)
+                      for k in ("positive", "neutral", "negative")}
+        labelled = sum(per_person.values())
+        return {k: v / labelled for k, v in per_person.items()} if labelled else None
+
+    return {"states": len(seen), "weights": weights, "reacted": reacted,
+            "mood": shares("ad_mood"),           # what people made of the ad
+            "conversation": shares("mood")}      # everything said, arguments included
+
+
+def first_on_ad(reacted, campaign_id):
+    """Each person's first reaction to the ad itself.
+
+    Later reactions are mostly replies to other replies, which turn sour whatever the ad was,
+    and a person who argues five times should not count five times.
+    """
+    first = {}
+    for e in reacted:                       # events are in the order they happened
+        if e["target"] == campaign_id:
+            first.setdefault(e["agent"], e)
+    return list(first.values())
 
 
 def checks(run, reacted):
@@ -116,6 +134,7 @@ def build(run):
     by_state, people, reached = {}, {}, {}
     for e in reacted:
         by_state.setdefault(e["state"], []).append(e)
+    on_ad = first_on_ad(reacted, run.campaign_id)
     for m in run.personas:
         people[m.state] = people.get(m.state, 0) + 1
         if m.agent_id in run.reached:
@@ -130,6 +149,7 @@ def build(run):
             "reacted": len(active), "silent": len(saw - active),
             "actions": {a: sum(e["action"] == a for e in did) for a in REACTIONS},
             "mood": _mood(did),
+            "ad_mood": _mood([e for e in on_ad if e["state"] == state]),
             "from_other_states": sum(
                 1 for e in did if e["target_state"] and e["target_state"] != state),
         })
@@ -218,8 +238,10 @@ def _sentences(run, r):
                f"something. {reacted:,} reacted and {reached - reacted:,} stayed silent.")
     w = r["weighted"]
     if w:
-        mood = (" Reactions: " + ", ".join(f"{v:.0%} {k}" for k, v in w["mood"].items()) + "."
-                if w["mood"] else "")
+        split = lambda m: ", ".join(f"{v:.0%} {k}" for k, v in m.items())
+        mood = f" On the ad itself (first reaction of each person): {split(w['mood'])}." if w["mood"] else ""
+        if w["conversation"]:
+            mood += f" All reactions, including replies to each other: {split(w['conversation'])}."
         biggest = max(w["weights"], key=w["weights"].get)
         out.append(f"Total for the {w['states']} states, weighted by online population: "
                    f"{w['reacted']:.0%} of people who saw it reacted.{mood} "

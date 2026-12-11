@@ -1417,6 +1417,31 @@ class WeightedTotalTests(unittest.TestCase):
             self.assertGreater(personas.online_population(facts, state), 0, state)
 
 
+class AdMoodTests(unittest.TestCase):
+    @staticmethod
+    def event(agent, target, sentiment):
+        return {"agent": agent, "target": target, "sentiment": sentiment}
+
+    def test_one_reaction_per_person_and_only_to_the_ad(self):
+        events = [self.event(1, 1, 1), self.event(1, 1, -2),      # second go does not count
+                  self.event(2, 9, -1),                           # a reply to someone else's post
+                  self.event(2, 1, 0), self.event(3, None, -1)]   # their own post
+        got = report.first_on_ad(events, 1)
+        self.assertEqual([(e["agent"], e["sentiment"]) for e in got], [(1, 1), (2, 0)])
+
+    def test_headline_uses_the_ad_and_keeps_the_conversation_apart(self):
+        mood = lambda pos, neg: {"positive": pos, "neutral": 0, "negative": neg, "unlabelled": 0}
+        rows = [{"state": s, "reached": 100, "reacted": 40, "mood": mood(10, 30), "ad_mood": mood(30, 10)}
+                for s in ("Goa", "Bihar")]
+        total = report.weighted_total(rows)
+        self.assertAlmostEqual(total["mood"]["positive"], 0.75)
+        self.assertAlmostEqual(total["conversation"]["positive"], 0.25)
+
+    def test_every_writing_style_gets_used(self):
+        self.assertEqual({(agent * 5) % len(engine.STYLES) for agent in range(100)},
+                         set(range(len(engine.STYLES))))
+
+
 class CitationTests(unittest.TestCase):
     SHOWN = {n: {"state": "Goa", "round": 1, "handle": "a", "action": "reply", "text": "x"} for n in (1136, 1480, 1519)}
 

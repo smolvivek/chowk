@@ -725,11 +725,12 @@ function viewReport(run = S.run, past = null) {
     h("div", { class: "card" }, h("ul", { class: "summary" }, r.summary.map((s) => h("li", {}, s)))),
     w && h("div", { class: "cards", style: "margin-top:16px" },
       h("div", { class: "card" }, h("div", { class: "big" }, asPct(w.reacted)), h("div", {}, "of people who saw it reacted (weighted by online population)")),
-      w.mood && h("div", { class: "card" }, h("div", { class: "big" }, asPct(w.mood.negative)), h("div", {}, "of reactions negative (weighted)")),
-      w.mood && h("div", { class: "card" }, h("div", { class: "big" }, asPct(w.mood.positive)), h("div", {}, "of reactions positive (weighted)"))),
+      w.mood && h("div", { class: "card" }, h("div", { class: "big" }, asPct(w.mood.negative)), h("div", {}, "negative about the ad itself (first reaction per person, weighted)")),
+      w.mood && h("div", { class: "card" }, h("div", { class: "big" }, asPct(w.mood.positive)), h("div", {}, "positive about the ad itself (first reaction per person, weighted)"))),
     r.audience && audienceCard(r.audience),
     run.agreement && agreementCard(run.agreement),
     h("h2", {}, "State by state"),
+    h("p", { class: "muted" }, "Mood here counts all reactions, including replies to each other."),
     r.states.length > 5 ? stateTable(r) : h("div", { class: "cards" }, r.states.map((s) => h("div", { class: "card" },
       h("h3", {}, s.state),
       h("div", { class: "big" }, `${num(s.reacted)} of ${num(s.reached)}`),
@@ -856,12 +857,19 @@ const compareRuns = () => guard(async () => {
   S.past = null; window.scrollTo(0, 0);
 });
 
-function totals(r, weighted) {
-  if (weighted) return { reacted: r.weighted.reacted, positive: r.weighted.mood.positive, negative: r.weighted.mood.negative };
+const countsAdMood = (r) => r.states.every((s) => s.ad_mood);
+
+// onAd: both runs being compared count the ad itself. Older saved runs only count all reactions.
+function totals(r, weighted, onAd) {
+  if (weighted) {
+    const mood = onAd ? r.weighted.mood : r.weighted.conversation || r.weighted.mood;
+    return { reacted: r.weighted.reacted, positive: mood.positive, negative: mood.negative };
+  }
   const sum = (f) => r.states.reduce((n, s) => n + f(s), 0);
-  const moods = sum((s) => labelled(s.mood));
+  const ad = (s) => (onAd ? s.ad_mood : s.mood);
+  const moods = sum((s) => labelled(ad(s)));
   return { reacted: share(sum((s) => s.reacted), sum((s) => s.reached)),
-           positive: share(sum((s) => s.mood.positive), moods), negative: share(sum((s) => s.mood.negative), moods) };
+           positive: share(sum((s) => ad(s).positive), moods), negative: share(sum((s) => ad(s).negative), moods) };
 }
 
 function viewCompare([a, b]) {
@@ -873,7 +881,8 @@ function viewCompare([a, b]) {
   if (A.rounds !== B.rounds) differs.push("number of rounds");
   if (A.model.model !== B.model.model) differs.push("model");
   const both = !!(A.report.weighted?.mood && B.report.weighted?.mood);
-  const ta = totals(A.report, both), tb = totals(B.report, both);
+  const onAd = countsAdMood(A.report) && countsAdMood(B.report);
+  const ta = totals(A.report, both, onAd), tb = totals(B.report, both, onAd);
   const gap = (x, y) => (x === null || y === null ? "-" : `${y - x >= 0 ? "+" : ""}${Math.round((y - x) * 100)} points`);
   const table = (heads, rows) => h("div", { class: "table" }, h("table", {},
     h("thead", {}, h("tr", {}, heads.map((t) => h("th", {}, t)))),
@@ -888,9 +897,11 @@ function viewCompare([a, b]) {
       h("div", { class: "muted" }, `${when(x.name)}, ${num(x.data.people)} people, ${x.data.rounds} rounds`),
       h("p", { style: "white-space:pre-wrap" }, x.data.config.campaign)))),
     h("h2", {}, "Totals"),
+    h("p", { class: "muted" }, onAd ? "Mood is about the ad itself: the first reaction of each person."
+      : "Mood counts all reactions, including replies to each other, because at least one of these runs was saved without the ad-only count."),
     table(["", "A", "B", "B compared with A"], [["Reacted", "reacted"], ["Positive", "positive"], ["Negative", "negative"]]
       .map(([label, k]) => [label, asPct(ta[k]), asPct(tb[k]), gap(ta[k], tb[k])])),
-    h("h2", {}, "Negative share by state"),
+    h("h2", {}, "Negative share by state (all reactions)"),
     table(["State", "A", "B", "B compared with A"], A.report.states.filter((s) => other.has(s.state)).map((s) => {
       const x = share(s.mood.negative, labelled(s.mood)), y = share(other.get(s.state).mood.negative, labelled(other.get(s.state).mood));
       return [s.state, asPct(x), asPct(y), gap(x, y)];
