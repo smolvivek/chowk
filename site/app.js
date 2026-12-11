@@ -54,7 +54,7 @@
   (function () {
     var cv = $("#hero-dots"); if (!cv) return;
     var ctx = cv.getContext("2d"), W = 0, H = 0, dots = [], t0 = 0, raf = 0, visible = true;
-    var palette = ["#7cc4bf", "#7cc4bf", "#7cc4bf", "#e3ecec", "#a9bcbc"], SETTLE = 6500;
+    var palette = ["#19e38c", "#eeece6", "#eeece6", "#7c7a75", "#7c7a75"], SETTLE = 6500;
     /* the field parts around the words: dots fade out within a margin of the headline, lead, buttons and note */
     function keepClear() {
       var cr = cv.getBoundingClientRect(), out = [];

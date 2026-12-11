@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-src="data/replay.json">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watch a simulated run - Mentat Research</title>
+<meta name="description" content="One simulated run of an invented ad, replayed: 1,000 made-up people across India react to it.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root{--bg:#0a0a0a;--ink:#eeece6;--dim:#7c7a75;--line:#2a2a28;--red:#ff3d12;--green:#19e38c;
+    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:"SF Mono",Menlo,Consolas,monospace;--u:clamp(12px,1.35vw,24px)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.35 var(--sans)}
+  canvas{position:fixed;inset:0;display:block;cursor:crosshair}
+  .k{font:10px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  header{position:fixed;left:var(--u);right:var(--u);top:var(--u);height:38px;border-top:3px solid var(--ink);
+    display:grid;grid-template-columns:20vw 1fr 1fr auto;align-items:start;padding-top:8px;pointer-events:none}
+  header b{font-size:15px;letter-spacing:-.01em}
+  #ctl{display:flex;pointer-events:auto}
+  button{background:none;color:var(--ink);border:1px solid var(--line);border-left:0;padding:5px 12px;cursor:pointer;
+    font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+  button:first-child{border-left:1px solid var(--line)}
+  button:hover{background:var(--ink);color:var(--bg)}
+  aside{position:fixed;top:calc(var(--u) + 52px);bottom:136px;width:20vw;pointer-events:none;transition:opacity .4s,transform .6s cubic-bezier(.7,0,.2,1)}
+  #left{left:var(--u)} #right{right:var(--u)}
+  body.verdict #left{opacity:0;transform:translateX(-40px)} body.verdict #right{opacity:0;transform:translateX(40px)}
+  section{border-top:1px solid var(--ink);padding-top:7px;margin-bottom:22px}
+  #brandname{font-size:clamp(28px,3vw,52px);font-weight:700;letter-spacing:-.045em;line-height:1;margin:6px 0 8px}
+  #adtext{color:#b5b2ab;font-size:12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  #states{position:relative;height:200px;margin-top:8px}
+  .row{position:absolute;left:0;right:0;height:25px;display:grid;grid-template-columns:22px 1fr 36% 30px;gap:6px;align-items:center;
+    border-bottom:1px solid var(--line);font-size:12px;transition:top .45s cubic-bezier(.7,0,.2,1),opacity .3s}
+  .row span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .split{display:flex;height:7px}.split i{display:block;height:100%;transition:width .3s}
+  .row .mono{font-size:11px;text-align:right}
+  .say{position:absolute;left:0;right:0;border-top:1px solid var(--ink);padding:7px 0 0;transition:top .5s cubic-bezier(.7,0,.2,1);animation:wipe .45s cubic-bezier(.7,0,.2,1) .35s both}
+  .say .k{display:flex;justify-content:space-between;gap:8px}
+  .say .k span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .say .k em{white-space:nowrap;font-style:normal;color:var(--bg);background:var(--c);padding:0 5px}
+  .say p{font-size:clamp(14px,1.25vw,21px);line-height:1.22;letter-spacing:-.015em;margin-top:5px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  @keyframes wipe{from{clip-path:inset(0 100% 0 0);transform:translateX(30px)}to{clip-path:inset(0 0 0 0);transform:none}}
+  #big{position:fixed;left:calc(20vw + var(--u)*2);right:calc(20vw + var(--u)*2);top:calc(var(--u) + 52px);pointer-events:none;
+    font-size:clamp(26px,3.5vw,62px);font-weight:700;letter-spacing:-.045em;line-height:.98}
+  #big span{display:inline-block;background:var(--ink);color:var(--bg);padding:.04em .16em .1em;margin-bottom:3px;clip-path:inset(0 100% 0 0);transition:clip-path .45s cubic-bezier(.7,0,.2,1)}
+  #big.on span{clip-path:inset(0 0 0 0)}
+  body.verdict #big{left:var(--u)}
+  footer{position:fixed;left:var(--u);right:var(--u);bottom:var(--u);height:100px;border-top:3px solid var(--ink);
+    display:grid;grid-template-columns:repeat(3,minmax(0,11vw)) 1fr;gap:var(--u);padding-top:7px;pointer-events:none}
+  .n{font-size:clamp(30px,4vw,66px);font-weight:700;letter-spacing:-.04em;line-height:1;margin-top:8px;font-variant-numeric:tabular-nums}
+  .n s{text-decoration:none;color:#33322f}
+  #person{position:fixed;left:50%;transform:translateX(-50%);bottom:140px;width:420px;max-height:40vh;overflow:auto;padding:12px 14px;
+    background:var(--ink);color:var(--bg);display:none;z-index:5}
+  #person p{border-top:1px solid #0a0a0a44;padding-top:7px;margin-top:7px;font-size:15px}
+  #person .k{color:#55534f}
+  #note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:18px;font-weight:700;z-index:6;max-width:70vw}
+  [hidden]{display:none!important}
+  header a{color:var(--ink);text-decoration:none}
+  #ctl a{border:1px solid var(--line);border-left:0;padding:5px 12px;font:10px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+  #ctl a:hover{background:var(--ink);color:var(--bg)}
+  #shown{margin-top:8px}
+  @media (max-width:860px){aside,footer>div:nth-child(4),header>.k,#disclaimer,#shown{display:none!important}
+    header{grid-template-columns:1fr auto}footer{grid-template-columns:repeat(3,1fr)}.n{font-size:30px}
+    #ctl button,#ctl a{padding:5px 7px;letter-spacing:.06em}#speed,#again{display:none}
+    #big{left:var(--u);right:var(--u);top:calc(var(--u) + 60px);font-size:30px}#person{width:calc(100vw - 24px)}}
+  #disclaimer{position:fixed;right:var(--u);top:calc(var(--u) + 56px);text-align:right;display:none}
+  body.verdict #disclaimer{display:block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header>
+  <b><a href="/">Mentat</a></b>
+  <div class="k">Audience telemetry<br><span id="mode">Simulated</span></div>
+  <div class="k">T+ <span id="clock" style="color:var(--ink)">00:00.00</span><br><span id="phase">Standby</span></div>
+  <div id="ctl"><button id="stop" hidden>Stop run</button><button id="play">Pause</button><button id="speed">1×</button><button id="again">Replay</button><a id="back" href="/">Back to site</a><a id="rep" href="https://github.com/smolvivek/mentat-research">GitHub</a></div>
+</header>
+<aside id="left">
+  <section><div class="k">01 — Stimulus</div><div id="brandname"></div><div id="adtext"></div><div class="k" id="shown">Invented brand and ad. Comments written by a language model. Not a forecast or a score.</div></section>
+  <section><div class="k">02 — Loudest states</div><div id="states"></div></section>
+</aside>
+<aside id="right"><div class="k">03 — Incoming signal</div><div id="feed" style="position:relative;margin-top:8px"></div></aside>
+<div id="big"></div>
+<div id="disclaimer" class="k">One simulated run of an invented ad.<br>Comments written by a language model.<br>Not a forecast or a score.</div>
+<div id="note" role="status" hidden></div>
+<div id="person"></div>
+<footer>
+  <div><div class="k">04 — Saw it</div><div class="n" id="seen"></div></div>
+  <div><div class="k">05 — Reacted</div><div class="n" id="reacted"></div></div>
+  <div><div class="k">06 — Comments</div><div class="n" id="said"></div></div>
+  <div><div class="k">07 — Reactions over time &nbsp; <span style="color:var(--green)">■ positive</span> &nbsp;<span style="color:var(--ink)">■ neutral</span> &nbsp;<span style="color:var(--red)">■ negative</span></div></div>
+</footer>
+<script src="replay.js"></script>
+</body>
+</html>

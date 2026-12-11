@@ -18,7 +18,7 @@
   function box(p, x, y, w, h, rx, attrs, i) { var a = { x: x, y: y, width: w, height: h, rx: rx }; for (var k in attrs) a[k] = attrs[k]; var n = mk("rect", a, p); if (i != null) idx(n, i); return n; }
   function label(parent, x, y, t, o) { return mk("text", { x: x, y: y, "text-anchor": (o && o.a) || "middle", "class": "tx" + (o && o.m ? " mute" : "") + (o && o.k ? " " + o.k : "") }, parent, t); }
   function hash(i, seed) { var x = Math.sin(i * 127.1 + seed * 311.7) * 43758.5453; return x - Math.floor(x); }
-  var C = { dot: "#7cc4bf", lite: "#e3ecec", mute: "#a9bcbc", ink: "#17363a" };
+  var C = { dot: "#19e38c", lite: "#eeece6", mute: "#7c7a75", ink: "#0a0a0a" };
   var gid = 0;
 
   var SCENES = {
@@ -48,7 +48,7 @@
       moves.forEach(function (m, k) {
         var cy = ys[k] + 20, p = mk("path", { d: "M118 134 C 170 134 162 " + cy + " 212 " + cy, fill: "none", stroke: C.dot, "stroke-width": 1.8, pathLength: 1, "class": "draw" }, s); idx(p, k);
         box(s, 212, ys[k], 112, 40, 20, { fill: "none", stroke: C.lite, "stroke-width": 1.5, "class": "d" }, 3 + k * 2); label(s, 268, cy + 4.5, m);
-        box(s, 360, cy - 4, 140, 8, 4, { fill: "#2f5256" });
+        box(s, 360, cy - 4, 140, 8, 4, { fill: "#2a2a28" });
         box(s, 360, cy - 4, 140 * len[k], 8, 4, { fill: k === 0 ? "#fff" : C.dot, "class": "grow" }, 6 + k);
       });
       label(s, 430, 262, "Doubt after three rounds", { m: 1 }); label(s, 190, 262, "Four moves on the same crowd", { m: 1 });
@@ -166,7 +166,7 @@
         box(g, 82, y + 15, 190 - k * 20, 7, 3.5, { fill: "#cfcaca" }); box(g, 82, y + 31, 130 + k * 20, 7, 3.5, { fill: "#cfcaca" });
         [0, 1, 2].forEach(function (a) { box(g, 304 + a * 26 - 6, y + 22, 12, 12, 3, { fill: a === k ? C.dot : "none", stroke: a === k ? C.dot : "#b3aeae", "stroke-width": 1.6 }); });
       });
-      box(s, 28, 246, 364, 6, 3, { fill: "#2f5256" });
+      box(s, 28, 246, 364, 6, 3, { fill: "#2a2a28" });
       box(s, 28, 246, 92, 6, 3, { fill: C.dot, "class": "grow" }, 4);
       box(s, 114, 241, 12, 16, 3, { fill: C.lite });
       label(s, 28, 282, "Round 1", { a: "start", m: 1 }); label(s, 392, 282, "Up to 60", { a: "end", m: 1 });

@@ -11,16 +11,16 @@
 <meta property="og:url" content="https://mentat-research.vercel.app/">
 <meta property="og:title" content="Mentat Research: rehearse India's response before you book the media">
 <meta property="og:description" content="Paste in an ad or a statement, pick from 34 Indian states and union territories, and watch a simulated crowd react round by round. Free and open source.">
-<meta property="og:image" content="https://mentat-research.vercel.app/og.png?v=5">
+<meta property="og:image" content="https://mentat-research.vercel.app/og.png?v=6">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Mentat logo and the line: rehearse India's response before you book the media. Beside it, a chart of women with a mobile phone they use themselves, town against village, for Tamil Nadu (83% and 72%), Maharashtra (80% and 51%), Uttar Pradesh (67% and 53%) and Gujarat (76% and 46%). NFHS-6, 2023-24.">
+<meta property="og:image:alt" content="The Mentat live screen: a dark map of India with one square for each simulated person, green, white or red by reaction, beside comments on an invented ad.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Mentat Research: rehearse India's response before you book the media">
 <meta name="twitter:description" content="Simulated audiences across 34 Indian states and union territories, built on public survey data.">
-<meta name="twitter:image" content="https://mentat-research.vercel.app/og.png?v=5">
-<meta name="twitter:image:alt" content="A chart of women with a mobile phone they use themselves, town against village, in four Indian states. NFHS-6, 2023-24.">
-<meta name="theme-color" content="#ffffff">
+<meta name="twitter:image" content="https://mentat-research.vercel.app/og.png?v=6">
+<meta name="twitter:image:alt" content="The Mentat live screen: a dark map of India with one square for each simulated person, green, white or red by reaction, beside comments on an invented ad.">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -28,8 +28,6 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="application-name" content="Mentat">
 <meta name="apple-mobile-web-app-title" content="Mentat">
-<link rel="preload" href="fonts/roboto-300.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/roboto-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -39,7 +37,7 @@
 <header class="top" id="top-bar">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Mentat Research, back to the top">
-      <picture><source media="(max-width: 900px)" srcset="img/mentat.svg"><img src="img/mentat-research.svg" alt="" width="240" height="22"></picture>
+      Mentat
     </a>
     <nav aria-label="Sections">
       <a class="link" href="#story">What it does</a>
@@ -47,10 +45,12 @@
       <a class="link" href="#regions">The evidence</a>
       <a class="link" href="#method">Method</a>
       <a class="link" href="#scale">Cost and size</a>
+      <a class="pill watch" href="replay">Watch it run</a>
       <a class="pill line-light" href="#how">How to use</a>
       <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mobile-panel">Menu</button>
     </nav>
     <div class="mobile-panel" id="mobile-panel">
+      <a href="replay">Watch it run</a>
       <a href="#how">How to use</a>
       <a href="#story">What it does</a>
       <a href="#decisions">Use cases</a>
@@ -70,7 +70,8 @@
       <h1><span class="ln"><span>Rehearse India's</span></span><span class="ln"><span>response before you</span></span><span class="ln"><span>book the media</span></span></h1>
       <p class="hero-lead">Mentat is a free, open-source app that runs on your computer. Paste in an ad, a claim or a crisis statement, pick from 34 Indian states and union territories, and a simulated crowd reacts round by round. You read the result in plain English.</p>
       <div class="actions">
-        <a class="pill solid" href="#story">See what it does</a>
+        <a class="pill watch" href="replay">▶ Watch it run</a>
+        <a class="pill line-light" href="#story">See what it does</a>
         <a class="pill line-light" href="https://github.com/smolvivek/mentat-research" rel="noopener">Get it on GitHub</a>
       </div>
     </div>
@@ -494,7 +495,7 @@ MENTAT_API_KEY=your-key-here</code></pre></div>
             <li><b>Brief (optional).</b> Paste a brief, load a .txt, .md, .pdf or .docx file, or read a web page, then click Read the brief. Mentat lists the rival brands, claims and sore points it found, with the exact words it relied on. Correct the lists before you run. This step needs a connected model.</li>
             <li><b>States.</b> Tick any of the 34. Tamil Nadu, Maharashtra and Uttar Pradesh are ticked to begin with.</li>
             <li><b>How many people.</b> Start with 1,000 for a quick look.</li>
-            <li><b>Run the rehearsal.</b> The first rounds play out, then you land on the Feed.</li>
+            <li><b>Run the rehearsal.</b> The live screen opens and you watch the first rounds play out.</li>
           </ul>
         </div>
         <figure class="shot"><img src="img/app-new-run.jpg" width="1280" height="860" loading="lazy" alt="The New run screen in Mentat, with fields for brand name, the ad text and a list of states to tick."><figcaption>The New run screen, shown here in demo mode.</figcaption></figure>
@@ -542,7 +543,7 @@ MENTAT_API_KEY=your-key-here</code></pre></div>
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="brand" href="#top"><picture><source media="(max-width: 460px)" srcset="img/mentat.svg"><img src="img/mentat-research.svg" alt="Mentat Research" width="260" height="24"></picture></a>
+        <a class="brand" href="#top">Mentat Research</a>
         <p class="tag">Audience rehearsal for Indian brands, agencies and communications teams.</p>
       </div>
       <nav aria-label="Footer">

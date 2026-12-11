@@ -89,7 +89,8 @@ function layout() {
   DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
   cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
   U = clamp(W * .0135, 12, 24);
-  MAP = { l: W * .2 + U * 2, r: W * .8 - U * 2, t: U + 52, b: H - 136 };
+  const narrow = W <= 860;                       // a phone: the side panels are hidden, so the map takes the width
+  MAP = narrow ? { l: U, r: W - U, t: U + 60, b: H - 136 } : { l: W * .2 + U * 2, r: W * .8 - U * 2, t: U + 52, b: H - 136 };
   if (!crowd.length) return;
   const boxes = Object.values(R.states).map(s => s[1]);
   const x0 = Math.min(...boxes.map(b => b[0])), x1 = Math.max(...boxes.map(b => b[0] + b[2]));
@@ -102,6 +103,8 @@ function layout() {
   if (byId.has(0)) byId.get(0).home = AD;
   verdictSpots();
 }
+// where the result starts: below the headline, however short the screen is
+const resultTop = () => Math.max(H * .27, U + 52 + 2.2 * clamp(W * .035, 26, 62) + 34);
 // the ending: every person becomes one square in a bar chart
 function verdictSpots() {
   const first = new Map();
@@ -109,7 +112,7 @@ function verdictSpots() {
   const groups = { pos: [], neu: [], neg: [], none: [], quiet: [] };
   for (const p of crowd) groups[first.get(p.id) || "quiet"].push(p);
   const colW = (W - U * 4) / 3, floor = H - 212, most = Math.max(groups.pos.length, groups.neu.length, groups.neg.length, 1);
-  const room = floor - (H * .27 + Math.min(W * .065, H * .12) + 28);
+  const room = floor - (resultTop() + Math.min(W * .065, H * .12) + 28);
   let cell = 40, cols;
   for (; cell > 3; cell -= .5) { cols = Math.floor(colW / cell); if (Math.ceil(most / cols) * cell <= room) break; }
   ["pos", "neu", "neg"].forEach((k, c) => groups[k].forEach((p, i) =>
@@ -311,11 +314,11 @@ function draw(t) {
       g.globalAlpha = 1; g.fillStyle = INK; g.font = `700 ${Math.round(Math.min(W * .035, H * .06))}px ${SANS}`;
       g.fillText("No mood labels in this run.", U, H * .4);
     } else [["pos", "Positive", "positive"], ["neu", "Neutral", "neutral"], ["neg", "Negative", "negative"]].forEach(([k, label, long], c) => {
-      const x = U + c * (v.colW + U), y = H * .27, part = R.verdict ? R.verdict[long] : v.count[k] / total;
+      const x = U + c * (v.colW + U), y = resultTop(), part = R.verdict ? R.verdict[long] : v.count[k] / total;
       g.globalAlpha = 1; g.fillStyle = COL[k]; g.fillRect(x, y, v.colW * expo(clamp((t - T_END - 1.4 - c * .15) / .7)), 3);
       g.font = `700 ${Math.round(Math.min(W * .065, H * .12))}px ${SANS}`;
       g.fillText(`${Math.round(part * 100 * grow)}%`, x, y + Math.min(W * .065, H * .12));
-      g.fillStyle = INK; g.font = MONO; g.fillText(`${label.toUpperCase()} — ${v.count[k]} PEOPLE${sampled}`, x, y - 10);
+      g.fillStyle = INK; g.font = MONO; g.fillText(W <= 860 ? label.toUpperCase() : `${label.toUpperCase()} — ${v.count[k]} PEOPLE${sampled}`, x, y - 10);
     });
     g.globalAlpha = .6; g.fillStyle = INK; g.font = MONO;
     g.fillText(`${!total ? "" : R.verdict ? "WEIGHTED BY ONLINE POPULATION, AS IN THE REPORT · " : "UNWEIGHTED COUNT · "}${v.count.none ? `REACTED WITHOUT A MOOD — ${v.count.none} · ` : ""}NO REACTION TO THE AD ITSELF — ${v.count.quiet}${sampled}${R.demo ? " · DEMO: DICE ROLLS" : ""}`, U, H - 184);
@@ -326,12 +329,12 @@ function draw(t) {
   const sx = document.querySelector("footer").children[3].getBoundingClientRect().left;
   const sw = (x1 - sx) / BINS, nowBin = Math.min(BINS, t / span * BINS);
   const binMax = Math.max(1, ...bins.map(b => b.pos + b.neu + b.neg));
-  for (let i = 0; i < BINS; i++) {
+  for (let i = 0; i < BINS && sx; i++) {        // no strip on a phone
     g.globalAlpha = .18; g.fillStyle = INK; g.fillRect(sx + i * sw, y1 - 2, sw - 1.5, 2);
     let y = y1 - 3; g.globalAlpha = 1;
     for (const k of ["neg", "neu", "pos"]) { const h = bins[i][k] / binMax * 58; g.fillStyle = COL[k]; g.fillRect(sx + i * sw, y - h, Math.max(1, sw - 1.5), h); y -= h; }
   }
-  if (t < T_END) { g.fillStyle = RED; g.globalAlpha = 1; g.fillRect(sx + nowBin * sw, y1 - 68, 1.5, 68); }
+  if (t < T_END && sx) { g.fillStyle = RED; g.globalAlpha = 1; g.fillRect(sx + nowBin * sw, y1 - 68, 1.5, 68); }
   g.globalAlpha = 1;
 }
 
@@ -396,7 +399,9 @@ cv.onclick = e => {
 
 // ---------- getting the run
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const FILE = document.documentElement.dataset.src;        // on the website: one run, saved as a file
 async function get(have, since) {
+  if (FILE) return (await fetch(FILE)).json();
   const res = await fetch(`/api/live?${new URLSearchParams(NAME ? { name: NAME } : { have, since })}`);
   const json = await res.json();
   if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);

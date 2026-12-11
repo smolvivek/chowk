@@ -79,13 +79,13 @@
     var names = Object.keys(map.states);
     var order = names.slice().sort(function (p, q) { return map.states[p].pt[0] - map.states[q].pt[0]; });
     var defs = S("defs"), pat = S("pattern", { id: "nodata", width: 46, height: 46, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
-    pat.appendChild(S("rect", { width: 46, height: 46, fill: "#f1f1f2" })); pat.appendChild(S("rect", { width: 9, height: 46, fill: "#d3d3d8" })); defs.appendChild(pat); pin.appendChild(defs);
+    pat.appendChild(S("rect", { width: 46, height: 46, fill: "#131312" })); pat.appendChild(S("rect", { width: 9, height: 46, fill: "#2a2a28" })); defs.appendChild(pat); pin.appendChild(defs);
     function ramp(v) {   /* one hue, light to dark */
       var t = (v - lo.v) / (hi.v - lo.v), c0 = [236, 228, 244], c1 = [91, 45, 122];
       return "rgb(" + c0.map(function (c, k) { return Math.round(c + (c1[k] - c) * (1 - t) * 0 + (c1[k] - c) * t * 0); }).join(",") + ")";
     }
     function rampColor(v) {  /* low value = light, high value = dark? the other way round: more phones = darker */
-      var t = Math.max(0, Math.min(1, (v - lo.v) / (hi.v - lo.v))), c0 = [236, 228, 244], c1 = [91, 45, 122];
+      var t = Math.max(0, Math.min(1, (v - lo.v) / (hi.v - lo.v))), c0 = [32, 40, 36], c1 = [25, 227, 140];
       return "rgb(" + c0.map(function (c, k) { return Math.round(c + (c1[k] - c) * t); }).join(",") + ")";
     }
     var gStates = S("g"), gRings = S("g"), gLabs = S("g"), paths = {}, rings = {}, labs = [];
