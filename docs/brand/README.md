@@ -11,7 +11,7 @@ research, concept, black-and-white test, colour and type, context testing, deliv
 
 | | |
 |---|---|
-| **Brand** | Mentat Research (short form: Mentat) |
+| **Brand** | Mentat Research |
 | **What it is** | A free, open-source tool that rehearses how audiences in 34 Indian states and union territories might react to a campaign |
 | **Personality** | Clear, calm, exact, a little playful |
 | **Audience** | Brand, agency and communications teams in India |
@@ -93,6 +93,6 @@ and Libre Baskerville for key figures; those are separate from the logo.
 
 - Leave clear space around the logo equal to the height of its x-height (the "e").
 - Smallest sizes: full logo 120 px wide, short logo 60 px wide, icon 16 px.
-- Write **Mentat Research** the first time and **Mentat** after that.
+- Always write the full name, **Mentat Research**, wherever people see it.
 - Do not stretch, tilt, outline or recolour it, add shadows or gradients, or put it on a busy picture.
 - On dark backgrounds use the dark version. Never put the light version on teal or ink.

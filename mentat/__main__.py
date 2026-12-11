@@ -31,7 +31,7 @@ def main(argv=None):
     server = make_server(app, args.port, args.host)
     mode = "DEMO mode (no model, placeholder text)" if backend.is_demo \
         else f"{backend.provider} / {backend.model}"
-    print(f"mentat is running at http://localhost:{args.port}  [{mode}]", flush=True)
+    print(f"Mentat Research is running at http://127.0.0.1:{args.port}  [{mode}]", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -57,11 +57,12 @@
   #note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:18px;font-weight:700;z-index:6;max-width:70vw}
   [hidden]{display:none!important}
   header a{color:var(--ink);text-decoration:none}
+  header b img{display:block;height:20px;width:auto}
   #ctl a{border:1px solid var(--line);border-left:0;padding:5px 12px;font:10px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase}
   #ctl a:hover{background:var(--ink);color:var(--bg)}
   #shown{margin-top:8px}
   @media (max-width:860px){aside,footer>div:nth-child(4),header>.k,#disclaimer,#shown{display:none!important}
-    header{grid-template-columns:1fr auto}footer{grid-template-columns:repeat(3,1fr)}.n{font-size:30px}
+    header{grid-template-columns:1fr auto}header b img{height:15px}footer{grid-template-columns:repeat(3,1fr)}.n{font-size:30px}
     #ctl button,#ctl a{padding:5px 7px;letter-spacing:.06em}#speed,#again{display:none}
     #big{left:var(--u);right:var(--u);top:calc(var(--u) + 60px);font-size:30px}#person{width:calc(100vw - 24px)}}
   #disclaimer{position:fixed;right:var(--u);top:calc(var(--u) + 56px);text-align:right;display:none}
@@ -71,7 +72,7 @@
 <body>
 <canvas id="c"></canvas>
 <header>
-  <b><a href="/">Mentat Research</a></b>
+  <b><a href="/"><img src="img/mentat-research-dark.svg" width="222" height="20" alt="Mentat Research"></a></b>
   <div class="k">Audience telemetry<br><span id="mode">Simulated</span></div>
   <div class="k">T+ <span id="clock" style="color:var(--ink)">00:00.00</span><br><span id="phase">Standby</span></div>
   <div id="ctl"><button id="stop" hidden>Stop run</button><button id="play">Pause</button><button id="speed">1×</button><button id="again">Replay</button><a id="back" href="/">Back to site</a><a id="rep" href="https://github.com/smolvivek/mentat-research">GitHub</a></div>

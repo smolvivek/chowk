@@ -11,14 +11,14 @@
 <meta property="og:url" content="https://mentat-research.vercel.app/">
 <meta property="og:title" content="Mentat Research: rehearse India's response before you book the media">
 <meta property="og:description" content="Paste in an ad or a statement, pick from 34 Indian states and union territories, and watch a simulated crowd react round by round. Free and open source.">
-<meta property="og:image" content="https://mentat-research.vercel.app/og.png?v=7">
+<meta property="og:image" content="https://mentat-research.vercel.app/og.png?v=8">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Mentat Research live screen: a dark map of India with one square for each simulated person, green, white or red by reaction, beside comments on an invented ad.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Mentat Research: rehearse India's response before you book the media">
 <meta name="twitter:description" content="Simulated audiences across 34 Indian states and union territories, built on public survey data.">
-<meta name="twitter:image" content="https://mentat-research.vercel.app/og.png?v=7">
+<meta name="twitter:image" content="https://mentat-research.vercel.app/og.png?v=8">
 <meta name="twitter:image:alt" content="The Mentat Research live screen: a dark map of India with one square for each simulated person, green, white or red by reaction, beside comments on an invented ad.">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -37,7 +37,7 @@
 <header class="top" id="top-bar">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Mentat Research, back to the top">
-      Mentat Research
+      <img src="img/mentat-research-dark.svg" width="244" height="22" alt="Mentat Research">
     </a>
     <nav aria-label="Sections">
       <a class="link" href="#story">What it does</a>
@@ -458,16 +458,36 @@
         <div class="how-copy">
           <span class="how-n" aria-hidden="true">1</span>
           <h3>Install it on your computer</h3>
-          <p>You need Python 3.11, about 6 GB of free disk space and a terminal window. Paste these lines one after another. On GitHub the project is called mentat-research.</p>
-          <p>When the last line says it is running, open <b>http://127.0.0.1:8765</b> in your browser. On Windows, use <b>.venv\Scripts\activate</b> for the fourth line.</p>
+          <p>There is no download button or installer yet. You install it by pasting a few commands into a terminal. You need about 6 GB of free disk space.</p>
+          <p><b>First, install two free tools</b> if you do not have them:</p>
+          <ul>
+            <li><a href="https://www.python.org/downloads/release/python-3119/" rel="noopener">Python 3.11</a>. Pick the installer for Mac or Windows near the bottom of that page.</li>
+            <li><a href="https://git-scm.com/downloads" rel="noopener">Git</a>. On a Mac, if a box offers to install developer tools, click Install.</li>
+          </ul>
+          <p><b>Then open a terminal.</b> On a Mac, press Command and Space, type <b>Terminal</b> and press Enter. On Windows, open the Start menu, type <b>PowerShell</b> and press Enter.</p>
+          <p><b>Paste the commands for your computer</b> and press Enter. Installing takes several minutes.</p>
+          <p><b>When you see “Mentat Research is running”</b>, open <a href="http://127.0.0.1:8765" rel="noopener">http://127.0.0.1:8765</a> in your web browser. That is the app. Keep the terminal window open while you use it.</p>
         </div>
         <div class="how-side">
-          <div class="code"><button type="button" class="copy" data-copy="git clone https://github.com/smolvivek/mentat-research.git&#10;cd mentat&#10;python3.11 -m venv .venv&#10;source .venv/bin/activate&#10;pip install -r requirements.txt&#10;python -m mentat">Copy</button><pre tabindex="0"><code>git clone https://github.com/smolvivek/mentat-research.git
-cd mentat
+          <p class="how-note"><b>Mac or Linux</b></p>
+          <div class="code"><button type="button" class="copy" data-copy="git clone https://github.com/smolvivek/mentat-research.git&#10;cd mentat-research&#10;python3.11 -m venv .venv&#10;.venv/bin/python -m pip install -r requirements.txt&#10;.venv/bin/python -m mentat">Copy</button><pre tabindex="0"><code>git clone https://github.com/smolvivek/mentat-research.git
+cd mentat-research
 python3.11 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m mentat</code></pre></div>
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m mentat</code></pre></div>
+          <p class="how-note"><b>Windows</b></p>
+          <div class="code"><button type="button" class="copy" data-copy="git clone https://github.com/smolvivek/mentat-research.git&#10;cd mentat-research&#10;py -3.11 -m venv .venv&#10;.venv\Scripts\python -m pip install -r requirements.txt&#10;.venv\Scripts\python -m mentat">Copy</button><pre tabindex="0"><code>git clone https://github.com/smolvivek/mentat-research.git
+cd mentat-research
+py -3.11 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m mentat</code></pre></div>
+          <p class="how-note"><b>To stop it</b>, click the terminal window and press Control and C.</p>
+          <p class="how-note"><b>To open it again later</b> on a Mac or Linux:</p>
+          <div class="code"><button type="button" class="copy" data-copy="cd mentat-research&#10;.venv/bin/python -m mentat">Copy</button><pre tabindex="0"><code>cd mentat-research
+.venv/bin/python -m mentat</code></pre></div>
+          <p class="how-note">On Windows:</p>
+          <div class="code"><button type="button" class="copy" data-copy="cd mentat-research&#10;.venv\Scripts\python -m mentat">Copy</button><pre tabindex="0"><code>cd mentat-research
+.venv\Scripts\python -m mentat</code></pre></div>
         </div>
       </li>
       <li class="how-step">
@@ -475,12 +495,26 @@ python -m mentat</code></pre></div>
           <span class="how-n" aria-hidden="true">2</span>
           <h3>Try demo mode, then connect a language model</h3>
           <p>With no settings, Mentat Research starts in demo mode. Reactions are dice rolls and the text is obvious placeholder, so it shows you how the screens work and tells you nothing about your ad.</p>
-          <p>For real reactions, copy the file <b>.env.example</b> to <b>.env</b>, choose a provider, add your key and restart. It works with Sarvam, Claude, OpenAI or any compatible service, including a model on your own computer through Ollama. Your campaign text goes to the provider you choose, so do not paste client work you may not send there.</p>
+          <p>For real reactions you need an API key from Sarvam, Claude or OpenAI. The provider charges you for what you use.</p>
+          <ol>
+            <li>Stop the app (Control and C).</li>
+            <li>Paste the two commands for your computer. They make your settings file and open it.</li>
+            <li>In that file, change the line starting <b>MENTAT_PROVIDER=</b> and the line starting <b>MENTAT_API_KEY=</b>, then save.</li>
+            <li>Start the app again.</li>
+          </ol>
+          <p>Your campaign text goes to the provider you choose, so do not paste client work you may not send there.</p>
         </div>
         <div class="how-side">
+          <p class="how-note"><b>Mac</b> (on Linux, open .env in any text editor instead of the second line)</p>
+          <div class="code"><button type="button" class="copy" data-copy="cp .env.example .env&#10;open -e .env">Copy</button><pre tabindex="0"><code>cp .env.example .env
+open -e .env</code></pre></div>
+          <p class="how-note"><b>Windows</b></p>
+          <div class="code"><button type="button" class="copy" data-copy="copy .env.example .env&#10;notepad .env">Copy</button><pre tabindex="0"><code>copy .env.example .env
+notepad .env</code></pre></div>
+          <p class="how-note">The two lines should look like this:</p>
           <div class="code"><button type="button" class="copy" data-copy="MENTAT_PROVIDER=anthropic&#10;MENTAT_API_KEY=your-key-here">Copy</button><pre tabindex="0"><code>MENTAT_PROVIDER=anthropic
 MENTAT_API_KEY=your-key-here</code></pre></div>
-          <p class="how-note">Use <b>sarvam</b> or <b>openai</b> in place of <b>anthropic</b> to pick another provider.</p>
+          <p class="how-note">Use <b>sarvam</b> or <b>openai</b> in place of <b>anthropic</b> to pick another provider. OpenAI also needs a model name on the <b>MENTAT_MODEL=</b> line.</p>
         </div>
       </li>
       <li class="how-step">
@@ -540,7 +574,7 @@ MENTAT_API_KEY=your-key-here</code></pre></div>
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="brand" href="#top">Mentat Research</a>
+        <a class="brand" href="#top"><img src="img/mentat-research-dark.svg" width="333" height="30" alt="Mentat Research"></a>
         <p class="tag">Audience rehearsal for Indian brands, agencies and communications teams.</p>
       </div>
       <nav aria-label="Footer">

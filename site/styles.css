@@ -80,7 +80,7 @@ header.top { position: fixed; inset: 0 0 auto; z-index: 40; background: #0a0a0a;
 header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 400 25px/1 var(--text); letter-spacing: -.025em; }
 .brand img { display: block; height: 22px; width: auto; }
-footer .brand img { height: 24px; }
+footer .brand img { height: 30px; }
 header.top nav { display: flex; align-items: center; gap: 4px; }
 header.top nav a.link { padding: 9px 12px; font: 300 14px/1 var(--text); text-decoration: none; color: var(--ink-2); border-radius: 20px; }
 header.top nav a.link:hover { background: rgba(10,10,10,0.06); }
@@ -448,8 +448,8 @@ html.js .scene.in .draw { stroke-dashoffset: 0; }
 .how-n { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #eeece6; display: grid; place-items: center; font: 500 15px/1 var(--text); }
 .how-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; } .how-copy { min-width: 0; } .shot { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .how-note { font-size: 14px; color: var(--muted); }
-.code { position: relative; background: var(--hero-ground); color: #eeece6; border-radius: 12px; padding: 18px 18px 18px; }
-.code pre { margin: 0; overflow-x: auto; font: 400 14px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding-right: 64px; }
+.code { position: relative; background: var(--hero-ground); color: #eeece6; border-radius: 12px; padding: 52px 18px 18px; }
+.code pre { margin: 0; overflow-x: auto; font: 400 14px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .code .copy { position: absolute; top: 12px; right: 12px; padding: 6px 12px; border-radius: 16px; border: 1px solid rgba(238,236,230,0.16); background: transparent; color: #eeece6; font: 400 13px/1 var(--text); cursor: pointer; }
 .code .copy:hover { background: rgba(238,236,230,0.01); }
 .shot { margin: 0; display: grid; gap: 8px; }

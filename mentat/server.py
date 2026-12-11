@@ -16,7 +16,7 @@ from .llm import LLMError
 WEB = Path(__file__).resolve().parent / "web"
 PAGES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
          "/live": ("live.html", "text/html"), "/live.js": ("live.js", "text/javascript"),
-         "/style.css": ("style.css", "text/css")}
+         "/style.css": ("style.css", "text/css"), "/logo.svg": ("logo.svg", "image/svg+xml")}
 MAX_BODY = 96 * 1024
 MAX_ROUNDS = 60
 PAGE_SIZE = 100

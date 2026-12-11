@@ -62,18 +62,32 @@ shows where it came from.
 
 ## Quick start
 
-You need Python 3.11, about 6 GB of free disk (the engine pulls in PyTorch) and a terminal.
+You need [Python 3.11](https://www.python.org/downloads/release/python-3119/), [Git](https://git-scm.com/downloads),
+about 6 GB of free disk (the engine pulls in PyTorch) and a terminal.
+
+Mac or Linux:
 
 ```bash
 git clone https://github.com/smolvivek/mentat-research.git
 cd mentat-research
 python3.11 -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python -m mentat
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m mentat
 ```
 
-Open http://127.0.0.1:8765.
+Windows (PowerShell):
+
+```powershell
+git clone https://github.com/smolvivek/mentat-research.git
+cd mentat-research
+py -3.11 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m mentat
+```
+
+When it says **Mentat Research is running**, open http://127.0.0.1:8765 in your browser. Keep the terminal open
+while you use it, and press Ctrl+C to stop. To start it again later, run `cd mentat-research` and then the last
+command above.
 
 **Or with Docker:** `docker compose up --build`, then open http://localhost:8765. Your `.env`
 is read if it exists, and runs are saved in `./runs`. The port is published to your own computer
@@ -350,7 +364,7 @@ Main languages for the added states are our assumption, tagged as such on every 
 
 ### Add more
 
-- **Synthetic personas:** `pip install datasets`, then `python scripts/fetch_personas.py`.
+- **Synthetic personas:** `.venv/bin/python -m pip install datasets`, then `.venv/bin/python scripts/fetch_personas.py`.
   This adds age, work, education, district and interests. Items that mention religion or caste
   are filtered out with a simple word list, which can miss things.
 - **Community notes:** add rows to `community_notes/notes.csv`
@@ -361,7 +375,7 @@ Main languages for the added states are our assumption, tagged as such on every 
 ## Tests
 
 ```bash
-python -m unittest discover -s tests
+.venv/bin/python -m unittest discover -s tests
 ```
 
 | Tested | Not tested yet |

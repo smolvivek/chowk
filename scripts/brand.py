@@ -146,6 +146,8 @@ def main():
     for name in ("mentat-research", "mentat"):
         (img / f"{name}.svg").write_text((out / f"{name}.svg").read_text(encoding="utf-8"), encoding="utf-8")
         (img / f"{name}-dark.svg").write_text((out / f"{name}-dark.svg").read_text(encoding="utf-8"), encoding="utf-8")
+    # and by the app itself
+    (SITE.parent / "mentat" / "web" / "logo.svg").write_text((out / "mentat-research-dark.svg").read_text(encoding="utf-8"), encoding="utf-8")
 
 
 if __name__ == "__main__":
