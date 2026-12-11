@@ -45,9 +45,9 @@ ownership, schooling, household spending, how many people live in towns), and ev
 shows where it came from.
 
 > [!IMPORTANT]
-> This is a rehearsal, **not a forecast**. No real person says anything here. It has not yet been run
-> with a real language model, and no result has been compared with how real people reacted. It does
-> not score ads and does not replace research.
+> This is a rehearsal, **not a forecast**. No real person says anything here. It has had only a few
+> runs with a real language model (Sarvam), and no result has been compared with how real people
+> reacted. It does not score ads and does not replace research.
 
 | | |
 |---|---|
@@ -380,12 +380,13 @@ Main languages for the added states are our assumption, tagged as such on every 
 
 | Tested | Not tested yet |
 |---|---|
-| The automated tests, on Linux with Python 3.11 | Any real model (Sarvam, Claude, OpenAI, Ollama), so brief reading, the document map, tension mapping, report questions and interviews were only tried against a stand-in server |
+| The automated tests, on Linux and macOS with Python 3.11 | Claude, OpenAI and Ollama with a real model |
 | Screens in a headless Chromium browser, at desktop and phone width | The real persona dataset download |
-| Both model request formats, against a stand-in server | macOS and Windows |
+| Both model request formats, against a stand-in server | Windows |
 | Engine runs of up to 100,000 accounts, in demo mode, and 40 rounds at 10,000 | Whether any result matches real reactions |
 | Reading a PDF, a Word file and web pages from a local test server | Fetching a real public web page (the test machine has no direct internet), and scanned PDFs (they have no text) |
 | `docker compose config` | `docker build` and running the container |
+| A few runs of 1,000 people with Sarvam | Brief reading, the document map, tension mapping, report questions and interviews with a real model (only tried against a stand-in server) |
 
 ## Known limits
 
@@ -405,7 +406,7 @@ Main languages for the added states are our assumption, tagged as such on every 
 
 ## Roadmap
 
-- A first run with a real model, and a published comparison with how a real campaign was received.
+- A published comparison with how a real campaign was received.
 - Google's [ABCDs Detector](https://github.com/google-marketing-solutions/abcds-detector) as an
   optional check for finished videos (it needs a Google Cloud project with billing).
 - More states.
