@@ -1,14 +1,39 @@
 "use strict";
 // All model and dataset text goes in through textContent, never as HTML.
 const S = { tab: "new", meta: null, run: null, job: { busy: false }, error: "",
-            form: { brand_name: "", campaign: "", states: null, crowd: 10000, batch: 10, paid_reach: 50,
+            form: { brand_name: "", campaign: "", states: null, crowd: 1000, batch: 10, paid_reach: 50,
                     language: "english", rounds: 3, seed: 7, twin: false,
+                    ad_format: "post", audience: "", audience_share: 0, attitudes: true,
                     briefText: "", brief: null, quotes: null, source: null, readNote: "", worldNote: "" },
-            replyTo: null, drafts: {}, filter: "", page: 0, people: null };
+            replyTo: null, drafts: {}, filter: "", page: 0, people: null, confirmPull: false,
+            history: null, past: null, picked: [], compare: null, sort: { key: "negative", down: true } };
 const CROWDS = [1000, 10000, 30000, 100000];
 
 const $ = (sel) => document.querySelector(sel);
 const num = (n) => Math.round(n).toLocaleString("en-US");
+
+// The form survives a page refresh. It stays in this browser only.
+const SAVED = "mentat.form";
+function saveForm() {
+  try {
+    const { readNote, worldNote, ...keep } = S.form;
+    localStorage.setItem(SAVED, JSON.stringify(keep));
+  } catch { /* storage full or switched off: the form just isn't remembered */ }
+}
+function restoreForm() {
+  try {
+    const kept = JSON.parse(localStorage.getItem(SAVED) || "null");
+    if (!kept || typeof kept !== "object") return;
+    const all = S.meta.available_states || S.meta.states;
+    if (Array.isArray(kept.states)) kept.states = kept.states.filter((s) => all.includes(s));
+    else delete kept.states;
+    Object.assign(S.form, kept);
+  } catch { /* unreadable: start fresh */ }
+}
+function clearForm() {
+  try { localStorage.removeItem(SAVED); } catch { /* nothing to clear */ }
+  location.reload();
+}
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -96,7 +121,9 @@ function formBody() {
   const f = S.form;
   return { brand_name: f.brand_name, campaign: f.campaign, states: f.states, crowd: Number(f.crowd),
            batch: Number(f.batch), paid_reach: Number(f.paid_reach), language: f.language,
-           rounds: Number(f.rounds), seed: Number(f.seed), brief: f.brief, twin: !!f.twin };
+           rounds: Number(f.rounds), seed: Number(f.seed), brief: f.brief, twin: !!f.twin,
+           ad_format: f.ad_format, audience: f.audience, audience_share: Number(f.audience_share) || 0,
+           attitudes: !!f.attitudes };
 }
 
 // ------------------------------------------------------------------ brief
@@ -104,6 +131,7 @@ const LISTS = [["competitors", "Rival brands named in the brief"], ["claims", "W
                ["risks", "What people could doubt or object to"]];
 
 const EMPTY_WORLD = () => ({ entities: [], relations: [] });
+const PASTE_LIMIT = 20000;
 
 async function upload(file) {
   const res = await fetch(`/api/upload?name=${encodeURIComponent(file.name)}`, {
@@ -120,11 +148,20 @@ const sizeNote = (got) => got.chunks > 1
 function briefEditor() {
   const f = S.form, demo = S.meta.backend.demo;
   const body = () => (f.source ? { use_source: true } : { text: f.briefText });
-  const has = !!(f.source || f.briefText.trim());
-  const text = h("textarea", { rows: 5, maxlength: 20000, "aria-label": "Brief",
+  const ready = () => !!(f.source || f.briefText.trim());
+  const has = ready();
+  const text = h("textarea", { rows: 5, "aria-label": "Brief",
     placeholder: "Paste the brief, or load a .txt, .md, .pdf or .docx file, or read a web page. Optional." });
   text.value = f.briefText;
-  text.addEventListener("input", () => { f.briefText = text.value; });
+  text.addEventListener("input", () => {
+    f.briefText = text.value;
+    document.querySelectorAll("[data-needs-brief]").forEach((x) => { x.disabled = demo || S.job.busy || !ready(); });
+    // Too long to send as typed text: keep all of it by treating it as a file.
+    if (text.value.length > PASTE_LIMIT) guard(async () => {
+      f.source = await upload(new File([text.value], "pasted-brief.txt", { type: "text/plain" }));
+      f.briefText = "";
+    });
+  });
   const pick = h("input", { type: "file", accept: ".txt,.md,.pdf,.docx", "aria-label": "Load a brief file" });
   pick.addEventListener("change", () => guard(async () => {
     const file = pick.files[0];
@@ -146,7 +183,7 @@ function briefEditor() {
   const note = h("p", { class: "muted" }, demo
     ? "Reading a brief needs a real model, and demo mode has none. You can fill the lists below by hand."
     : "The model lists what the brief says, with the exact words it relied on. Anything whose words are not in the brief is dropped. A long document is read in pieces. Check and edit the lists before you run.");
-  const read = h("button", { disabled: demo || S.job.busy || !has, onclick: () => guard(async () => {
+  const read = h("button", { "data-needs-brief": true, disabled: demo || S.job.busy || !has, onclick: () => guard(async () => {
     read.disabled = true;
     const got = await api("/api/brief", body());
     const values = (k) => got[k].map((x) => x.value);
@@ -183,8 +220,8 @@ function briefEditor() {
     h("div", { class: "row" }, pick, read), h("div", { class: "row" }, address, fetchPage),
     note, f.readNote && h("p", { class: "muted" }, f.readNote),
     line("Category", "category"), line("Aimed at", "audience"), LISTS.map(list), why,
-    relationships(b, body(), has, demo),
-    worldMap(b, body(), has, demo, f),
+    relationships(b, body, has, demo),
+    worldMap(b, body, has, demo, f),
     h("p", { class: "muted" }, "These lines go into every model call, and the rival, claims and sore-point accounts use them."));
 }
 
@@ -194,9 +231,9 @@ const TYPE_NAMES = { brand: "Brands", rival: "Rivals", product: "Products", clai
 
 function worldMap(b, body, has, demo, f) {
   const w = b.world;
-  const find = h("button", { disabled: demo || S.job.busy || !has, onclick: () => guard(async () => {
+  const find = h("button", { "data-needs-brief": true, disabled: demo || S.job.busy || !has, onclick: () => guard(async () => {
     find.disabled = true;
-    const got = await api("/api/ontology", body);
+    const got = await api("/api/ontology", body());
     b.world = { entities: got.entities, relations: got.relations };
     f.worldNote = `${sizeNote(got) || "Read in one piece."}${got.dropped ? ` ${got.dropped} item${got.dropped === 1 ? "" : "s"} without matching words in the text ${got.dropped === 1 ? "was" : "were"} left out.` : ""}`;
   }) }, w.entities.length ? "Map it again" : "Map who and what it is about");
@@ -270,9 +307,9 @@ function relationships(b, body, has, demo) {
   const links = liveLinks(b);
   const have = ["competitors", "claims", "risks"].some((k) => b[k].some((x) => x.trim()));
   if (!have) return null;
-  const find = h("button", { disabled: demo || S.job.busy || !has, onclick: () => guard(async () => {
+  const find = h("button", { "data-needs-brief": true, disabled: demo || S.job.busy || !has, onclick: () => guard(async () => {
     find.disabled = true;
-    const got = await api("/api/graph", { ...body, brief: { ...b, links: [] } });
+    const got = await api("/api/graph", { ...body(), brief: { ...b, links: [] } });
     b.links = got.links;
     if (got.dropped) S.error = `${got.dropped} link${got.dropped === 1 ? "" : "s"} the model listed could not be matched to the brief and ${got.dropped === 1 ? "was" : "were"} left out.`;
   }) }, links.length ? "Find tensions again" : "Find tensions");
@@ -324,6 +361,13 @@ function field(label, key, el) {
   return [h("label", { for: el.id }, label), el];
 }
 
+function leaningsBox() {
+  const box = h("input", { type: "checkbox", id: "f-attitudes", checked: !!S.form.attitudes });
+  box.addEventListener("change", () => { S.form.attitudes = box.checked; });
+  return h("div", {}, h("label", { for: "f-attitudes" }, box, "Give each person two mild leanings about ads"),
+    h("p", { class: "muted" }, "Leanings such as enjoying a joke or watching the price. They are our assumption. Run once with this off to see how much they change the result."));
+}
+
 function twinBox() {
   const box = h("input", { type: "checkbox", id: "f-twin", checked: !!S.form.twin });
   box.addEventListener("change", () => { S.form.twin = box.checked; estimate(); });
@@ -347,11 +391,15 @@ function viewNew() {
   const start = h("button", { class: "primary", disabled: S.job.busy, onclick: () => guard(async () => {
     start.disabled = true;
     await api("/api/start", formBody());
-    S.run = null; S.people = null; S.page = 0; S.tab = "feed";
+    S.run = null; S.people = null; S.page = 0; S.filter = ""; S.confirmPull = false; S.tab = "feed";
     S.job = { busy: true, label: "Starting", done: 0, total: 0 };
     render();
     await poll();
+    // Nothing ran at all: go back to the form, with the reason, instead of an empty feed.
+    if (S.job.error && !(S.run && S.run.rounds)) S.tab = "new";
   }) }, "Run the rehearsal");
+  const all = S.meta.available_states || S.meta.states;
+  const choose = (list) => { S.form.states = [...list]; render(); };
   setTimeout(estimate);
   return h("div", { class: "split" },
     h("div", {},
@@ -365,8 +413,20 @@ function viewNew() {
       field("Brand name", "brand_name", h("input", { maxlength: 60, placeholder: "Your brand" })),
       field("The ad, script or post", "campaign", h("textarea", { rows: 6, maxlength: 4000, placeholder: "Write it as people would see it. For a film, describe what happens and the lines." })),
       briefEditor(),
+      field("How people see it", "ad_format", h("select", {},
+        h("option", { value: "post" }, "As a social media post"),
+        h("option", { value: "film" }, "As a TV or video ad they watched"),
+        h("option", { value: "print" }, "As a print or outdoor ad"),
+        h("option", { value: "audio" }, "As a radio or audio ad"))),
+      field("Who is it aimed at? (optional)", "audience", h("input", { maxlength: 200, placeholder: "For example: parents of school-age children" })),
+      field("Share of the crowd that is that audience (%)", "audience_share", h("input", { type: "number", min: 0, max: 100 })),
+      h("p", { class: "muted" }, "0 means no split. Above 0, that share of people are told they are this audience, and the report compares them with everyone else. If the box above is empty, the brief's audience is used."),
       h("label", {}, "States"),
-      h("div", { class: "row pills" }, (S.meta.available_states || S.meta.states).map((name) => {
+      h("div", { class: "row" },
+        h("button", { onclick: () => choose(all) }, `All of India (${all.length})`),
+        h("button", { onclick: () => choose(S.meta.states) }, "Just the default three"),
+        h("button", { onclick: () => choose([]) }, "Clear states")),
+      h("div", { class: "row pills", style: "margin-top:10px" }, all.map((name) => {
         const box = h("input", { type: "checkbox", checked: S.form.states.includes(name) });
         box.addEventListener("change", () => {
           S.form.states = (S.meta.available_states || S.meta.states).filter((s) => s === name ? box.checked : S.form.states.includes(s));
@@ -375,7 +435,7 @@ function viewNew() {
         return h("label", {}, box, name);
       })),
       crowd, presets,
-      h("p", { class: "muted" }, "Shared equally between the states. Each person is a separate account with its own feed and choices."),
+      h("p", { class: "muted" }, "Shared equally between the states; the report's total weights each state by its online population. Each person is a separate account with its own feed and choices."),
       h("label", { for: "f-paid_reach" }, "Paid reach: share of people pushed the ad ", paidText),
       field("", "paid_reach", paid).slice(1),
       field("Language of replies", "language", h("select", {},
@@ -386,9 +446,11 @@ function viewNew() {
         field("People voiced per model call (1 to 25)", "batch", h("input", { type: "number", min: 1, max: 25 })),
         h("p", { class: "muted" }, "Higher is faster and cheaper. Lower keeps people further apart."),
         field("Seed (same seed, same crowd)", "seed", h("input", { type: "number" })),
+        leaningsBox(),
         twinBox()),
       h("p", { id: "estimate", class: "muted" }, ""),
-      start,
+      S.error && h("p", { class: "error-note", role: "alert" }, S.error),
+      h("div", { class: "row" }, start, h("button", { class: "link", onclick: clearForm }, "Clear the form")),
       S.run && h("p", { class: "muted" }, "Starting again replaces the run on screen. Earlier runs stay saved in the runs folder.")));
 }
 
@@ -535,7 +597,13 @@ function viewFeed() {
         h("div", { class: "muted" }, "Choose a move, then run the next round to see what follows."),
         draftBox("desk", "What the brand says"),
         h("div", { class: "row" }, move("statement", "Post statement"), move("apology", "Apologise"),
-          move("joke", "Joke back"), move("pull_ad", "Pull the ad"), move("quiet", "Stay quiet")),
+          move("joke", "Joke back"), move("quiet", "Stay quiet"),
+          h("button", { disabled: busy || run.pulled, onclick: () => { S.confirmPull = true; render(); } }, "Pull the ad")),
+        S.confirmPull && !run.pulled && h("div", { class: "card stack error-note" },
+          h("div", {}, "Pull the ad from this run? This cannot be undone."),
+          h("div", { class: "row" },
+            h("button", { disabled: busy, onclick: () => { S.confirmPull = false; brandSend("pull_ad", S.drafts.desk || ""); } }, "Yes, pull it"),
+            h("button", { onclick: () => { S.confirmPull = false; render(); } }, "Keep it up"))),
         run.pulled && h("div", { class: "muted" }, "The ad is pulled. Quotes of it by others stay up.")),
       worldDesk(run, busy),
       h("div", { class: "card" }, h("h3", {}, "Moves so far"),
@@ -563,7 +631,15 @@ function reportQuestion() {
       const got = await api("/api/question", { question: q.value });
       out.replaceChildren(...[
         h("div", { class: "muted" }, "Simulated answer, written from this run's counts and a selection of its reactions. No real person said any of it."),
+        (got.unverified_numbers || []).length > 0 && h("p", { class: "error-note", role: "alert" },
+          `Check before using: ${got.unverified_numbers.join(", ")} ${got.unverified_numbers.length === 1 ? "is" : "are"} not in this run's counts.`),
         h("div", { style: "white-space:pre-wrap" }, got.answer),
+        h("h3", {}, "The actual counts"),
+        h("p", { class: "muted" }, "Counted by the app, not written by the model. Where the answer disagrees, these are right."),
+        h("div", { class: "table" }, h("table", {},
+          h("thead", {}, h("tr", {}, ["Round", "Reactions", "Positive", "Neutral", "Negative"].map((t) => h("th", {}, t)))),
+          h("tbody", {}, got.rounds.map((x) => h("tr", {}, [x.round, x.reactions, x.mood.positive, x.mood.neutral, x.mood.negative]
+            .map((v) => h("td", {}, num(v)))))))),
         got.removed_citations > 0 && h("p", { class: "muted" }, `${got.removed_citations} citation${got.removed_citations === 1 ? "" : "s"} pointed at reactions that were not in the material and ${got.removed_citations === 1 ? "was" : "were"} removed.`),
         got.evidence.length
           ? [h("h3", {}, "Reactions it cited"), got.evidence.map((e) => h("div", { class: "reply" },
@@ -593,22 +669,68 @@ function agreementCard(a) {
           h("td", {}, h("span", { class: "chip" }, x.verdict))))))))];
 }
 
-function viewReport() {
-  const run = S.run;
+const share = (part, whole) => (whole ? part / whole : null);
+const asPct = (x) => (x === null || x === undefined ? "-" : `${Math.round(x * 100)}%`);
+const labelled = (m) => m.positive + m.neutral + m.negative;
+
+function stateTable(r) {
+  const weights = r.weighted ? r.weighted.weights : {};
+  const rows = r.states.map((s) => ({ state: s.state, saw: s.reached, reacted: share(s.reacted, s.reached),
+    positive: share(s.mood.positive, labelled(s.mood)), negative: share(s.mood.negative, labelled(s.mood)),
+    weight: weights[s.state] === undefined ? null : weights[s.state] }));
+  const { key, down } = S.sort;
+  rows.sort((a, b) => (key === "state" ? a.state.localeCompare(b.state) : (a[key] ?? -1) - (b[key] ?? -1)) * (down ? -1 : 1));
+  const cols = [["state", "State"], ["saw", "Saw it"], ["reacted", "Reacted"], ["positive", "Positive"],
+                ["negative", "Negative"], ["weight", "Weight in total"]];
+  return h("div", { class: "table" }, h("table", {},
+    h("thead", {}, h("tr", {}, cols.map(([k, label]) => h("th", {}, h("button", { class: "link",
+      onclick: () => { S.sort = { key: k, down: S.sort.key === k ? !S.sort.down : k !== "state" }; render(); } },
+      `${label}${key === k ? (down ? " ↓" : " ↑") : ""}`))))),
+    h("tbody", {}, rows.map((x) => h("tr", {}, h("td", {}, x.state), h("td", {}, num(x.saw)), h("td", {}, asPct(x.reacted)),
+      h("td", {}, asPct(x.positive)), h("td", {}, asPct(x.negative)),
+      h("td", {}, x.weight === null ? "-" : `${(x.weight * 100).toFixed(1)}%`))))));
+}
+
+function audienceCard(a) {
+  return [h("h2", {}, "Target audience"), h("p", { class: "muted" }, `Aimed at: ${a.label}`),
+    h("div", { class: "cards" }, a.groups.map((g) => h("div", { class: "card" }, h("h3", {}, g.name),
+      h("div", { class: "big" }, `${num(g.reacted)} of ${num(g.reached)}`), h("div", {}, "who saw something reacted"),
+      moodBar(g.mood))))];
+}
+
+function checksCard(c) {
+  return [h("h2", {}, "Checks on this run"), h("div", { class: "card stack" },
+    h("div", {}, `${num(c.unique)} of ${num(c.written)} written reactions are different from each other.`),
+    c.leanings.length ? [h("div", { class: "muted" }, "Leanings are assigned at random. If their negative shares are far apart, they are shaping the result more than your ad is."),
+      h("div", { class: "table" }, h("table", {},
+        h("thead", {}, h("tr", {}, ["Assigned leaning", "Reactions", "Negative"].map((t) => h("th", {}, t)))),
+        h("tbody", {}, c.leanings.map((x) => h("tr", {}, h("td", {}, x.leaning), h("td", {}, num(x.reactions)), h("td", {}, asPct(x.negative)))))))]
+    : h("div", { class: "muted" }, "This run gave people no leanings."))];
+}
+
+// With `past` set (a saved run's folder name) the report is read only.
+function viewReport(run = S.run, past = null) {
   if (!run) return waiting();
   const r = run.report;
   const bad = r.problems.invalid + r.problems.error + r.problems.refused;
+  const w = r.weighted;
   return h("div", {},
-    h("h1", {}, "Simulated report"),
-    S.job.busy ? h("p", { class: "muted" }, "Downloads open when the current work finishes.")
+    h("h1", {}, past ? `Saved report: ${run.config.brand_name}` : "Simulated report"),
+    past ? h("div", { class: "row" }, h("a", { href: `/api/run.md?name=${encodeURIComponent(past)}` }, "Download report"))
+    : S.job.busy ? h("p", { class: "muted" }, "Downloads open when the current work finishes.")
       : h("div", { class: "row" },
           h("a", { href: "/api/report.md" }, "Download report"),
           h("a", { href: "/api/report.json" }, "Download all data")),
     h("h2", {}, "In plain English"),
     h("div", { class: "card" }, h("ul", { class: "summary" }, r.summary.map((s) => h("li", {}, s)))),
+    w && h("div", { class: "cards", style: "margin-top:16px" },
+      h("div", { class: "card" }, h("div", { class: "big" }, asPct(w.reacted)), h("div", {}, "of people who saw it reacted (weighted by online population)")),
+      w.mood && h("div", { class: "card" }, h("div", { class: "big" }, asPct(w.mood.negative)), h("div", {}, "of reactions negative (weighted)")),
+      w.mood && h("div", { class: "card" }, h("div", { class: "big" }, asPct(w.mood.positive)), h("div", {}, "of reactions positive (weighted)"))),
+    r.audience && audienceCard(r.audience),
     run.agreement && agreementCard(run.agreement),
     h("h2", {}, "State by state"),
-    h("div", { class: "cards" }, r.states.map((s) => h("div", { class: "card" },
+    r.states.length > 5 ? stateTable(r) : h("div", { class: "cards" }, r.states.map((s) => h("div", { class: "card" },
       h("h3", {}, s.state),
       h("div", { class: "big" }, `${num(s.reacted)} of ${num(s.reached)}`),
       h("div", {}, "who saw something reacted"),
@@ -622,16 +744,18 @@ function viewReport() {
                     : h("p", { class: "muted" }, "Run another round to see what follows."))))],
     h("h2", {}, "What drew the most"),
     h("div", { class: "stack" }, r.top_posts.length ? r.top_posts.map((p) => h("div", { class: "card post" },
-      h("div", { class: "row" }, who(p)), h("div", { class: "text" }, p.text),
+      h("div", { class: "row" }, past ? h("strong", {}, `@${p.handle}`) : who(p)), h("div", { class: "text" }, p.text),
       h("div", { class: "muted" }, counts(p))))
       : h("p", {}, "Nothing drew a response yet.")),
-    !run.model.demo && [h("h2", {}, "Themes"),
+    r.checks && checksCard(r.checks),
+    past && run.themes && [h("h2", {}, "Themes"), h("div", { class: "card", style: "white-space:pre-wrap" }, run.themes)],
+    !past && !run.model.demo && [h("h2", {}, "Themes"),
       h("div", { class: "card stack" },
         h("div", { class: "muted" }, "One extra model call on a sample of up to 150 written replies. The model writes it, so check it against the posts."),
         run.themes ? h("div", { style: "white-space:pre-wrap" }, run.themes) : null,
         h("div", {}, h("button", { disabled: S.job.busy, onclick: () => guard(async () => {
           await api("/api/summary", {}); await refresh(); }) }, "Summarise the written replies")))],
-    !run.model.demo && run.rounds > 0 && reportQuestion(),
+    !past && !run.model.demo && run.rounds > 0 && reportQuestion(),
     h("h2", {}, "What to keep in mind"),
     h("div", { class: "card" }, h("ul", {}, r.limits.map((s) => h("li", {}, s))),
       h("p", { class: "muted" }, `Scripted roles are counted separately from people: ${Object.entries(r.roles).map(([k, v]) => `${k} ${num(v)}`).join(", ") || "no activity"}.`),
@@ -647,6 +771,7 @@ const MEASURES = {
   monthly_per_capita_consumption_without_imputation: "Monthly spending per person",
   wireless_connections: "Wireless connections (not people)",
   urban_population_share: "Urban share of population",
+  projected_population: "Projected population, thousands",
 };
 
 async function loadPeople() {
@@ -658,7 +783,8 @@ function audience() {
   const p = S.people;
   if (!p) return h("p", { class: "muted" }, "Loading...");
   const pick = h("select", { "aria-label": "Filter by state" },
-    h("option", { value: "" }, "All accounts"), S.meta.states.map((s) => h("option", { value: s }, s)));
+    h("option", { value: "" }, "All accounts"),
+    (p.sample || !S.run ? S.meta.states : S.run.config.states).map((s) => h("option", { value: s }, s)));
   pick.value = S.filter;
   pick.addEventListener("change", () => guard(async () => { S.filter = pick.value; S.page = 0; await loadPeople(); }));
   const turn = (step) => guard(async () => { S.page += step; await loadPeople(); });
@@ -678,6 +804,13 @@ function audience() {
         ["gender", "age", "area", "habit"].map((k) => h("td", {}, get(m, k))))))))];
 }
 
+// A long table is only built once its section is opened.
+function lazy(title, make) {
+  const box = h("details", {}, h("summary", {}, title));
+  box.addEventListener("toggle", () => { if (box.open && box.children.length === 1) box.append(make()); });
+  return box;
+}
+
 function viewPeople() {
   const meta = S.meta;
   const haveRows = Object.values(meta.dataset_rows).some((n) => n > 0);
@@ -691,31 +824,118 @@ function viewPeople() {
         meta.notes.skipped ? ` ${meta.notes.skipped} incomplete notes were left out.` : "")),
     h("h2", {}, "Audience"),
     audience(),
-    h("h2", {}, "Published figures"),
-    h("div", { class: "table" }, h("table", {},
+    h("h2", {}, "Where the numbers come from"),
+    lazy(`Published figures (${num(meta.facts.length)} rows)`, () => h("div", { class: "table" }, h("table", {},
       h("thead", {}, h("tr", {}, ["Region", "Measure", "Area", "Value", "Period", "Source"].map((t) => h("th", {}, t)))),
       h("tbody", {}, meta.facts.map((f) => h("tr", {},
         h("td", {}, f.region), h("td", {}, MEASURES[f.measure] || f.measure), h("td", {}, f.area),
         h("td", {}, f.unit === "percent" ? `${f.value}%` : f.unit === "INR" ? `Rs ${Number(f.value).toLocaleString("en-IN")}` : Number(f.value).toLocaleString("en-IN")),
-        h("td", {}, f.period), h("td", {}, link(f.source_url, "open"))))))),
-    h("h2", {}, "Sources and terms"),
-    h("div", { class: "table" }, h("table", {},
+        h("td", {}, f.period), h("td", {}, link(f.source_url, "open")))))))),
+    lazy("Sources and terms", () => h("div", { class: "table" }, h("table", {},
       h("thead", {}, h("tr", {}, ["Source", "Period", "Licence or access", "In this download"].map((t) => h("th", {}, t)))),
       h("tbody", {}, meta.sources.map((s) => h("tr", {},
-        h("td", {}, link(s.url, s.dataset)), h("td", {}, s.period), h("td", {}, s.licence_or_access), h("td", {}, s.in_this_pack)))))));
+        h("td", {}, link(s.url, s.dataset)), h("td", {}, s.period), h("td", {}, s.licence_or_access), h("td", {}, s.in_this_pack))))))));
+}
+
+// ------------------------------------------------------------------ past runs
+const when = (name) => `${name.slice(6, 8)}.${name.slice(4, 6)}.${name.slice(0, 4)} ${name.slice(9, 11)}:${name.slice(11, 13)}`;
+
+async function loadHistory() {
+  S.history = (await api("/api/runs")).runs;
+  S.picked = S.picked.filter((n) => S.history.some((x) => x.name === n));
+}
+
+const openRun = (name) => guard(async () => {
+  S.past = { name, data: await api(`/api/run?name=${encodeURIComponent(name)}`) };
+  S.compare = null; window.scrollTo(0, 0);
+});
+
+const compareRuns = () => guard(async () => {
+  const names = [...S.picked].sort();
+  S.compare = await Promise.all(names.map(async (name) => ({ name, data: await api(`/api/run?name=${encodeURIComponent(name)}`) })));
+  S.past = null; window.scrollTo(0, 0);
+});
+
+function totals(r, weighted) {
+  if (weighted) return { reacted: r.weighted.reacted, positive: r.weighted.mood.positive, negative: r.weighted.mood.negative };
+  const sum = (f) => r.states.reduce((n, s) => n + f(s), 0);
+  const moods = sum((s) => labelled(s.mood));
+  return { reacted: share(sum((s) => s.reacted), sum((s) => s.reached)),
+           positive: share(sum((s) => s.mood.positive), moods), negative: share(sum((s) => s.mood.negative), moods) };
+}
+
+function viewCompare([a, b]) {
+  const A = a.data, B = b.data;
+  const same = [["states", "states"], ["crowd", "crowd size"], ["seed", "seed"], ["paid_reach", "paid reach"],
+                ["language", "reply language"], ["attitudes", "leanings setting"], ["ad_format", "how it is seen"],
+                ["audience_share", "target audience share"], ["batch", "people per call"]];
+  const differs = same.filter(([k]) => JSON.stringify(A.config[k]) !== JSON.stringify(B.config[k])).map(([, label]) => label);
+  if (A.rounds !== B.rounds) differs.push("number of rounds");
+  if (A.model.model !== B.model.model) differs.push("model");
+  const both = !!(A.report.weighted?.mood && B.report.weighted?.mood);
+  const ta = totals(A.report, both), tb = totals(B.report, both);
+  const gap = (x, y) => (x === null || y === null ? "-" : `${y - x >= 0 ? "+" : ""}${Math.round((y - x) * 100)} points`);
+  const table = (heads, rows) => h("div", { class: "table" }, h("table", {},
+    h("thead", {}, h("tr", {}, heads.map((t) => h("th", {}, t)))),
+    h("tbody", {}, rows.map((row) => h("tr", {}, row.map((c) => h("td", {}, c)))))));
+  const other = new Map(B.report.states.map((s) => [s.state, s]));
+  return h("div", {},
+    h("button", { onclick: () => { S.compare = null; render(); } }, "Back to past runs"),
+    h("h1", {}, "Compare two runs"),
+    (A.model.demo || B.model.demo) && h("p", { class: "error-note" }, "At least one of these is a demo run, so the comparison means nothing."),
+    differs.length > 0 && h("p", { class: "error-note" }, `These runs differ in more than the ad: ${differs.join(", ")}. The gap below may come from that.`),
+    h("div", { class: "cards" }, [a, b].map((x, i) => h("div", { class: "card" }, h("h3", {}, `${i ? "B" : "A"}: ${x.data.config.brand_name}`),
+      h("div", { class: "muted" }, `${when(x.name)}, ${num(x.data.people)} people, ${x.data.rounds} rounds`),
+      h("p", { style: "white-space:pre-wrap" }, x.data.config.campaign)))),
+    h("h2", {}, "Totals"),
+    table(["", "A", "B", "B compared with A"], [["Reacted", "reacted"], ["Positive", "positive"], ["Negative", "negative"]]
+      .map(([label, k]) => [label, asPct(ta[k]), asPct(tb[k]), gap(ta[k], tb[k])])),
+    h("h2", {}, "Negative share by state"),
+    table(["State", "A", "B", "B compared with A"], A.report.states.filter((s) => other.has(s.state)).map((s) => {
+      const x = share(s.mood.negative, labelled(s.mood)), y = share(other.get(s.state).mood.negative, labelled(other.get(s.state).mood));
+      return [s.state, asPct(x), asPct(y), gap(x, y)];
+    })),
+    h("p", { class: "muted" }, "One run each. Differences of a few points are likely chance. Repeat with another seed before trusting a gap."));
+}
+
+function viewHistory() {
+  if (S.compare) return viewCompare(S.compare);
+  if (S.past) return h("div", {}, h("button", { onclick: () => { S.past = null; render(); } }, "Back to past runs"),
+    viewReport(S.past.data, S.past.name));
+  if (!S.history) return h("p", { class: "muted" }, "Loading...");
+  const pick = (name) => {
+    const box = h("input", { type: "checkbox", checked: S.picked.includes(name), "aria-label": `Compare the run from ${when(name)}` });
+    box.addEventListener("change", () => {
+      S.picked = box.checked ? [...S.picked, name].slice(-2) : S.picked.filter((n) => n !== name);
+      render();
+    });
+    return box;
+  };
+  return h("div", {},
+    h("h1", {}, "Past runs"),
+    h("p", {}, "Open a saved report, or tick two and compare them. Saved runs cannot be continued."),
+    h("p", { class: "muted" }, "To test one ad against another: run the first, change only the ad on New run, run again, then compare. A plain or deliberately weak ad makes a good control: if it scores as well as yours, do not trust the difference between your ideas."),
+    h("div", { class: "row controls" }, h("button", { class: "primary", disabled: S.picked.length !== 2, onclick: compareRuns }, "Compare the two ticked")),
+    S.history.length === 0 ? h("p", {}, "No saved runs yet.") : h("div", { class: "table" }, h("table", {},
+      h("thead", {}, h("tr", {}, ["Compare", "When", "Brand", "Ad", "People", "States", "Rounds", ""].map((t) => h("th", {}, t)))),
+      h("tbody", {}, S.history.map((x) => h("tr", {}, h("td", {}, pick(x.name)), h("td", {}, when(x.name)),
+        h("td", {}, x.brand, x.demo ? [" ", h("span", { class: "chip" }, "demo")] : null),
+        h("td", {}, clip(x.campaign, 70)), h("td", {}, num(x.people)), h("td", {}, num(x.states)), h("td", {}, num(x.rounds)),
+        h("td", {}, h("button", { onclick: () => openRun(x.name) }, "Open"))))))));
 }
 
 // ------------------------------------------------------------------ shell
 function render() {
   status();
   if (!S.meta) return;
+  saveForm();
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === S.tab));
   const demo = S.meta.backend.demo;
   $("#banner").className = "banner" + (demo ? " demo" : "");
   $("#banner").textContent = demo
     ? "DEMO MODE: actions are dice rolls and text is placeholder. Nothing here is about your campaign."
     : "Everything here is simulated. No real person said any of it.";
-  const view = { new: viewNew, feed: viewFeed, report: viewReport, people: viewPeople }[S.tab];
+  const view = { new: viewNew, feed: viewFeed, report: () => viewReport(), people: viewPeople, history: viewHistory }[S.tab];
   $("#main").replaceChildren(view());
 }
 
@@ -723,11 +943,15 @@ document.querySelectorAll("#tabs button").forEach((b) =>
   b.addEventListener("click", () => guard(async () => {
     S.tab = b.dataset.tab; window.scrollTo(0, 0);
     if (S.tab === "people") { render(); await loadPeople(); }
+    if (S.tab === "history") { S.past = null; S.compare = null; render(); await loadHistory(); }
   })));
 
 guard(async () => {
   S.meta = await api("/api/meta");
   S.form.states = [...S.meta.states];
+  restoreForm();
+  document.addEventListener("input", saveForm);
+  document.addEventListener("change", saveForm);
   await refresh();
   if (S.run || S.job.busy) S.tab = "feed";
   if (S.job.busy) { render(); await poll(); }

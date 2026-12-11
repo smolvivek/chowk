@@ -14,6 +14,18 @@ from .llm import LLMError, parse_decisions
 from .stage import Stage, StageError
 
 ACTIONS = ("ignore", "like", "repost", "quote", "reply", "post")
+# How an account types. Our own variety, not data about anyone; it only shapes wording.
+STYLES = (
+    "a few words only", "one plain sentence", "asks a question", "mentions one specific detail",
+    "talks about their own reaction", "dry humour", "chatty, two sentences", "blunt",
+)
+# How the ad is really seen. Without this a TV film is read as a literal social media post.
+FORMATS = {
+    "post": "",
+    "film": "a TV or video ad that each account has just watched. The text describes what happens in it",
+    "print": "a print or outdoor ad that each account has just seen. The text describes it",
+    "audio": "a radio or audio ad that each account has just heard. The text describes it",
+}
 NEEDS_POST = ("like", "repost", "quote", "reply")
 NEEDS_TEXT = ("quote", "reply", "post")
 MOVES = ("reply", "statement", "apology", "joke", "pull_ad", "quiet")
@@ -34,6 +46,10 @@ what that one account does with the posts it sees. Accounts do not know each oth
 Most people scroll past most posts, so "ignore" is a normal and common choice. Be neither \
 nicer nor angrier than each account would be.
 Only the facts listed for an account are known about it. Do not give it other personal history.
+"Mild leanings" are small tendencies, not rules. Judge the post on its own merits first: someone \
+who questions claims can still enjoy an ad, and someone who enjoys jokes can still dislike one.
+Each account has its own voice. Vary length, wording and what gets noticed, and never give two \
+accounts the same sentence or the same opening. A very short or half-formed reaction is fine.
 A "you remember" line lists what that account did earlier on this feed. Stay consistent with it.
 Never use slurs, and never attack anyone for caste, religion, gender, region or disability.
 Never claim that something happened outside this feed.
@@ -70,6 +86,10 @@ class Config:
     seed: int = 7
     brief: dict = None            # what the user confirmed from the brief; see brief.py
     twin: bool = False            # also run an independent second copy, to see what repeats
+    ad_format: str = "post"       # see FORMATS
+    attitudes: bool = True        # give each person two mild leanings about ads
+    audience: str = ""            # who the ad is aimed at
+    audience_share: int = 0       # percent of the crowd that is that audience
 
     @classmethod
     def from_dict(cls, raw):
@@ -96,7 +116,15 @@ class Config:
         language = raw.get("language", "english")
         if language not in ("english", "own"):
             raise ValueError("language must be 'english' or 'own'")
-        return cls(campaign=campaign,
+        ad_format = raw.get("ad_format", "post")
+        if ad_format not in FORMATS:
+            raise ValueError(f"ad_format must be one of {', '.join(FORMATS)}")
+        audience = " ".join(str(raw.get("audience") or (details or {}).get("audience") or "").split())[:200]
+        share = whole("audience_share", 0, 100, "Share of the crowd in the target audience")
+        if share and not audience:
+            raise ValueError("Say who the ad is aimed at, or set the target audience share to 0")
+        return cls(campaign=campaign, ad_format=ad_format, attitudes=bool(raw.get("attitudes", True)),
+                   audience=audience, audience_share=share,
                    brand_name=str(raw.get("brand_name") or "Brand").strip()[:60],
                    states=states,
                    crowd=whole("crowd", len(states), MAX_CROWD, "The crowd"),
@@ -111,7 +139,8 @@ class Config:
 
 def build_members(config):
     return personas.build(config.states, config.per_state(), config.seed, config.brand_name,
-                          brief=config.brief)
+                          brief=config.brief, attitudes=config.attitudes,
+                          audience=config.audience, audience_share=config.audience_share)
 
 
 def estimate(config, rounds=1):
@@ -211,13 +240,17 @@ class Run:
         for m in self.personas:
             by_state.setdefault(m.state, []).append(m.agent_id)
         states = list(by_state)
+        # Across states, bigger online populations are followed more often.
+        facts = data.state_facts()
+        size = {s: personas.online_population(facts, s) for s in states}
         edges = []
         for m in self.personas:
             own = by_state[m.state]
             picks = [a for a in self.rng.sample(own, min(7, len(own))) if a != m.agent_id][:6]
             others = [s for s in states if s != m.state]
             if others:
-                picks.append(self.rng.choice(by_state[self.rng.choice(others)]))
+                far = self.rng.choices(others, weights=[size[s] for s in others])[0]
+                picks.append(self.rng.choice(by_state[far]))
             if self.rng.random() < 0.35:
                 picks.append(0)
             for kind, ids in roles.items():
@@ -227,8 +260,10 @@ class Run:
         for ids in roles.values():
             for role in ids:
                 edges.append((role, 0))
-                for people in by_state.values():
-                    edges += [(role, a) for a in self.rng.sample(people, min(3, len(people)))]
+                # About three follows per state on average, shared out by online population.
+                share = personas.apportion(3 * len(states), size)
+                for state, people in by_state.items():
+                    edges += [(role, a) for a in self.rng.sample(people, min(max(1, share[state]), len(people)))]
         return edges
 
     # ---------------------------------------------------------------- a round
@@ -287,6 +322,10 @@ class Run:
                  ]
         if self.about:
             lines.append(f"About the campaign (from its brief): {self.about}")
+        if FORMATS[self.config.ad_format] and self.campaign_id in posts and not self.pulled:
+            lines.append(f"Post {self.campaign_id} is not an ordinary post. It stands for "
+                         f"{FORMATS[self.config.ad_format]}. React as a viewer would to the ad itself. "
+                         "Ads often use make-believe, so take it the way people take ads.")
         lines.append("\nPOSTS")
         for post in posts.values():
             lines.append(f"\nPost {post['id']} by {self._name(post['author'])}: {post['text']}")
@@ -307,6 +346,8 @@ class Run:
             lines.append(f"\n@{member.handle}{f' ({member.state})' if member.state else ''}")
             lines.append(f"  facts: {facts}")
             lines.append(f"  sees posts: {', '.join(str(p['id']) for p in feed)}")
+            style = STYLES[(member.agent_id * 5 + self.round) % len(STYLES)]
+            lines.append(f"  if it writes this time: {style} (this is about wording, not mood)")
             if self.memory.get(member.agent_id):
                 lines.append(f"  you remember: {' | '.join(self.memory[member.agent_id])}")
             for post in feed:

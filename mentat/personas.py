@@ -11,6 +11,7 @@ ASSUMED = "assumed"                 # our choice; no data behind it
 NEMOTRON = "synthetic dataset"      # copied from a Nemotron synthetic persona
 COMMUNITY = "community note"        # contributed and attributed
 SCRIPTED = "scripted role"          # an account type we wrote, not from data
+BY_USER = "set by you"              # a setting chosen for this run
 
 AGE_MIN, AGE_MAX = 18, 49
 
@@ -20,13 +21,15 @@ HABITS = [  # (key, share of personas, chance of being online in a round, wordin
     ("loud", 0.1, 0.95, "posts and replies a lot"),
 ]
 
+# Mild leanings, two per person. A single blunt label ("doubts what brands claim") was acted
+# out almost every time and decided the result, whatever the ad was.
 OUTLOOKS = [
-    "scrolls past most advertising",
-    "likes a good joke and shares funny things",
-    "doubts what brands claim",
-    "warms to brands that feel familiar",
-    "notices price and value first",
-    "notices how people and families are shown",
+    "often skims past ads",
+    "enjoys a good joke",
+    "sometimes questions big claims",
+    "has a soft spot for familiar brands",
+    "keeps half an eye on price",
+    "pays attention to how families are shown",
 ]
 
 ROLES = [
@@ -104,6 +107,16 @@ def online_cells(facts, state):
     return cells
 
 
+def online_population(facts, state):
+    """Roughly how many people in a state have used the internet, in thousands.
+
+    The 2026 population projection times the share online. That share comes from NFHS-6,
+    which asks ages 15-49, so treat this as a weight between states and not as a headcount.
+    """
+    people = float(data.fact(facts, state, "projected_population", "total")["value"])
+    return people * sum(online_cells(facts, state).values())
+
+
 def _published(key, label, value, row, source, note=""):
     return Fact(key, label, value, PUBLISHED, source, row["period"], row["source_url"], note)
 
@@ -122,7 +135,7 @@ def distinct_profiles(members):
     return len({tuple((f.key, f.value) for f in m.facts) for m in members if m.kind == "persona"})
 
 
-def _state_personas(state, count, facts, rng, notes, nemotron):
+def _state_personas(state, count, facts, rng, notes, nemotron, attitudes=True):
     cells = online_cells(facts, state)
     counts = apportion(count, cells)
     urban_row = data.fact(facts, state, "urban_population_share", "urban")
@@ -207,7 +220,9 @@ def _state_personas(state, count, facts, rng, notes, nemotron):
             habit = habits[len(people)]
             _, _, activity, wording = next(h for h in HABITS if h[0] == habit)
             fs.append(Fact("habit", "Online habit", wording, ASSUMED))
-            fs.append(Fact("outlook", "Attitude to ads", rng.choice(OUTLOOKS), ASSUMED))
+            leanings = rng.sample(OUTLOOKS, 2)          # drawn even when unused, so the crowd matches
+            if attitudes:
+                fs.append(Fact("outlook", "Mild leanings about ads", "; ".join(leanings), ASSUMED))
             for j, note in enumerate(notes):
                 fs.append(Fact(f"note{j + 1}", f"Local note ({note.get('topic') or 'general'})", note["note"],
                                COMMUNITY, note["source_or_contributor"], note.get("date_added", ""),
@@ -238,7 +253,8 @@ def _role_text(key, text, brief):
 
 
 def build(states, per_state=33, seed=7, brand_name="Brand", roles=True,
-          facts=None, notes=None, nemotron=None, brief=None):
+          facts=None, notes=None, nemotron=None, brief=None,
+          attitudes=True, audience="", audience_share=0):
     """Return all accounts. agent_id 0 is the brand; ids are consecutive (OASIS needs this).
 
     per_state is one number for every state, or a {state: number} mapping.
@@ -262,7 +278,14 @@ def build(states, per_state=33, seed=7, brand_name="Brand", roles=True,
         if len(local) > 5:
             local = rng.sample(local, 5)
         rows = nemotron.get(state, []) if nemotron is not None else data.nemotron_rows(state)
-        for i, person in enumerate(_state_personas(state, counts[state], facts, rng, local, rows), 1):
+        people = _state_personas(state, counts[state], facts, rng, local, rows, attitudes)
+        if audience and audience_share:
+            # A separate generator, so turning this on does not change who the people are.
+            picker = random.Random(f"{seed}:{state}:audience")
+            for person in picker.sample(people, round(len(people) * audience_share / 100)):
+                person.facts.append(Fact("audience", "Who the ad is aimed at", f"this person is one of: {audience}",
+                                         BY_USER, note="You chose what share of the crowd this applies to."))
+        for i, person in enumerate(people, 1):
             person.agent_id = len(members)
             person.handle = f"{data.CODES[state]}_user_{i:0{digits}d}"
             members.append(person)

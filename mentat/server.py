@@ -2,6 +2,7 @@
 import asyncio
 import dataclasses
 import json
+import re
 import threading
 import time
 import urllib.parse
@@ -18,6 +19,7 @@ PAGES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascrip
 MAX_BODY = 96 * 1024
 MAX_ROUNDS = 60
 PAGE_SIZE = 100
+RUN_NAME = re.compile(r"\d{8}-\d{6}(-\d+)?")      # the folders this app makes, and nothing else
 # Rupees per million tokens, Sarvam's introductory price (their docs, 6 Dec 2026), before GST.
 SARVAM_PRICE = (10, 25)
 
@@ -94,6 +96,8 @@ class App:
                      "agreement": self._agreement()}
         (self.folder / "summary.json").write_text(
             json.dumps(self.view, ensure_ascii=False, indent=1), encoding="utf-8")
+        (self.folder / "report.md").write_text(
+            report.markdown(run, self.themes, self.twin), encoding="utf-8")
 
     def _agreement(self):
         if not self.twin:
@@ -106,6 +110,33 @@ class App:
             out["summary"].append(f"{self.twin_skipped} brand repl{'y' if self.twin_skipped == 1 else 'ies'} "
                                   "to posts that exist only in the first copy could not be repeated in the second.")
         return out
+
+    # ------------------------------------------------------------ earlier runs
+    def past_runs(self):
+        """Saved runs, newest first. They can be read again, not continued."""
+        out = []
+        for folder in sorted(self.runs_dir.iterdir(), reverse=True):
+            if not RUN_NAME.fullmatch(folder.name):
+                continue
+            try:
+                saved = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
+                config = saved["config"]
+                out.append({"name": folder.name, "brand": config["brand_name"],
+                            "campaign": config["campaign"][:160], "rounds": saved["rounds"],
+                            "people": saved["people"], "states": len(config["states"]),
+                            "demo": saved["model"]["demo"],
+                            "has_report": (folder / "report.md").exists()})
+            except (OSError, ValueError, KeyError, TypeError):
+                continue                    # unfinished or damaged: leave it out
+        return {"runs": out}
+
+    def past_file(self, name, file):
+        if not RUN_NAME.fullmatch(name or ""):
+            raise ValueError("No such run")
+        try:
+            return (self.runs_dir / name / file).read_text(encoding="utf-8")
+        except OSError:
+            raise ValueError("That run has nothing saved to show") from None
 
     # ------------------------------------------------------------ operations
     async def meta(self):
@@ -132,7 +163,9 @@ class App:
 
     def _brief_text(self, body):
         """Pasted text, or the file or page loaded earlier when the page says to use it."""
-        if body.get("use_source") and self.source:
+        if body.get("use_source"):
+            if not self.source:
+                raise ValueError("The app was restarted, so the loaded file is gone. Remove it and load it again.")
             return self.source["text"]
         return body.get("text", "")
 
@@ -179,7 +212,9 @@ class App:
             system, user, shown = report.ask_prompt(self.run, question)
             reply = await asyncio.to_thread(self.backend.complete, system, user, None, 600)
             self.run.calls += 1
-            out = {**report.ask_finish(reply, shown), "question": question}
+            counts = user.split("\nREACTIONS (")[0]        # the campaign, the counts, not the posts
+            out = {**report.ask_finish(reply, shown, counts), "question": question,
+                   "rounds": report.build(self.run)["rounds"]}
             with open(self.folder / "questions.jsonl", "a", encoding="utf-8") as f:
                 f.write(json.dumps({k: out[k] for k in ("question", "answer")}, ensure_ascii=False) + "\n")
         finally:
@@ -450,6 +485,14 @@ def make_handler(app):
                     self._send(200, app.call(app.meta()))
                 elif path == "/api/state":
                     self._send(200, app.snapshot())
+                elif path == "/api/runs":
+                    self._send(200, app.past_runs())
+                elif path == "/api/run":
+                    self._send(200, app.past_file(query.get("name", ""), "summary.json"))
+                elif path == "/api/run.md":
+                    name = query.get("name", "")
+                    self._send(200, app.past_file(name, "report.md"), "text/markdown",
+                               {"Content-Disposition": f'attachment; filename="simulated-report-{name}.md"'})
                 elif path == "/api/person":
                     self._send(200, app.call(app.person(int(query.get("id", -1)))))
                 elif path == "/api/people":

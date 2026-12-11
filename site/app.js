@@ -153,6 +153,7 @@
     { id: "women_10plus_years_schooling", label: "Women with 10 or more years of schooling", unit: "pct", note: "Shown for villages, towns and cities, and for the state as a whole." },
     { id: "monthly_per_capita_consumption_without_imputation", label: "Spending per person per month", unit: "inr", note: "Household spending per person, without imputed values, with the All India figure for comparison." },
     { id: "urban_population_share", label: "Share of people living in towns and cities", unit: "pct", note: "From the 2011 Census, the latest full count. It sets how many simulated accounts live in towns." },
+    { id: "projected_population", label: "Projected population", unit: "thousand", note: "The government's projection for March 2026. It weights the report's total across states." },
     { id: "wireless_connections", label: "Mobile connections", unit: "mil", note: "All mobile connections, not only internet users. These are telecom circles, not states, so Uttar Pradesh is split into East and West." }
   ];
   var AREAS = { urban: "Town or city", rural: "Village", total: "All", all: "All" };
@@ -160,6 +161,7 @@
   function fmt(unit, v) {
     if (unit === "pct") return v.toFixed(1) + "%";
     if (unit === "inr") return "Rs " + inr(v);
+    if (unit === "thousand") return (v / 1000).toFixed(1) + " million";
     return (v / 1e6).toFixed(1) + " million";
   }
 

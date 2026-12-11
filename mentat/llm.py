@@ -28,6 +28,20 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def _plain_status(code):
+    if code in (401, 403):
+        return "The model provider rejected your API key. Check MENTAT_API_KEY in your .env file."
+    if code == 402:
+        return "The model provider says the account needs credit."
+    if code == 404:
+        return "The model provider does not know that model or address. Check MENTAT_MODEL in your .env file."
+    if code == 429:
+        return "The model provider says you are calling too often or are out of quota. Wait, then try again."
+    if code >= 500:
+        return "The model provider is having trouble. Try again in a few minutes."
+    return "The model provider refused the request."
+
+
 def _post(url, headers, body, timeout=180, retries=4, pause=2.0):
     handlers = [_NoRedirect()]
     if urllib.parse.urlsplit(url).hostname in ("127.0.0.1", "localhost", "::1"):
@@ -43,13 +57,18 @@ def _post(url, headers, body, timeout=180, retries=4, pause=2.0):
         except urllib.error.HTTPError as err:
             detail = err.read().decode(errors="replace")[:300]
             if err.code not in (429, 500, 502, 503, 529) or attempt == retries:
-                raise LLMError(f"Model server said {err.code}: {detail}") from err
+                raise LLMError(f"{_plain_status(err.code)} (Model server said {err.code}: {detail})") from err
             wait = (err.headers or {}).get("Retry-After", "")
             if pause and wait.isdigit():
                 time.sleep(min(int(wait), 60))
         except (OSError, http.client.HTTPException) as err:   # includes URLError, timeouts
             if attempt == retries:
-                raise LLMError(f"Could not reach the model server: {err}") from err
+                reason = getattr(err, "reason", err)
+                why = "It took too long to answer." if isinstance(reason, TimeoutError) else \
+                    "Nothing is answering at that address." if isinstance(reason, ConnectionRefusedError) else \
+                    "Check your internet connection."
+                raise LLMError(f"Could not reach the model server. {why} "
+                               "The address is set by MENTAT_PROVIDER or MENTAT_BASE_URL in your .env file.") from err
         except json.JSONDecodeError as err:
             raise LLMError("Model server sent something that is not JSON") from err
         time.sleep(pause * (attempt + 1))

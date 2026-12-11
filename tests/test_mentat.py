@@ -10,6 +10,7 @@ import unittest
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 from mentat import brief, data, engine, graph, llm, ontology, personas, report, sources
 from mentat.engine import Config, Pace, Run, build_members, estimate
@@ -1382,6 +1383,139 @@ class TurningPointTests(unittest.TestCase):
         self.assertEqual([(t["round"], t["kind"]) for t in found],
                          [(3, "volume"), (3, "mood"), (4, "volume")])
         self.assertEqual(report._turning_points(rounds[:2]), [])
+
+
+class WeightedTotalTests(unittest.TestCase):
+    @staticmethod
+    def row(state, reached, reacted, positive, negative):
+        return {"state": state, "reached": reached, "reacted": reacted,
+                "mood": {"positive": positive, "neutral": 0, "negative": negative, "unlabelled": 0}}
+
+    def test_a_big_state_counts_for_more_than_a_small_one(self):
+        rows = [self.row("Uttar Pradesh", 100, 50, 50, 0), self.row("Sikkim", 100, 10, 0, 10)]
+        total = report.weighted_total(rows)
+        self.assertAlmostEqual(sum(total["weights"].values()), 1)
+        self.assertGreater(total["weights"]["Uttar Pradesh"], 0.98)
+        self.assertGreater(total["reacted"], 0.49)
+        self.assertGreater(total["mood"]["positive"], 0.98)
+
+    def test_states_that_behave_alike_give_the_same_total(self):
+        rows = [self.row(s, 100, 40, 30, 10) for s in ("Tamil Nadu", "Bihar", "Goa")]
+        total = report.weighted_total(rows)
+        self.assertAlmostEqual(total["reacted"], 0.4)
+        self.assertAlmostEqual(total["mood"]["negative"], 0.25)
+
+    def test_nothing_to_combine(self):
+        self.assertIsNone(report.weighted_total([self.row("Goa", 100, 40, 30, 10)]))
+        self.assertIsNone(report.weighted_total([self.row("Goa", 0, 0, 0, 0), self.row("Bihar", 0, 0, 0, 0)]))
+        quiet = report.weighted_total([self.row("Goa", 10, 0, 0, 0), self.row("Bihar", 10, 0, 0, 0)])
+        self.assertIsNone(quiet["mood"])
+
+    def test_every_state_has_a_weight(self):
+        facts = data.state_facts()
+        for state in data.STATES:
+            self.assertGreater(personas.online_population(facts, state), 0, state)
+
+
+class CitationTests(unittest.TestCase):
+    SHOWN = {n: {"state": "Goa", "round": 1, "handle": "a", "action": "reply", "text": "x"} for n in (1136, 1480, 1519)}
+
+    def test_grouped_citations_are_read(self):
+        out = report.ask_finish("People liked it [#1136, #1480, #1519].", self.SHOWN)
+        self.assertEqual([e["id"] for e in out["evidence"]], [1136, 1480, 1519])
+        self.assertEqual(out["removed_citations"], 0)
+
+    def test_a_made_up_number_in_a_group_is_removed(self):
+        out = report.ask_finish("Liked [#1136, #999] and [#5 and 7].", self.SHOWN)
+        self.assertEqual([e["id"] for e in out["evidence"]], [1136])
+        self.assertEqual(out["removed_citations"], 3)
+        self.assertNotIn("999", out["answer"])
+
+    def test_numbers_not_in_the_counts_are_flagged(self):
+        counts = "Round 1: 254 reactions (208 positive, 38 negative). 1,000 people."
+        out = report.ask_finish("There were 308 positive and 38 negative among 1000 [#1136].", self.SHOWN, counts)
+        self.assertEqual(out["unverified_numbers"], ["308"])
+        self.assertEqual(report.ask_finish("208 positive.", self.SHOWN, counts)["unverified_numbers"], [])
+
+
+class LeaningAndAudienceTests(unittest.TestCase):
+    def people(self, **kw):
+        members = personas.build(["Goa"], 40, notes=[], nemotron={}, **kw)
+        return [m for m in members if m.kind == "persona"]
+
+    def test_everyone_gets_two_leanings_unless_switched_off(self):
+        for m in self.people():
+            self.assertEqual(len(m.get("outlook").split("; ")), 2)
+        self.assertTrue(all(m.get("outlook") is None for m in self.people(attitudes=False)))
+
+    def test_switching_leanings_off_keeps_the_same_people(self):
+        strip = lambda ms: [[(f.key, f.value) for f in m.facts if f.key != "outlook"] for m in ms]
+        self.assertEqual(strip(self.people()), strip(self.people(attitudes=False)))
+
+    def test_the_target_audience_is_the_share_asked_for_and_labelled(self):
+        marked = [m for m in self.people(audience="parents", audience_share=25) if m.get("audience")]
+        self.assertEqual(len(marked), 10)
+        fact = next(f for f in marked[0].facts if f.key == "audience")
+        self.assertEqual(fact.status, personas.BY_USER)
+
+    def test_a_share_needs_an_audience(self):
+        with self.assertRaises(ValueError):
+            engine.Config.from_dict({"campaign": "x", "audience_share": 20})
+        config = engine.Config.from_dict({"campaign": "x", "audience_share": 20, "brief": {"audience": "parents"}})
+        self.assertEqual(config.audience, "parents")
+
+    def test_ad_format_is_checked(self):
+        with self.assertRaises(ValueError):
+            engine.Config.from_dict({"campaign": "x", "ad_format": "hologram"})
+
+    def test_a_film_is_described_to_the_model_as_a_film(self):
+        for fmt, expected in (("film", True), ("post", False)):
+            model = Scripted(chatty)
+
+            async def body(run):
+                run.rng.random = lambda: 0.0
+                await run.run_round()
+            RunTests().go(model, body, per_state=3, ad_format=fmt)
+            self.assertEqual("TV or video ad" in model.calls[0][1], expected)
+
+
+class ManyStatesTests(unittest.TestCase):
+    def test_only_the_states_that_stand_out_are_listed(self):
+        states = [{"state": s, "mood": {"positive": 30 - n, "neutral": 0, "negative": n, "unlabelled": 0}}
+                  for n, s in enumerate(data.STATES[:8])]
+        lines = report._extremes(states)
+        self.assertTrue(lines[0].startswith(f"Most negative: {data.STATES[7]}"))
+        self.assertTrue(lines[1].startswith(f"Least negative: {data.STATES[0]}"))
+        self.assertLessEqual(len(lines), 4)
+
+
+class PastRunTests(unittest.TestCase):
+    def test_saved_runs_are_listed_and_only_run_folders_can_be_read(self):
+        with tempfile.TemporaryDirectory() as folder:
+            good = Path(folder) / "20261211-120000"
+            good.mkdir()
+            (good / "summary.json").write_text(json.dumps({
+                "config": {"brand_name": "B", "campaign": "ad", "states": ["Goa"]},
+                "rounds": 1, "people": 3, "model": {"demo": True}}))
+            (good / "report.md").write_text("# SIMULATED")
+            (Path(folder) / "log").mkdir()
+            (Path(folder) / "20261211-120001").mkdir()          # unfinished
+            app = App(llm.Demo(), folder)
+            try:
+                self.assertEqual([r["name"] for r in app.past_runs()["runs"]], ["20261211-120000"])
+                self.assertEqual(app.past_file("20261211-120000", "report.md"), "# SIMULATED")
+                for bad in ("..", "../etc", "log", "", "20261211-120000/..", "20261211-120001"):
+                    with self.assertRaises(ValueError, msg=bad):
+                        app.past_file(bad, "summary.json")
+            finally:
+                app.stop()
+
+
+class PlainErrorTests(unittest.TestCase):
+    def test_statuses_are_explained(self):
+        self.assertIn("API key", llm._plain_status(401))
+        self.assertIn("quota", llm._plain_status(429))
+        self.assertIn("trouble", llm._plain_status(503))
 
 
 class CrowdTests(unittest.TestCase):

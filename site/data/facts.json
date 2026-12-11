@@ -5338,5 +5338,345 @@
   "period": "2026-10",
   "source_url": "https://trai.gov.in/sites/default/files/2026-12/PR_No166of2026.pdf",
   "caution": ""
+ },
+ {
+  "region": "Tamil Nadu",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 77546.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Maharashtra",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 129308.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Uttar Pradesh",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 242859.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Andaman and Nicobar Islands",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 406.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Andhra Pradesh",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 53709.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Arunachal Pradesh",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 1604.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Assam",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 36717.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Bihar",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 132265.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Chhattisgarh",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 31211.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Dadra and Nagar Haveli and Daman and Diu",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 1541.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Delhi",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 22540.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Goa",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 1598.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Gujarat",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 74086.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Haryana",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 31299.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Himachal Pradesh",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 7579.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Jammu and Kashmir",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 13896.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Jharkhand",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 40958.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Karnataka",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 68962.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Kerala",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 36207.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Ladakh",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 305.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Lakshadweep",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 70.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Madhya Pradesh",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 89673.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Meghalaya",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 3440.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Mizoram",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 1272.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Nagaland",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 2294.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Odisha",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 44677.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Puducherry",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 1757.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Punjab",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 31318.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Rajasthan",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 83642.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Sikkim",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 708.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Telangana",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 38636.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Tripura",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 4260.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "Uttarakhand",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 11993.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
+ },
+ {
+  "region": "West Bengal",
+  "measure": "projected_population",
+  "area": "total",
+  "value": 100522.0,
+  "unit": "thousand persons",
+  "period": "2026-03",
+  "source_url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+  "caution": ""
  }
 ]

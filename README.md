@@ -54,7 +54,7 @@ shows where it came from.
 | **Who it is for** | Brand teams, agency strategists and creatives, and comms and PR teams working on Indian audiences |
 | **What you give it** | An ad, script or post, and optionally a brief or document |
 | **What you get** | A live feed of simulated reactions, a plain-English report by state, and an account-level view of every fact used |
-| **Crowd size** | 1,000 to 100,000 simulated accounts. The default is 10,000 |
+| **Crowd size** | 1,000 to 100,000 simulated accounts. The default is 1,000 |
 | **Coverage** | 34 of 36 states and union territories (see [Coverage](#adding-a-state)) |
 | **Voices** | Sarvam, Claude, OpenAI or any compatible server, including one on your own computer. Or none (demo mode) |
 | **Where it runs** | On your computer. There is no account and no hosted service. Campaign text only leaves your computer to reach the model you choose |
@@ -102,7 +102,7 @@ existing `.env` files keep working.
 
 ## How to use it
 
-The app has four screens along the top: **New run**, **Feed**, **Report** and **People and data**.
+The app has five screens along the top: **New run**, **Feed**, **Report**, **Past runs** and **People and data**.
 A first run takes a few minutes.
 
 ### 1. Set up a run on New run
@@ -112,12 +112,14 @@ A first run takes a few minutes.
 | **Brand name** | Your brand (up to 60 characters). The brand's own posts appear under this name |
 | **The ad, script or post** | Write it the way people would see it, up to 4,000 characters. For a film, describe what happens and the lines |
 | **Brief** (optional) | Paste a brief, load a `.txt`, `.md`, `.pdf` or `.docx`, or read a web page, then click **Read the brief**. Needs a connected model. See [What it can do](#what-it-can-do) |
-| **States** | Tick any of the 34. Tamil Nadu, Maharashtra and Uttar Pradesh are ticked to begin with. The crowd is shared equally between the states you tick |
-| **How many people** | Start with 1,000 for a quick look. Presets: 1,000, 10,000, 30,000, 100,000 |
+| **States** | Tick any of the 34. Tamil Nadu, Maharashtra and Uttar Pradesh are ticked to begin with. The crowd is shared equally between the states you tick; the report's total weights each state by its online population |
+| **How many people** | The default is 1,000, a quick look. Presets: 1,000, 10,000, 30,000, 100,000 |
+| **How people see it** | A social media post, or a TV/video, print or audio ad. Pick the real one, or a film is read as a literal post |
+| **Target audience** (optional) | Who the ad is aimed at, and what share of the crowd is that audience. The report compares them with everyone else. The share is your choice, not data |
 | **Paid reach** | The share of people the ad is pushed to, on top of whatever reaches them through the feed |
 | **Language of replies** | Plain English, or however each person would type |
 | **Rounds to run first** | From 0 to 60. A round is one pass in which online accounts see their feeds and act |
-| **More settings** | People voiced per model call (1 to 25), the seed (same seed, same crowd) and the second independent copy |
+| **More settings** | People voiced per model call (1 to 25), the seed (same seed, same crowd), leanings on or off, and the second independent copy |
 
 The line under the form estimates the model calls and the time. Click **Run the rehearsal**. The first
 rounds play out and you land on the Feed. **Stop** halts a run part way; answers already in are kept.
@@ -169,7 +171,10 @@ labelled simulated.
   </tr>
 </table>
 
-Runs are saved under `runs/`. Starting a new run replaces the one on screen, and earlier runs stay saved.
+Runs are saved under `runs/`. Starting a new run replaces the one on screen. **Past runs** opens any earlier
+report and compares two side by side: run an ad, change only the ad, run again, then tick both. Saved runs cannot
+be continued. The New run form, including a pasted brief, is remembered in your browser until you click
+**Clear the form**.
 
 ## What it can do
 
@@ -216,7 +221,7 @@ Runs are saved under `runs/`. Starting a new run replaces the one on screen, and
 
 ## How big can the crowd be?
 
-The default is 10,000. Every account has its own facts, follows, feed and choice. To keep the
+The default is 1,000. Every account has its own facts, follows, feed and choice. To keep the
 bill sane, one model call voices 10 of them (you can set 1 to 25).
 
 **Engine only**, measured in demo mode (no model) on a 2-core machine with 8 GB of memory:
@@ -324,10 +329,15 @@ Main languages for the added states are our assumption, tagged as such on every 
 
 ### What is assumed
 
-- Half of each state is women and half men. States get equal shares of the crowd.
+- Half of each state is women and half men. States get equal shares of the crowd, so the report weights its
+  total by each state's [2026 projected population](https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf)
+  times its NFHS-6 internet use. The feed itself is not weighted.
 - Ages are spread evenly from 18 to 49 (unless the persona dataset supplies them).
 - Everyone has the state's main language (Tamil, Marathi or Hindi).
-- Online habits (60% quiet, 30% occasional, 10% loud), attitudes to ads and who follows whom.
+- Online habits (60% quiet, 30% occasional, 10% loud) and who follows whom. Across states, people with more
+  online users are followed more often.
+- Each person gets two mild leanings about ads (such as enjoying a joke or watching the price). They can be
+  switched off. The report shows the negative share for each leaning and warns when they are far apart.
 - Women's schooling and phone figures cover all women in an area but are applied to online
   women. Phone ownership and internet use are drawn separately.
 - Spending is the area average, not a person's income.
@@ -380,7 +390,6 @@ python -m unittest discover -s tests
   optional check for finished videos (it needs a Google Cloud project with billing).
 - More states.
 - Rewinding a run to compare two brand moves side by side.
-- Comparing two creatives on the same crowd and seed.
 - Testing a past campaign whose real outcome is known, to see whether the simulation points the same way.
 
 ## The website
