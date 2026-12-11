@@ -58,7 +58,7 @@ shows where it came from.
 | **Coverage** | 34 of 36 states and union territories (see [Coverage](#adding-a-state)) |
 | **Voices** | Sarvam, Claude, OpenAI or any compatible server, including one on your own computer. Or none (demo mode) |
 | **Where it runs** | On your computer. There is no account and no hosted service. Campaign text only leaves your computer to reach the model you choose |
-| **Cost** | Free software. Demo mode costs nothing. With a model, 1,000 people for 3 rounds is roughly 180 model calls, about Rs 6 at Sarvam's introductory price |
+| **Cost** | Free software. Demo mode costs nothing. With a model, you pay your model provider |
 
 ## Quick start
 
@@ -253,17 +253,16 @@ bill sane, one model call voices 10 of them (you can set 1 to 25).
 | 100,000 | 11 s | 15 to 32 s | 1.6 GB | 130 MB |
 
 **With a model**, the model is the slow and costly part. These are **estimates** for 3 rounds
-at 10 people per call, fitted to prompts measured in dry runs. The price and speed columns use
-Sarvam's [introductory price](https://docs.sarvam.ai/api/pricing.md) (before GST) and
-[pay-as-you-go limit](https://docs.sarvam.ai/api/ratelimits.md) of 60 calls a minute, as read
+at 10 people per call, fitted to prompts measured in dry runs. The speed column uses
+Sarvam's [pay-as-you-go limit](https://docs.sarvam.ai/api/ratelimits.md) of 60 calls a minute, as read
 on 6 December 2026.
 
-| Crowd | Model calls | Tokens in / out | Rough cost | At least |
-|---:|---:|---:|---:|---:|
-| 1,000 | 180 | 0.4M / 0.1M | Rs 6 | 3 minutes |
-| 10,000 | 1,700 | 3.8M / 0.7M | Rs 55 | 29 minutes |
-| 30,000 | 5,200 | 11M / 2M | Rs 165 | 1.5 hours |
-| 100,000 | 17,300 | 38M / 6.7M | Rs 547 | 5 hours |
+| Crowd | Model calls | Tokens in / out | At least |
+|---:|---:|---:|---:|
+| 1,000 | 180 | 0.4M / 0.1M | 3 minutes |
+| 10,000 | 1,700 | 3.8M / 0.7M | 29 minutes |
+| 30,000 | 5,200 | 11M / 2M | 1.5 hours |
+| 100,000 | 17,300 | 38M / 6.7M | 5 hours |
 
 **Long runs.** One click can run up to 60 rounds. Measured in demo mode at 10,000 people, engine
 only: 40 rounds took 0.9 s for round 1, 2.9 s for round 10, 3.8 s for round 20, 6.4 s for round

@@ -421,7 +421,6 @@
       var k = state.twin ? 2 : 1, tokens = (r.tokens_in + r.tokens_out) * k, calls = r.calls * k;
       $("#o-calls").textContent = NF_US.format(calls);
       $("#o-tokens").textContent = (tokens / 1e6).toFixed(tokens < 1e7 ? 1 : 0) + " million";
-      $("#o-rs").textContent = "Rs " + inr(tokens / 1e6 * est.rupees_per_million_tokens);
       var m = Math.ceil(calls / est.calls_per_minute);
       $("#o-time").textContent = m < 90 ? m + " min" : (m / 60).toFixed(1) + " hours";
     }
